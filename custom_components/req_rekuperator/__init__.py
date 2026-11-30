@@ -32,6 +32,12 @@ SERVICE_SCHEMAS = {
     "bypass": vol.Schema({vol.Required("entry_id"): str,
                            vol.Required("mode"): vol.All(vol.Coerce(int), vol.In([0, 1, 2]))}),
     "replace_filters": vol.Schema({vol.Required("entry_id"): str}),
+    "refresh_filter_config": vol.Schema({vol.Required("entry_id"): str}),
+    "set_filter_config": vol.Schema({vol.Required("entry_id"): str,
+                                     vol.Required("cycle_days"): int,
+                                     vol.Required("warning_days"): int,
+                                     vol.Required("expected_cycle_days"): int,
+                                     vol.Required("expected_warning_days"): int}),
 }
 
 
@@ -69,6 +75,11 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                 await coordinator.command("SetByPassMode", {"mode": call.data["mode"]})
             elif service_action == "replace_filters":
                 await coordinator.command("ReplaceFilters", "")
+            elif service_action == "refresh_filter_config":
+                await coordinator.refresh_filter_config()
+            elif service_action == "set_filter_config":
+                await coordinator.set_filter_config(call.data["cycle_days"], call.data["warning_days"],
+                                                    call.data["expected_cycle_days"], call.data["expected_warning_days"])
 
         hass.services.async_register(DOMAIN, action, dispatch, schema=schema)
     return True
@@ -104,6 +115,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             registry.async_update_device(device.id, model=None)
     except Exception:
         _LOGGER.warning("Optional legacy model cleanup was skipped", exc_info=True)
+    # Optional registry metadata must not affect setup or stable entity IDs.
+    try:
+        bind = getattr(coordinator, "async_bind_device_registry", None)
+        if callable(bind):
+            bind(entry.entry_id)
+    except Exception:
+        _LOGGER.warning("Optional REQNET model registry binding skipped", exc_info=True)
     return True
 
 

@@ -50,6 +50,7 @@ with sync_playwright() as p:
         assert ctl.locator('[data-action="power"]').is_disabled()
         assert not ctl.locator('[data-action="settings"]').is_disabled()
         ctl.locator('[data-action="settings"]').click()
+        ctl.locator('[data-action="settings-info-toggle"]').click()
         txt=ctl.locator('[data-settings-diagnostics]').inner_text()
         assert 'Brak odpowiedzi' in txt and 'Ostatnia odpowiedź MQTT' in txt,txt
         ctl.locator('[data-action="close"]').click()

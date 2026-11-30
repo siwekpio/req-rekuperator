@@ -95,5 +95,12 @@ class ReqDiagnostics(ReqEntity, SensorEntity):
                                        if coordinator.api_last_success else None),
             'reqnet_api_error': coordinator.api_error,
             'reqnet_api_info': coordinator.api_info,
+            'reqnet_device_metadata': coordinator.device_metadata,
+            'reqnet_filter_config': coordinator.filter_config,
+            'reqnet_filter_config_last_known': coordinator.last_known_filter_config,
+            'reqnet_filter_config_last_known_utc': (coordinator.last_known_filter_config_utc.isoformat()
+                                                   if coordinator.last_known_filter_config_utc else None),
+            'reqnet_filter_config_utc': (coordinator.filter_config_utc.isoformat()
+                                         if coordinator.filter_config and coordinator.filter_config_utc else None),
         })
         return base

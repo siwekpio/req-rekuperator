@@ -41,7 +41,10 @@ with sync_playwright() as p:
         ctl.locator('[data-action="settings"]').click()
         assert ctl.locator('.settings-dialog').count()==1
         assert ctl.locator('[role="tab"]').count()==2
-        assert ctl.locator('#settings-tab-karta').get_attribute('aria-selected')=='true'
+        assert ctl.locator('[role="tab"]').all_text_contents()==['Rekuperator','Karta']
+        assert ctl.locator('#settings-tab-rekuperator').get_attribute('aria-selected')=='true'
+        assert not ctl.locator('#settings-info').is_visible() and not ctl.locator('#settings-filters').is_visible()
+        ctl.locator('#settings-tab-karta').click()
         assert ctl.locator('text=Wersja karty:').count()==1
         assert ctl.locator('[data-action="simulation"]').count()==1
         # switch, expand, check previously requested fields plus MAC added in 0.1.6
@@ -52,16 +55,18 @@ with sync_playwright() as p:
         ctl.locator('[data-action="settings-info-toggle"]').click()
         assert ctl.locator('#settings-info').is_visible()
         labels=ctl.locator('.settings-item span').all_inner_texts()
-        assert labels==['Typ urządzenia (DeviceType)','Połączenie MQTT','Ostatnia odpowiedź MQTT','Adres IP','Adres MAC','Firmware centrali','Wersja API modułu Wi-Fi','Sygnał Wi-Fi'],labels
+        assert labels==['Model rekuperatora','Połączenie MQTT','Typ urządzenia (DeviceType)','Źródło identyfikacji','Typ wymiennika wg modelu','Typ montażu','Wydajność nominalna','Maksymalna wydajność','Ostatnia odpowiedź MQTT','Adres IP','Adres MAC','Firmware centrali','Wersja API modułu Wi-Fi','Sygnał Wi-Fi'],labels
         txt=ctl.locator('#settings-info').inner_text()
         assert all(v in txt for v in ['8','Połączono','192.168.4.22','AA:BB:CC:DD:EE:FF','6.26','19','5 / 6']),txt
         assert not any(v in txt for v in ['IP zgłoszone','Wi-Fi wg modułu','MQTT wg modułu'])
-        # preserve tab selection and accordion on reopen
+        # RC2: always default to Rekuperator with both accordions collapsed
         ctl.locator('[data-action="close"]').click()
         ctl.locator('[data-action="settings"]').click()
         assert ctl.locator('#settings-tab-rekuperator').get_attribute('aria-selected')=='true'
+        assert not ctl.locator('#settings-info').is_visible()
+        assert not ctl.locator('#settings-filters').is_visible()
+        ctl.locator('[data-action="settings-info-toggle"]').click()
         assert ctl.locator('#settings-info').is_visible()
-        # toggle close then reopen
         ctl.locator('[data-action="settings-info-toggle"]').click()
         assert not ctl.locator('#settings-info').is_visible()
         ctl.locator('#settings-tab-karta').click()

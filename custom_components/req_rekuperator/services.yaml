@@ -46,3 +46,29 @@ replace_filters:
     entry_id:
       required: true
       selector: {text: {}}
+refresh_filter_config:
+  name: Odczytaj konfigurację filtrów
+  description: Wyłącznie odczyt MQTT, z ograniczeniem częstotliwości.
+  fields:
+    entry_id:
+      required: true
+      selector: {text: {}}
+set_filter_config:
+  name: Zapisz konfigurację filtrów
+  description: Jednorazowy zapis obu parametrów i potwierdzenie świeżym GetWorkParametersResult. Oczekiwane wartości chronią przed nadpisaniem zmiany w centrali. Zakres zapisu 1–365 dni to lokalne ograniczenie bezpieczeństwa, nie potwierdzony zakres firmware.
+  fields:
+    entry_id:
+      required: true
+      selector: {text: {}}
+    cycle_days:
+      required: true
+      selector: {number: {min: 1, max: 365, step: 1, mode: box, unit_of_measurement: d}}
+    warning_days:
+      required: true
+      selector: {number: {min: 0, max: 364, step: 1, mode: box, unit_of_measurement: d}}
+    expected_cycle_days:
+      required: true
+      example: 90
+    expected_warning_days:
+      required: true
+      example: 10

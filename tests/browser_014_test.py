@@ -17,6 +17,10 @@ with sync_playwright() as p:
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.set_content(html, wait_until='load')
         ctl=page.locator('req-rekuperator-card')
+        page.evaluate('''() => {
+          window.TEST.hass.states['sensor.my_req_diagnostyka']={state:'Połączono',attributes:{reqnet_entry_id:'demo-integration-entry',reqnet_key:'diagnostyka',reqnet_filter_config:{cycle_days:90,warning_days:10}}};
+          window.TEST.ctl.hass=window.TEST.hass;
+        }''')
         meter=ctl.locator('[data-meter="filters"]')
         assert meter.count()==1
         def metric():
@@ -44,7 +48,8 @@ with sync_playwright() as p:
         }''')
         assert metric()['level'] and 'Brak' in metric()['status']
         page.evaluate('''() => {
-           window.TEST.ctl._config.filter_cycle_days=180;
+           window.TEST.ctl._config.filter_cycle_days=365;
+           window.TEST.hass.states['sensor.my_req_diagnostyka'].attributes.reqnet_filter_config={cycle_days:180,warning_days:10};
            window.TEST.hass.states['sensor.my_req_dni_do_wymiany_filtrow'].state='45';
            window.TEST.ctl.hass=window.TEST.hass;
         }''')

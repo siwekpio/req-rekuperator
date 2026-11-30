@@ -1,5 +1,18 @@
 # Historia zmian / Changelog
 
+## 0.2.0 — identyfikacja, filtry i historia / device identification, filters and history
+
+- Identyfikacja MQTT/HTTP, model reQ V.400 HRV dla zweryfikowanego kodu 6; nieznane i sprzeczne kody bez zgadywania nazw.
+- Rozszerzone informacje o urządzeniu, wydajność nominalna i skonfigurowana, opcjonalne dane montażu i wersji oprogramowania.
+- Odczyt i zapis cyklu oraz progu filtrów przez MQTT z kontrolą świeżego odczytu. Rozwijana sekcja Filtry w domyślnej zakładce Rekuperator; reset przeniesiony z głównego ekranu karty, czerwony znacznik progu, bez YAML override/fallback. Identyfikatory encji zachowane.
+- Instrukcje Marketplace PL/EN, cache karty i dobrowolne wsparcie GitHub Sponsors.
+- Procent filtrów obcinany do liczby całkowitej (bez zmiany paska/znacznika).
+- Trzy wykresy: zakresy do 365 dni i własne daty do 366 dni; starsze średnie godzinowe HA łączone z dostępną szczegółową historią, jawne braki danych, bez własnej bazy i bez chmury.
+
+- Kompaktowy wybór okresu na telefonie, większe strzałki, opis źródeł pod ikoną informacji i pełnoekranowy wykres z zachowaniem zakresu i zoomu.
+
+English: MQTT/HTTP device identification with conservative model mapping, expanded device information, automatic filter readback and state-confirmed configuration writes in a dedicated accordion, with filter reset moved out of the main card, updated bilingual Marketplace and cache guidance, and voluntary sponsorship links. Existing control mechanisms and entity IDs retained. Remaining filter percentage is rounded down. Charts use local hourly statistics for older readings, retain detailed history for recent periods, and support ranges up to one year without cloud or an extra database. Compact mobile range selector, larger arrows, collapsible source information and full-screen charts with retained range and zoom.
+
 ## 0.1.14 — zgodność katalogu Marketplace / Marketplace catalog compatibility
 
 - Przeniesiono dokumenty BRANDING PL/EN z `brand/` do katalogu komponentu; grafiki i warunki licencji pozostają identyczne.

@@ -63,6 +63,88 @@ def intval(values: list | None, index: int) -> int | None:
     return int(number)
 
 
+# Only the model association verified on a physical reQ device is enabled.
+# Other codes remain raw diagnostics until their local API mapping is verified.
+VERIFIED_MODELS = {6: ("reQ V.400 HRV", "HRV", 400)}
+
+
+def bounded_int(value, low=0, high=2147483647):
+    """Validate an integer protocol field, not a boolean or an arbitrary object."""
+    if isinstance(value, str):
+        if not re.fullmatch(r"[0-9]{1,10}", value.strip()):
+            return None
+        value = int(value.strip())
+    elif isinstance(value, float):
+        if not math.isfinite(value) or not value.is_integer():
+            return None
+        value = int(value)
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+        return None
+    return value
+
+
+def optional_int(values, index, low=0, high=2147483647):
+    return bounded_int(values[index], low, high) if values is not None and len(values) > index else None
+
+
+def decode_filter_config(payload: str | bytes) -> dict:
+    """Read just the documented filter fields; never expose the full configuration."""
+    document = json.loads(payload)
+    if not isinstance(document, dict) or document.get("GetWorkParametersResult") is not True:
+        raise ValueError("GetWorkParametersResult is not true")
+    values = document.get("Values")
+    if not isinstance(values, list) or len(values) < 44:
+        raise ValueError("Missing filter configuration fields")
+    warning = optional_int(values, 42)
+    cycle = optional_int(values, 43, 1)
+    if warning is None or cycle is None or warning > cycle:
+        raise ValueError("Invalid filter cycle or warning threshold")
+    return {"cycle_days": cycle, "warning_days": warning}
+
+
+# Local write safety policy, NOT a verified device/firmware limit.
+FILTER_WRITE_MAX_DAYS = 365
+
+
+def valid_filter_write(cycle, warning):
+    return (type(cycle) is int and type(warning) is int and
+            1 <= cycle <= FILTER_WRITE_MAX_DAYS and 0 <= warning < cycle)
+
+
+def identify_device(work: list | None, api: dict | None) -> dict:
+    """Resolve fresh MQTT/HTTP metadata without guessing unknown model or mounting codes."""
+    api = api or {}
+    mqtt_code = optional_int(work, 15)
+    http_code = bounded_int(api.get("DeviceType"))
+    # Zero is not a documented model number; preserve it as raw metadata only.
+    conflict = bool(mqtt_code and http_code and mqtt_code != http_code)
+    if conflict:
+        code, source = None, "conflict"
+    elif mqtt_code:
+        code, source = mqtt_code, "MQTT"
+    elif http_code is not None:
+        code, source = http_code, "HTTP"
+    elif mqtt_code is not None:
+        code, source = mqtt_code, "MQTT"
+    else:
+        code, source = None, None
+    model, exchanger, nominal = VERIFIED_MODELS.get(code, (None, None, None))
+    mount = optional_int(work, 86)
+    major, build = optional_int(work, 90, 1), optional_int(work, 91)
+    firmware = f"{major}.{build}" if major is not None and build is not None else None
+    http_firmware = api.get("RecuperatorSoftwareVersion")
+    if firmware is None and isinstance(http_firmware, str) and re.fullmatch(r"[0-9]{1,10}(?:\.[0-9]{1,10}){0,2}", http_firmware):
+        firmware = http_firmware
+    wifi = optional_int(work, 93, 1)
+    if wifi is None:
+        wifi = bounded_int(api.get("APIVersion"), 1)
+    return {"code": code, "mqtt_code": mqtt_code, "http_code": http_code,
+            "source": source, "model": model, "exchanger": exchanger,
+            "nominal_airflow": nominal, "max_airflow": optional_int(work, 1, 1),
+            "mount_code": mount, "mount": {1: "L", 2: "R"}.get(mount),
+            "firmware": firmware, "wifi_api": wifi}
+
+
 def airing_remaining_seconds(work: list | None) -> int | None:
     """Reported time of an active airing cycle; never infer it from the UI.
 

@@ -27,7 +27,9 @@ with sync_playwright() as p:
         assert control.locator('.tile-chart-foot [data-action="charts"]').count() == 1
         # click settings and access the non-device-changing simulation mode
         control.locator('[data-action="settings"]').click()
-        assert control.locator('[role="tab"]').all_text_contents() == ['Karta', 'Rekuperator']
+        assert control.locator('[role="tab"]').all_text_contents() == ['Rekuperator', 'Karta']
+        assert control.locator('#settings-tab-rekuperator').get_attribute('aria-selected')=='true'
+        control.locator('#settings-tab-karta').click()
         assert control.locator('.settings-section h3').all_text_contents() == ['Karta']
         assert control.locator('#modal-root [data-action="simulation"]').count() == 1
         control.locator('#modal-root [data-action="simulation"]').click()
@@ -35,6 +37,7 @@ with sync_playwright() as p:
         assert page.evaluate('window.TEST.ctl._simulation.enabled') is True
         control.locator('[data-action="close"]').last.click()
         control.locator('[data-action="settings"]').click()
+        control.locator('#settings-tab-karta').click()
         assert 'Zakończ test wizualizacji' in control.locator('#modal-root').inner_text()
         control.locator('#modal-root [data-action="simulation"]').click()  # switch simulation off
         assert page.evaluate('window.TEST.ctl._simulation.enabled') is False

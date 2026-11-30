@@ -1,5 +1,6 @@
 /* Copyright (c) 2026 siwekpio; SPDX-License-Identifier: GPL-3.0-only */
-/* Rekuperator reQ integration frontend 0.1.14. */
+/* Rekuperator reQ integration frontend 0.2.0. */
+/* Build: 0.2.0 — compact charts and full-screen view. */
 /* Public REQNET adapter. No fixed MAC, entity names or direct MQTT calls. */
 
 // Resolve sibling Lovelace views using the CURRENT dashboard route.
@@ -101,13 +102,14 @@ class RekuperatorCard extends HTMLElement {
     super();
     this.attachShadow({mode:'open'});
     this._config={}; this._hass=null; this._modal=null; this._draft={}; this._busy=false;
-    this._settingsTab='karta'; this._deviceInfoExpanded=false;
+    this._settingsTab='rekuperator'; this._deviceInfoExpanded=false;
+    this._filtersExpanded=false; this._filterDraft=null; this._filterResetConfirm=false; this._filterNotice=''; this._filterNoticeError=false;
     this._simulation={enabled:false,bypass:false,heater:false}; this._rendered=false; this._lastError=null; this._clock=null; this._historyRequest=0;
 
     this.shadowRoot.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)this._act(b.dataset.action,b);});
     this.shadowRoot.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.metric-tap')){e.preventDefault();this._act('history',e.target);}});
-    this.shadowRoot.addEventListener('input',e=>{if(e.target.matches('[data-draft]'))this._setDraftFromInput(e.target);});
-    this.shadowRoot.addEventListener('change',e=>{if(e.target.matches('[data-draft]'))this._setDraftFromInput(e.target);});
+    this.shadowRoot.addEventListener('input',e=>{if(e.target.matches('[data-filter-input]'))this._setFilterInput(e.target);else if(e.target.matches('[data-draft]'))this._setDraftFromInput(e.target);});
+    this.shadowRoot.addEventListener('change',e=>{if(e.target.matches('[data-filter-input]'))this._setFilterInput(e.target);else if(e.target.matches('[data-draft]'))this._setDraftFromInput(e.target);});
   }
   connectedCallback(){this._startClock();}
   disconnectedCallback(){if(this._clock){clearInterval(this._clock);this._clock=null; this._historyRequest++;}}
@@ -155,7 +157,7 @@ class RekuperatorCard extends HTMLElement {
     const progress=(current-b.min)/(b.max-b.min||1)*100;
     return `<div class="field touch-field" data-control="${this._esc(key)}"><div class="touch-label"><label for="range-${this._esc(key)}">${this._esc(label)}</label><span class="value-unit">${this._esc(unit)}</span></div><div class="touch-row"><button type="button" class="step-btn" data-action="adjust" data-key="${this._esc(key)}" data-delta="-1" aria-label="Zmniejsz ${this._esc(label)}" ${current<=b.min?'disabled':''}>−</button><output for="range-${this._esc(key)}" class="touch-value"><span data-display>${current.toLocaleString('pl-PL',{maximumFractionDigits:2})}</span><small>${this._esc(unit)}</small></output><button type="button" class="step-btn" data-action="adjust" data-key="${this._esc(key)}" data-delta="1" aria-label="Zwiększ ${this._esc(label)}" ${current+b.step>b.max?'disabled':''}>+</button></div><input id="range-${this._esc(key)}" type="range" data-draft="${this._esc(key)}" min="${b.min}" max="${b.max}" step="${b.step}" value="${current}" style="--percent:${progress}%" aria-label="${this._esc(label)}"/><div class="range-limits"><span>${b.min.toLocaleString('pl-PL')} ${this._esc(unit)}</span><span>${b.max.toLocaleString('pl-PL')} ${this._esc(unit)}</span></div></div>`;
   }
-  setConfig(config) { this._config={chart_path:'wykresy',airing_default_minutes:15,filter_warning_days:7,filter_cycle_days:90,co2_good_max:800,co2_warning_max:1200,humidity_low:40,humidity_high:60,power_reference_w:200,power_good_max:40,power_warning_max:100,animation_min_seconds:0.8,animation_max_seconds:4.2,flow_max_m3h:370,message_entity:'sensor.rekuperator_status_komunikat',error_entity:'',...config}; this._rendered=false; this._render(); }
+  setConfig(config) { this._config={chart_path:'wykresy',airing_default_minutes:15,co2_good_max:800,co2_warning_max:1200,humidity_low:40,humidity_high:60,power_reference_w:200,power_good_max:40,power_warning_max:100,animation_min_seconds:0.8,animation_max_seconds:4.2,flow_max_m3h:370,message_entity:'sensor.rekuperator_status_komunikat',error_entity:'',...config}; this._rendered=false; this._render(); }
   set hass(hass) {
     this._reqSelection = ReqAdapter.select(hass, this._config.entry_id);
     this._resolvedEntryId = this._reqSelection.entryId;
@@ -561,6 +563,35 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
 .settings-dialog .settings-item{font-size:13px;line-height:1.45;padding:7px 0;align-items:center}
 .settings-dialog .settings-item strong{max-width:48%;font-variant-numeric:tabular-nums}
 @container (max-width:480px){.dialog.settings-dialog{padding:16px}.settings-dialog .settings-section{padding:12px}.settings-dialog .settings-item{font-size:12px}}
+/* RC2: filters live inside the device settings, with a discreet but readable threshold marker. */
+.settings-filter-accordion{margin-top:10px}
+.settings-filters-body{padding:12px 4px 4px;display:grid;gap:12px}
+.settings-filters-body [hidden],#settings-filters[hidden]{display:none!important}
+.filter-summary{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.filter-summary small{display:block;color:#b6c8d0;font-size:12px;margin-bottom:4px}
+.filter-summary strong{font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums;color:#eff7fb}
+.filter-summary [data-filter-percent]{color:#6dd69d}
+.settings-filter-progress{height:8px;background:#29404a;border-radius:5px;position:relative;margin:2px 1px;isolation:isolate}
+.settings-filter-progress>span{display:block;height:100%;width:0;border-radius:5px;background:#6dd69d}
+.settings-filter-progress .filter-threshold-marker{display:block;position:absolute;top:-3px;height:14px;width:3px;border-radius:2px;transform:translateX(-50%);background:#ff5252;box-shadow:0 0 0 1px #152731,0 0 3px #ff7c70;z-index:1}
+.settings-filter-progress.no-data{opacity:.6}
+.filter-config-source{font-size:12px;color:#a9bfcc;line-height:1.4}
+.filter-config-source[data-fresh="true"]{color:#6dd69d}
+.filter-config-source[data-fresh="false"]{color:#f2bf70}
+.filter-edit-label{display:block;font-size:13px;color:#b6c8d0;margin-bottom:6px}
+.filter-edit-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.filter-edit-row .btn{padding:4px;font-size:20px}
+.filter-edit-row input{width:100%;min-width:0;padding:9px 6px;min-height:44px;color:#e9f7ff;background:#142b35;border:1px solid #466471;border-radius:10px;font:inherit;font-size:18px;text-align:center;font-variant-numeric:tabular-nums}
+.filter-edit-row input:disabled{opacity:.6}
+.filter-edit-row input:focus-visible{outline:2px solid #94cdf0;outline-offset:1px}
+.filter-edit-row input::-webkit-inner-spin-button,.filter-edit-row input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.filter-edit-row input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.filter-config-divider{border-top:1px solid #29404a;margin:0}
+.filter-reset-btn{border-color:#8d4545!important;color:#ff9b9b!important}
+.filter-reset-confirm{border:1px solid #795044;border-radius:10px;padding:10px;display:grid;gap:8px;font-size:13px}
+.filter-reset-confirm .filter-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filter-config-notice{font-size:12px;line-height:1.4;color:#6dd69d;overflow-wrap:anywhere}
+.filter-config-notice[data-error="true"]{color:#ff9b9b}
 /* Jednolity licznik MQTT; na telefonie pomiędzy czerpnią i wyrzutnią, bez nowego wiersza. */
 .air-countdown-mobile{display:none}
 .air-countdown-mobile[hidden]{display:none!important}
@@ -584,7 +615,7 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
   .main>.left>.readout:first-child{justify-self:start}
   .main>.right>.readout:first-child{justify-self:end}
 }
-</style><ha-card><div class="wrap"><div class="top"><div class="modes"><button class="btn" data-action="auto"><span class="label-full">Automatyczny</span><span class="label-short">Auto</span></button><button class="btn" data-action="manual"><span class="label-full">Ręczny</span><span class="label-short">Ręczny</span></button><button class="btn" data-action="airing"><span class="label-full">Przewietrzanie</span><span class="label-short">Przew.</span></button><button class="btn" data-action="holiday"><span class="label-full">Urlop</span><span class="label-short">Urlop</span></button></div><button class="btn power" data-action="power" aria-label="Włącz lub wyłącz rekuperator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.4 5.4a9 9 0 1 0 11.2 0"/></svg></button></div><div class="status info" role="status" aria-live="polite" aria-atomic="true"><span class="dot"></span><span class="status-msg" data-status>Oczekiwanie na dane…</span><button class="status-close" title="Zamknij komunikat" aria-label="Zamknij komunikat" data-action="clear-error" hidden>×</button></div><div class="main"><div class="side left">${this._readout('Czerpnia','sensor.rekuperator_temperatura_czerpnia','#83b6e0')}${this._readout('Wywiew','sensor.rekuperator_temperatura_wywiew','#efaa7d','sensor.rekuperator_predkosc_wywiewu')}</div><div class="visual"><div class="simulation-mark" data-sim-mark hidden>SYMULACJA — BYPASS / GRZAŁKA</div><div class="air-countdown" data-air-countdown hidden></div>${this._svg()}</div><div class="air-countdown-mobile" data-air-countdown-mobile hidden aria-live="off"></div><div class="side right">${this._readout('Wyrzutnia','sensor.rekuperator_temperatura_wyrzutnia','#c297c1')}${this._readout('Nawiew','sensor.rekuperator_temperatura_nawiew','#89d5a0','sensor.rekuperator_predkosc_nawiewu')}</div></div><div class="tiles"><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 3.2c-7.4.1-13.3 2.1-16.1 7-2.1 3.7-1.2 7.7 1.8 9.2 3.2 1.7 7.6.3 10-3 2.1-2.9 3.5-7.3 4.3-13.2Z"/><path d="M4 21c2.7-4.1 6.5-7.1 12-10"/></svg> CO₂</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_co2" data-value="sensor.rekuperator_co2" role="button" tabindex="0" title="Pokaż historię CO₂"></div><div class="metric-meter" data-meter="co2"><span></span></div></div><div class="tile-foot"><span>Bypass: <strong data-bypass>—</strong></span><button class="btn" data-action="bypass">Zmień</button></div></div><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-8 11h6l-1 9 9-12h-6l1-8Z"/></svg> Moc wentylatorów</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_sumaryczny_pobor_mocy" data-value="sensor.rekuperator_sumaryczny_pobor_mocy" role="button" tabindex="0" title="Pokaż historię mocy wentylatorów"></div><div class="metric-meter" data-meter="power"><span></span></div></div><div class="tile-foot"><span>Sprawność: <strong data-value="sensor.rekuperator_sprawnosc">—</strong></span></div></div><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C9 7.1 5 11.2 5 15.5a7 7 0 0 0 14 0C19 11.2 15 7.1 12 2Z"/><path d="M9 17a3.3 3.3 0 0 0 3 2"/></svg> Wilgotność</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_wilgotnosc" data-value="sensor.rekuperator_wilgotnosc" role="button" tabindex="0" title="Pokaż historię wilgotności"></div><div class="metric-meter" data-meter="humidity"><span></span></div></div><div class="tile-foot"><span>Komfort: <strong data-value="sensor.rekuperator_temperatura_komfortu">—</strong></span><button class="btn" data-action="comfort">Ustaw</button></div></div><div class="tile tile-filters"><div class="filter-top"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v4l-6.5 6.5V20l-3 1v-6.5L4 8V4Z"/><path d="M8 8h8"/></svg> Filtry</div><div class="filter-metrics"><div class="tile-value"><span data-value="sensor.rekuperator_dni_do_wymiany_filtrow" data-filter-days>—</span> dni</div><button class="btn" data-action="filters">Reset filtrów</button></div><div class="metric-meter filter-meter no-data" data-meter="filters" role="progressbar" aria-label="Pozostałe dni do wymiany filtrów" aria-valuemin="0" aria-valuemax="90" aria-valuetext="Brak danych"><span></span></div></div></div><div class="tile-foot tile-chart-foot"><button type="button" class="chart-label chart-launch" data-action="charts" aria-label="Otwórz wykresy" title="Otwórz wykresy"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16l5-5 4 3 5-7"/><path d="M16 7h4v4"/></svg> Wykresy</button><button type="button" class="btn settings-gear" data-action="settings" title="Ustawienia karty i rekuperatora" aria-label="Ustawienia karty i rekuperatora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.24,4.33 L9.89,4.13 L9.97,2.00 L14.03,2.00 L14.11,4.13 L14.76,4.33 L15.47,4.63 L16.08,4.94 L17.63,3.49 L20.51,6.37 L19.06,7.93 L19.37,8.53 L19.67,9.24 L19.87,9.89 L22.00,9.97 L22.00,14.03 L19.87,14.11 L19.67,14.76 L19.37,15.47 L19.06,16.07 L20.51,17.63 L17.63,20.51 L16.08,19.06 L15.47,19.37 L14.76,19.67 L14.11,19.87 L14.03,22.00 L9.97,22.00 L9.89,19.87 L9.24,19.67 L8.53,19.37 L7.93,19.06 L6.37,20.51 L3.49,17.63 L4.94,16.07 L4.63,15.47 L4.33,14.76 L4.13,14.11 L2.00,14.03 L2.00,9.97 L4.13,9.89 L4.33,9.24 L4.63,8.53 L4.94,7.92 L3.49,6.37 L6.37,3.49 L7.92,4.94 L8.53,4.63Z"/><circle cx="12" cy="12" r="3.35"/></svg></button></div></div></div></div><div id="modal-root"></div></ha-card>`;
+</style><ha-card><div class="wrap"><div class="top"><div class="modes"><button class="btn" data-action="auto"><span class="label-full">Automatyczny</span><span class="label-short">Auto</span></button><button class="btn" data-action="manual"><span class="label-full">Ręczny</span><span class="label-short">Ręczny</span></button><button class="btn" data-action="airing"><span class="label-full">Przewietrzanie</span><span class="label-short">Przew.</span></button><button class="btn" data-action="holiday"><span class="label-full">Urlop</span><span class="label-short">Urlop</span></button></div><button class="btn power" data-action="power" aria-label="Włącz lub wyłącz rekuperator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.4 5.4a9 9 0 1 0 11.2 0"/></svg></button></div><div class="status info" role="status" aria-live="polite" aria-atomic="true"><span class="dot"></span><span class="status-msg" data-status>Oczekiwanie na dane…</span><button class="status-close" title="Zamknij komunikat" aria-label="Zamknij komunikat" data-action="clear-error" hidden>×</button></div><div class="main"><div class="side left">${this._readout('Czerpnia','sensor.rekuperator_temperatura_czerpnia','#83b6e0')}${this._readout('Wywiew','sensor.rekuperator_temperatura_wywiew','#efaa7d','sensor.rekuperator_predkosc_wywiewu')}</div><div class="visual"><div class="simulation-mark" data-sim-mark hidden>SYMULACJA — BYPASS / GRZAŁKA</div><div class="air-countdown" data-air-countdown hidden></div>${this._svg()}</div><div class="air-countdown-mobile" data-air-countdown-mobile hidden aria-live="off"></div><div class="side right">${this._readout('Wyrzutnia','sensor.rekuperator_temperatura_wyrzutnia','#c297c1')}${this._readout('Nawiew','sensor.rekuperator_temperatura_nawiew','#89d5a0','sensor.rekuperator_predkosc_nawiewu')}</div></div><div class="tiles"><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 3.2c-7.4.1-13.3 2.1-16.1 7-2.1 3.7-1.2 7.7 1.8 9.2 3.2 1.7 7.6.3 10-3 2.1-2.9 3.5-7.3 4.3-13.2Z"/><path d="M4 21c2.7-4.1 6.5-7.1 12-10"/></svg> CO₂</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_co2" data-value="sensor.rekuperator_co2" role="button" tabindex="0" title="Pokaż historię CO₂"></div><div class="metric-meter" data-meter="co2"><span></span></div></div><div class="tile-foot"><span>Bypass: <strong data-bypass>—</strong></span><button class="btn" data-action="bypass">Zmień</button></div></div><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-8 11h6l-1 9 9-12h-6l1-8Z"/></svg> Moc wentylatorów</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_sumaryczny_pobor_mocy" data-value="sensor.rekuperator_sumaryczny_pobor_mocy" role="button" tabindex="0" title="Pokaż historię mocy wentylatorów"></div><div class="metric-meter" data-meter="power"><span></span></div></div><div class="tile-foot"><span>Sprawność: <strong data-value="sensor.rekuperator_sprawnosc">—</strong></span></div></div><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C9 7.1 5 11.2 5 15.5a7 7 0 0 0 14 0C19 11.2 15 7.1 12 2Z"/><path d="M9 17a3.3 3.3 0 0 0 3 2"/></svg> Wilgotność</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_wilgotnosc" data-value="sensor.rekuperator_wilgotnosc" role="button" tabindex="0" title="Pokaż historię wilgotności"></div><div class="metric-meter" data-meter="humidity"><span></span></div></div><div class="tile-foot"><span>Komfort: <strong data-value="sensor.rekuperator_temperatura_komfortu">—</strong></span><button class="btn" data-action="comfort">Ustaw</button></div></div><div class="tile tile-filters"><div class="filter-top"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v4l-6.5 6.5V20l-3 1v-6.5L4 8V4Z"/><path d="M8 8h8"/></svg> Filtry</div><div class="filter-metrics"><div class="tile-value"><span data-value="sensor.rekuperator_dni_do_wymiany_filtrow" data-filter-days>—</span> dni</div></div><div class="metric-meter filter-meter no-data" data-meter="filters" role="progressbar" aria-label="Pozostałe dni do wymiany filtrów" aria-valuemin="0" aria-valuetext="Brak danych"><span></span></div></div></div><div class="tile-foot tile-chart-foot"><button type="button" class="chart-label chart-launch" data-action="charts" aria-label="Otwórz wykresy" title="Otwórz wykresy"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16l5-5 4 3 5-7"/><path d="M16 7h4v4"/></svg> Wykresy</button><button type="button" class="btn settings-gear" data-action="settings" title="Ustawienia karty i rekuperatora" aria-label="Ustawienia karty i rekuperatora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.24,4.33 L9.89,4.13 L9.97,2.00 L14.03,2.00 L14.11,4.13 L14.76,4.33 L15.47,4.63 L16.08,4.94 L17.63,3.49 L20.51,6.37 L19.06,7.93 L19.37,8.53 L19.67,9.24 L19.87,9.89 L22.00,9.97 L22.00,14.03 L19.87,14.11 L19.67,14.76 L19.37,15.47 L19.06,16.07 L20.51,17.63 L17.63,20.51 L16.08,19.06 L15.47,19.37 L14.76,19.67 L14.11,19.87 L14.03,22.00 L9.97,22.00 L9.89,19.87 L9.24,19.67 L8.53,19.37 L7.93,19.06 L6.37,20.51 L3.49,17.63 L4.94,16.07 L4.63,15.47 L4.33,14.76 L4.13,14.11 L2.00,14.03 L2.00,9.97 L4.13,9.89 L4.33,9.24 L4.63,8.53 L4.94,7.92 L3.49,6.37 L6.37,3.49 L7.92,4.94 L8.53,4.63Z"/><circle cx="12" cy="12" r="3.35"/></svg></button></div></div></div></div><div id="modal-root"></div></ha-card>`;
     this._update();}
   _diagnosticState(id) {
     // Oddzielna encja opcjonalna: bez niej nie twierdzimy, że znamy błędy producenta.
@@ -625,6 +656,19 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const watermark=visual.querySelector('[data-sim-mark]'); if(watermark)watermark.hidden=!this._simulation.enabled;
     visual.setAttribute('aria-label',`Nawiew: ${supplyActive?supply+' m³/h':'brak ruchu lub danych'}, wywiew: ${extractActive?extract+' m³/h':'brak ruchu lub danych'}, bypass: ${bypassState||'brak danych'}, grzałka: ${heaterOn?'włączona':'wyłączona lub brak danych'}`);
   }
+  _filterSettings(){
+    const diagnostic=this._diagnostics();
+    const config=diagnostic?.attributes?.reqnet_filter_config;
+    const last=diagnostic?.attributes?.reqnet_filter_config_last_known;
+    const validInt=(v,min)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=min;
+    const valid=c=>validInt(c?.cycle_days,1)&&validInt(c?.warning_days,0)&&c.warning_days<=c.cycle_days;
+    if(diagnostic?.state==='Połączono'&&valid(config)){
+      return {cycle:config.cycle_days,warning:config.warning_days,fresh:true};
+    }
+    const old=valid(last)?last:valid(config)?config:null;
+    // Legacy YAML options are accepted but never substitute for device settings.
+    return {cycle:old?.cycle_days??null,warning:old?.warning_days??null,fresh:false};
+  }
   _statusInfo() {
     const mode=this._mode();
     const base=`${this._isOn()?'Urządzenie włączone':'Urządzenie wyłączone'} · ${mode}`;
@@ -646,8 +690,8 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const essential=['sensor.rekuperator_temperatura_czerpnia','sensor.rekuperator_temperatura_nawiew','sensor.rekuperator_aktualny_tryb'];
     if (essential.some(id=>!this._valid(id))) return {level:'warn',text:'Brak części odczytów z rekuperatora — sprawdź MQTT',clear:false};
     const days=Number(this._state('sensor.rekuperator_dni_do_wymiany_filtrow'));
-    const threshold=Number(this._config.filter_warning_days ?? 7);
-    if(this._valid('sensor.rekuperator_dni_do_wymiany_filtrow') && Number.isFinite(days) && Number.isFinite(threshold) && days<=threshold){
+    const threshold=this._filterSettings().warning;
+    if(this._valid('sensor.rekuperator_dni_do_wymiany_filtrow') && Number.isFinite(days) && (days<=0 || (this._filterSettings().fresh&&Number.isFinite(threshold)&&days<=threshold))){
       return {level:'warn',text:days<=0?'Filtry: termin wymiany minął':`Filtry: do wymiany pozostało ${days} dni`,clear:false};
     }
     if (this._state('binary_sensor.rekuperator_grzalka_wstepna')==='on') {
@@ -676,7 +720,7 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const on=this._isOn();
     this.shadowRoot.querySelector('.power').classList.toggle('on',on);
     const offline=this._commOffline();
-    for(const btn of this.shadowRoot.querySelectorAll('.modes .btn, .power, .tile-foot [data-action="bypass"], .tile-foot [data-action="comfort"], .tile-filters [data-action="filters"]')){
+    for(const btn of this.shadowRoot.querySelectorAll('.modes .btn, .power, .tile-foot [data-action="bypass"], .tile-foot [data-action="comfort"]')){
       btn.disabled=offline;
       btn.title=offline?'Brak aktualnego połączenia MQTT — sterowanie niedostępne':'';
     }
@@ -691,7 +735,7 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     this.shadowRoot.querySelector('[data-bypass]').textContent=this._value('sensor.rekuperator_stan_bypassu');
     this._updateIndicators();
     this._updateCountdown();
-    if(this._modal==='settings')this._updateSettingsDiagnostics();
+    if(this._modal==='settings'){this._updateSettingsDiagnostics();this._updateFilterPanel();}
   }
   _updateIndicators(){
     const read=(id)=>this._valid(id)?Number(this._state(id)):NaN;
@@ -721,26 +765,26 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const days=read('sensor.rekuperator_dni_do_wymiany_filtrow');
     const filter=this.shadowRoot.querySelector('[data-filter-days]');
     const dv=this.shadowRoot.querySelector('.tile-filters .tile-value');
-    const fl=days<=0?'critical':days<=Number(this._config.filter_warning_days??7)?'warning':'good';
+    const settings=this._filterSettings();
+    const fl=days<=0?'critical':!settings.fresh?'unknown':days<=settings.warning?'warning':'good';
     if(filter){filter.dataset.level=Number.isFinite(days)?fl:'unknown';filter.title=Number.isFinite(days)?(days<=0?'Termin wymiany filtrów minął':`Do wymiany filtrów: ${days} dni`):'Brak odczytu filtra';}
     if(dv)dv.dataset.level=Number.isFinite(days)?fl:'unknown';
-    // Proporcja pozostałych dni w cyklu. Domyślnie 90 dni; konfigurowalne w YAML.
-    // Nie wnioskujemy o długości cyklu na podstawie pojedynczego odczytu urządzenia.
+    // Proporcja pozostałych dni, nie pomiar zabrudzenia; tylko aktualny cykl centrali.
     const filterMeter=this.shadowRoot.querySelector('[data-meter="filters"]');
-    const configuredCycle=Number(this._config.filter_cycle_days);
-    const filterCycle=Number.isFinite(configuredCycle)&&configuredCycle>0?configuredCycle:90;
-    const filterKnown=Number.isFinite(days);
+    const filterCycle=settings.cycle;
+    const filterKnown=Number.isFinite(days)&&settings.fresh;
     const remainingRatio=filterKnown?Math.min(100,Math.max(0,days/filterCycle*100)):0;
     if(filterMeter){
       filterMeter.classList.toggle('no-data',!filterKnown);
       filterMeter.querySelector('span').style.width=`${remainingRatio}%`;
       filterMeter.querySelector('span').style.background=fl==='critical'?'#ff7979':fl==='warning'?'#f2bc6a':'#6dd69d';
-      filterMeter.setAttribute('aria-valuemax',String(filterCycle));
       if(filterKnown){
+        filterMeter.setAttribute('aria-valuemax',String(filterCycle));
         filterMeter.setAttribute('aria-valuenow',String(Math.min(filterCycle,Math.max(0,days))));
         filterMeter.setAttribute('aria-valuetext',`${days} dni do wymiany filtrów (cykl ${filterCycle} dni)`);
       }else{
         filterMeter.removeAttribute('aria-valuenow');
+        filterMeter.removeAttribute('aria-valuemax');
         filterMeter.setAttribute('aria-valuetext','Brak aktualnych danych');
       }
       filterMeter.title=filterKnown?`${days} z ${filterCycle} dni do wymiany filtrów`:'Brak aktualnych danych o filtrach';
@@ -858,6 +902,96 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
   _close(){this._historyRequest++;this._historyEntity=null;this._modal=null;this._draft={};this.shadowRoot.querySelector('#modal-root').innerHTML='';}
   _show(title,body,confirmLabel='Zatwierdź',confirmAction='confirm'){this._modal=confirmAction;this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog" role="dialog" aria-modal="true" aria-label="${this._esc(title)}"><h2>${this._esc(title)}</h2>${body}<div class="error" role="alert"></div><div class="dialog-actions"><button class="btn" data-action="close">Anuluj</button><button class="btn primary" data-action="${confirmAction}">${this._esc(confirmLabel)}</button></div></section></div>`;}
   _checkNumber(key,min,max,step=1){const n=Number(this._draft[key]);if(!Number.isFinite(n)||this._draft[key]===''||n<min||n>max||Math.abs((n-min)/step-Math.round((n-min)/step))>1e-6){this._error(`Nieprawidłowa wartość: ${key}. Dozwolone ${min}–${max}, krok ${step}.`);return null;}return n;}
+  _filterSectionHtml(){
+    const field=(key,label,min,max)=>`<div><label class="filter-edit-label" for="filter-${key}">${label} (dni)</label><div class="filter-edit-row"><button type="button" class="btn" data-action="filter-step" data-key="${key}" data-delta="-1" aria-label="Zmniejsz: ${label}">−</button><input id="filter-${key}" data-filter-input="${key}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1"/><button type="button" class="btn" data-action="filter-step" data-key="${key}" data-delta="1" aria-label="Zwiększ: ${label}">+</button></div></div>`;
+    return `<button type="button" class="settings-accordion settings-filter-accordion" data-action="settings-filters-toggle" aria-expanded="${this._filtersExpanded}" aria-controls="settings-filters"><span>Filtry</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-filters" class="settings-accordion-content" ${this._filtersExpanded?'':'hidden'}><div class="settings-filters-body"><div class="filter-summary"><div><small>Pozostało do wymiany</small><strong data-filter-remaining>—</strong></div><strong data-filter-percent>—</strong></div><div class="settings-filter-progress no-data" role="progressbar" aria-label="Pozostały czas do wymiany filtrów" aria-valuemin="0" aria-valuetext="Brak danych"><span></span><i class="filter-threshold-marker" data-filter-threshold hidden></i></div><div class="filter-config-source" data-filter-source role="status">Oczekiwanie na dane z rekuperatora</div><div class="filter-config-divider"></div>${field('cycle','Cykl wymiany filtrów',1,365)}${field('warning','Próg ostrzegawczy',0,364)}<div class="settings-warn settings-muted" data-filter-draft-status hidden></div><button type="button" class="btn primary" data-action="filter-save" disabled>Zapisz ustawienia</button><button type="button" class="btn" data-action="filter-cancel" hidden>Anuluj zmiany</button><div class="filter-config-divider"></div><div class="settings-muted">Po fizycznej wymianie filtrów zresetuj licznik pozostałych dni.</div><button type="button" class="btn filter-reset-btn" data-action="filters">Reset filtrów po wymianie</button><div class="filter-reset-confirm" data-filter-reset-confirm hidden><strong>Czy filtry zostały wymienione?</strong><div class="filter-confirm-actions"><button type="button" class="btn" data-action="filters-cancel">Anuluj</button><button type="button" class="btn filter-reset-btn" data-action="filters-confirm">Potwierdź</button></div></div><div class="filter-config-notice" data-filter-notice role="status" hidden></div></div></div>`;
+  }
+  _filterDraftDirty(){
+    const d=this._filterDraft;
+    return !!d&&(d.cycle!==String(d.baseCycle??'')||d.warning!==String(d.baseWarning??''));
+  }
+  _filterWriteState(){
+    const config=this._filterSettings(), d=this._filterDraft;
+    const dirty=this._filterDraftDirty();
+    const cycle=Number(d?.cycle), warning=Number(d?.warning);
+    // These are local safety limits, not a verified controller/firmware range.
+    const valid=!!d&&/^\d+$/.test(d.cycle)&&/^\d+$/.test(d.warning)&&Number.isSafeInteger(cycle)&&Number.isSafeInteger(warning)&&cycle>=1&&cycle<=365&&warning>=0&&warning<cycle;
+    const conflict=dirty&&config.fresh&&(d.baseCycle!==config.cycle||d.baseWarning!==config.warning);
+    const ready=config.fresh&&!!this._reqSelection?.ready&&!!this._resolvedEntryId&&!this._busy&&this._diagnostics()?.attributes?.reqnet_last_command_status!=='oczekiwanie';
+    return {config,cycle,warning,dirty,valid,conflict,ready};
+  }
+  _setFilterInput(input){
+    const key=input.dataset.filterInput;
+    if(!['cycle','warning'].includes(key)||!this._filterDraft||!this._filterWriteState().ready)return;
+    this._filterDraft[key]=String(input.value);
+    this._filterNotice='';
+    this._updateFilterPanel();
+  }
+  _updateFilterPanel(){
+    const panel=this.shadowRoot.querySelector('#settings-filters');
+    if(!panel||!this._filtersExpanded)return;
+    const config=this._filterSettings();
+    if(!this._filterDraftDirty()&&!this._busy){
+      this._filterDraft={cycle:String(config.cycle??''),warning:String(config.warning??''),baseCycle:config.cycle,baseWarning:config.warning};
+    }
+    const state=this._filterWriteState(), q=selector=>panel.querySelector(selector);
+    const days=this._valid('sensor.rekuperator_dni_do_wymiany_filtrow')?Number(this._state('sensor.rekuperator_dni_do_wymiany_filtrow')):NaN;
+    const known=Number.isFinite(days)&&config.fresh;
+    const percent=known?Math.min(100,Math.max(0,days/config.cycle*100)):0;
+    const color=days<=0?'#ff7979':days<=config.warning?'#f2bc6a':'#6dd69d';
+    q('[data-filter-remaining]').textContent=Number.isFinite(days)?`${days.toLocaleString('pl-PL',{maximumFractionDigits:0})} dni`:'—';
+    q('[data-filter-percent]').textContent=known?`${Math.floor(Math.min(100,Math.max(0,days*100/config.cycle)))}%`:'—';
+    q('[data-filter-percent]').style.color=known?color:'#a9bfcc';
+    const meter=q('.settings-filter-progress'), marker=q('[data-filter-threshold]');
+    meter.classList.toggle('no-data',!known);
+    meter.querySelector('span').style.width=`${percent}%`;
+    meter.querySelector('span').style.background=known?color:'#29404a';
+    marker.hidden=!config.fresh;
+    if(config.fresh){marker.style.left=`clamp(1.5px, ${config.warning/config.cycle*100}%, calc(100% - 1.5px))`;marker.title=`Próg ostrzegawczy: ${config.warning} dni`;}
+    if(known){meter.setAttribute('aria-valuemax',String(config.cycle));meter.setAttribute('aria-valuenow',String(Math.min(config.cycle,Math.max(0,days))));meter.setAttribute('aria-valuetext',`${days} dni do wymiany; próg ${config.warning} dni`);}
+    else{meter.removeAttribute('aria-valuemax');meter.removeAttribute('aria-valuenow');meter.setAttribute('aria-valuetext','Brak aktualnych danych');}
+    const source=q('[data-filter-source]');
+    source.dataset.fresh=String(config.fresh);
+    source.textContent=config.fresh?'Aktualne dane z rekuperatora':config.cycle!==null?'Ostatnie znane ustawienia — dane nieaktualne':'Brak danych konfiguracji filtrów — oczekiwanie na MQTT';
+    for(const key of ['cycle','warning']){
+      const input=q(`[data-filter-input="${key}"]`), value=this._filterDraft?.[key]??'';
+      if(input.value!==value)input.value=value;
+      input.disabled=!state.ready;
+      const min=key==='cycle'?1:0,max=key==='cycle'?365:364,n=Number(value);
+      for(const b of panel.querySelectorAll(`[data-action="filter-step"][data-key="${key}"]`)){
+        b.disabled=!state.ready||value===''||!Number.isSafeInteger(n)||(b.dataset.delta==='-1'?n<=min:n>=max);
+      }
+    }
+    const draftStatus=q('[data-filter-draft-status]');
+    draftStatus.hidden=!state.dirty;
+    draftStatus.textContent=state.conflict?'Konfiguracja zmieniła się w centrali. Anuluj zmiany i rozpocznij edycję ponownie.':!state.valid?'Wpisz całkowity cykl 1–365 dni oraz próg od 0 do cyklu minus 1 (lokalny zakres zapisu).':state.cycle!==this._filterDraft?.baseCycle?'Niezapisane zmiany. Zmiana cyklu może wpłynąć na pozostałą liczbę dni.':'Niezapisane zmiany';
+    const save=q('[data-action="filter-save"]');
+    save.disabled=!state.ready||!state.dirty||!state.valid||state.conflict;
+    save.textContent=this._busy?'Oczekiwanie na centralę…':'Zapisz ustawienia';
+    const cancel=q('[data-action="filter-cancel"]');cancel.hidden=!state.dirty;cancel.disabled=this._busy;
+    const resetReady=state.ready&&Number.isFinite(days)&&!state.dirty;
+    if(!resetReady)this._filterResetConfirm=false;
+    const reset=q('[data-action="filters"]');reset.disabled=!resetReady;reset.hidden=this._filterResetConfirm;
+    q('[data-filter-reset-confirm]').hidden=!this._filterResetConfirm;
+    q('[data-action="filters-confirm"]').disabled=!resetReady;
+    const notice=q('[data-filter-notice]');notice.hidden=!this._filterNotice;notice.textContent=this._filterNotice;notice.dataset.error=String(this._filterNoticeError);
+  }
+  async _requestFilterRead(){
+    if(!this._reqSelection?.ready||!this._resolvedEntryId)return;
+    try{await this._hass.callService('req_rekuperator','refresh_filter_config',{entry_id:this._resolvedEntryId});}
+    catch(e){if(this._modal==='settings'&&this._filtersExpanded){this._filterNotice='Nie udało się zlecić odczytu konfiguracji filtrów.';this._filterNoticeError=true;this._updateFilterPanel();}}
+  }
+  async _filterCommand(service,params){
+    if(!this._filterWriteState().ready||this._busy)return;
+    this._busy=true;this._filterResetConfirm=false;this._filterNotice='Oczekiwanie na potwierdzenie z centrali…';this._filterNoticeError=false;this._updateFilterPanel();
+    try{
+      await this._hass.callService('req_rekuperator',service,{entry_id:this._resolvedEntryId,...params});
+      // HA service succeeds only after the backend's fresh readback check.
+      // Never synthesize the new configuration or remaining days locally.
+      this._filterDraft=null;this._filterNotice=service==='set_filter_config'?'Odczyt centrali potwierdził ustawienia.':'Odczyt centrali potwierdził wzrost licznika filtrów.';this._lastError=null;
+    }catch(e){this._filterNotice=e?.message||String(e);this._filterNoticeError=true;this._lastError=this._filterNotice;}
+    finally{this._busy=false;this._update();}
+  }
   _settingsDiagnosticsHtml(){
     const diagnostic=this._diagnostics();
     if(!diagnostic)return '<p class="settings-warn">Oczekiwanie na dane diagnostyczne integracji.</p>';
@@ -866,22 +1000,34 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const cell=(label,value)=>`<div class="settings-item"><span>${this._esc(label)}</span><strong>${this._esc(value ?? '—')}</strong></div>`;
     const signal=api.WIFISignalStrength;
     const signalText=signal!==null&&signal!==undefined&&signal!==''?`${signal} / 6`:'—';
-    // DeviceType is a numeric protocol identifier, NOT a verified commercial model.
-    // Never present cached HTTP metadata as a current read after an API error.
+    // Older diagnostic entities may lack the new normalized metadata attribute.
+    // In that case show only the raw legacy HTTP code; never infer a model here.
     const rawDeviceType=api.DeviceType;
     const validDeviceType=typeof rawDeviceType==='number'
       ? Number.isSafeInteger(rawDeviceType)&&rawDeviceType>=0
       : typeof rawDeviceType==='string'&&/^\d{1,10}$/.test(rawDeviceType.trim());
     const deviceType=attr.reqnet_api_last_success&&!attr.reqnet_api_error&&validDeviceType
       ? String(rawDeviceType).trim():'Brak danych';
+    const meta=attr.reqnet_device_metadata;
+    const conflict=meta?.source==='conflict';
+    const code=meta?(conflict?`MQTT: ${meta.mqtt_code} / HTTP: ${meta.http_code}`:(meta.code??'Brak danych')):deviceType;
+    const model=conflict?'Niezgodne dane MQTT/HTTP':meta?.model??'Nieustalony';
+    const source=conflict?'Niezgodność':meta?(meta.source??'Brak danych'):(deviceType==='Brak danych'?'Brak danych':'HTTP');
+    const flow=v=>typeof v==='number'&&Number.isFinite(v)&&v>0?`${v} m³/h`:'—';
     const body=[
-      cell('Typ urządzenia (DeviceType)',deviceType),
+      cell('Model rekuperatora',model),
       cell('Połączenie MQTT',diagnostic.state==='Połączono'?'Połączono':'Brak odpowiedzi'),
+      cell('Typ urządzenia (DeviceType)',code),
+      cell('Źródło identyfikacji',source),
+      cell('Typ wymiennika wg modelu',meta?.exchanger??'Nieustalony'),
+      cell('Typ montażu',meta?.mount??'Nieustalony'),
+      cell('Wydajność nominalna',flow(meta?.nominal_airflow)),
+      cell('Maksymalna wydajność',flow(meta?.max_airflow)),
       cell('Ostatnia odpowiedź MQTT',this._formatTime(attr.reqnet_last_mqtt_response)),
       cell('Adres IP',attr.reqnet_api_host||api.WIFIIP||'—'),
       cell('Adres MAC',attr.reqnet_mac||'—'),
-      cell('Firmware centrali',api.RecuperatorSoftwareVersion),
-      cell('Wersja API modułu Wi-Fi',api.APIVersion),
+      cell('Firmware centrali',meta?meta.firmware:api.RecuperatorSoftwareVersion),
+      cell('Wersja API modułu Wi-Fi',meta?meta.wifi_api:api.APIVersion),
       cell('Sygnał Wi-Fi',signalText),
     ];
     return `<div class="settings-grid">${body.join('')}</div>`;
@@ -892,20 +1038,48 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
   }
   _showSettings(){
     this._modal='settings';
-    const tab=this._settingsTab==='rekuperator'?'rekuperator':'karta';
+    const tab=this._settingsTab==='karta'?'karta':'rekuperator';
     const label=this._simulation.enabled?'Zakończ test wizualizacji':'Test wizualizacji';
     const section=tab==='karta'
-      ? `<section class="settings-section" id="settings-karta" role="tabpanel" aria-labelledby="settings-tab-karta"><h3>Karta</h3><p>Wersja karty: <strong>0.1.14</strong></p><p>Sprawdź wygląd bypassu i grzałki bez zmiany parametrów urządzenia.</p><button type="button" class="btn" data-action="simulation">${this._esc(label)}</button></section>`
-      : `<section class="settings-section" id="settings-rekuperator" role="tabpanel" aria-labelledby="settings-tab-rekuperator"><button type="button" class="settings-accordion" data-action="settings-info-toggle" aria-expanded="${this._deviceInfoExpanded?'true':'false'}" aria-controls="settings-info"><span>Informacje o urządzeniu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-info" class="settings-accordion-content" ${this._deviceInfoExpanded?'':'hidden'}><div data-settings-diagnostics></div></div></section>`;
-    this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog settings-dialog" role="dialog" aria-modal="true" aria-label="Ustawienia karty i rekuperatora"><h2>Ustawienia</h2><div class="settings-tabs" role="tablist" aria-label="Ustawienia"><button type="button" class="settings-tab" id="settings-tab-karta" role="tab" aria-selected="${tab==='karta'}" aria-controls="settings-karta" data-action="settings-tab" data-settings-tab="karta">Karta</button><button type="button" class="settings-tab" id="settings-tab-rekuperator" role="tab" aria-selected="${tab==='rekuperator'}" aria-controls="settings-rekuperator" data-action="settings-tab" data-settings-tab="rekuperator">Rekuperator</button></div>${section}<div class="dialog-actions"><button type="button" class="btn primary" data-action="close">Zamknij</button></div></section></div>`;
+      ? `<section class="settings-section" id="settings-karta" role="tabpanel" aria-labelledby="settings-tab-karta"><h3>Karta</h3><p>Wersja karty: <strong>0.2.0</strong></p><p>Sprawdź wygląd bypassu i grzałki bez zmiany parametrów urządzenia.</p><button type="button" class="btn" data-action="simulation">${this._esc(label)}</button></section>`
+      : `<section class="settings-section" id="settings-rekuperator" role="tabpanel" aria-labelledby="settings-tab-rekuperator"><button type="button" class="settings-accordion" data-action="settings-info-toggle" aria-expanded="${this._deviceInfoExpanded?'true':'false'}" aria-controls="settings-info"><span>Informacje o urządzeniu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-info" class="settings-accordion-content" ${this._deviceInfoExpanded?'':'hidden'}><div data-settings-diagnostics></div></div>${this._filterSectionHtml()}</section>`;
+    this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog settings-dialog" role="dialog" aria-modal="true" aria-label="Ustawienia karty i rekuperatora"><h2>Ustawienia</h2><div class="settings-tabs" role="tablist" aria-label="Ustawienia"><button type="button" class="settings-tab" id="settings-tab-rekuperator" role="tab" aria-selected="${tab==='rekuperator'}" aria-controls="settings-rekuperator" data-action="settings-tab" data-settings-tab="rekuperator">Rekuperator</button><button type="button" class="settings-tab" id="settings-tab-karta" role="tab" aria-selected="${tab==='karta'}" aria-controls="settings-karta" data-action="settings-tab" data-settings-tab="karta">Karta</button></div>${section}<div class="dialog-actions"><button type="button" class="btn primary" data-action="close">Zamknij</button></div></section></div>`;
     this._updateSettingsDiagnostics();
+    this._updateFilterPanel();
   }
   _showSimulation(){
     const button=(key,value,label)=>`<button type="button" data-action="sim-set" data-sim-key="${key}" data-sim-value="${value}" class="${String(this._simulation[key])===value?'selected':''}" aria-pressed="${String(this._simulation[key])===value}">${label}</button>`;
     this._show('Test wizualizacji',`<p class="simulation-note">TYLKO PODGLĄD — nie wysyła żadnych poleceń do rekuperatora. Odczyty pozostają prawdziwe.</p><div class="field"><label>Bypass (podgląd)</label><div class="simulation-choice">${button('bypass','false','Zamknięty')}${button('bypass','true','Otwarty')}</div></div><div class="field"><label>Grzałka (podgląd)</label><div class="simulation-choice">${button('heater','false','Wyłączona')}${button('heater','true','Włączona')}</div></div>`,'Zamknij podgląd','close');
   }
   _act(action,button){
-    if(action==='settings'){this._showSettings();return;}
+    if(action==='settings'){
+      this._settingsTab='rekuperator';this._deviceInfoExpanded=false;this._filtersExpanded=false;this._filterDraft=null;this._filterResetConfirm=false;this._filterNotice='';this._filterNoticeError=false;this._showSettings();return;
+    }
+    if(action==='settings-filters-toggle'){
+      if(this._settingsTab!=='rekuperator')return;
+      this._filtersExpanded=!this._filtersExpanded;this._filterResetConfirm=false;this._showSettings();
+      if(this._filtersExpanded)this._requestFilterRead();return;
+    }
+    if(['filter-step','filter-save','filter-cancel','filters','filters-cancel','filters-confirm'].includes(action)){
+      if(this._modal!=='settings'||this._settingsTab!=='rekuperator'||!this._filtersExpanded)return;
+      const state=this._filterWriteState();
+      if(action==='filter-cancel'&&!this._busy){this._filterDraft=null;this._filterNotice='';this._filterResetConfirm=false;this._updateFilterPanel();return;}
+      if(action==='filters-cancel'){this._filterResetConfirm=false;this._updateFilterPanel();return;}
+      if(!state.ready)return;
+      if(action==='filter-step'){
+        const key=button?.dataset?.key,delta=Number(button?.dataset?.delta);
+        if(!['cycle','warning'].includes(key)||![-1,1].includes(delta)||!this._filterDraft)return;
+        const old=this._filterDraft[key],n=Number(old)+delta;
+        if(old===''||!Number.isSafeInteger(n)||n<(key==='cycle'?1:0)||n>(key==='cycle'?365:364))return;
+        this._filterDraft[key]=String(n);this._filterNotice='';this._updateFilterPanel();return;
+      }
+      if(action==='filter-save'){
+        if(state.dirty&&state.valid&&!state.conflict)this._filterCommand('set_filter_config',{cycle_days:state.cycle,warning_days:state.warning,expected_cycle_days:this._filterDraft.baseCycle,expected_warning_days:this._filterDraft.baseWarning});return;
+      }
+      if(state.dirty||!this._valid('sensor.rekuperator_dni_do_wymiany_filtrow')||!Number.isFinite(Number(this._state('sensor.rekuperator_dni_do_wymiany_filtrow'))))return;
+      if(action==='filters'){this._filterResetConfirm=true;this._updateFilterPanel();return;}
+      if(action==='filters-confirm'&&this._filterResetConfirm)this._filterCommand('replace_filters',{});return;
+    }
     if(action==='settings-tab'){
       const tab=button?.dataset?.settingsTab;
       if(tab!=='karta'&&tab!=='rekuperator')return;
@@ -963,8 +1137,8 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
       reqNavigateToSibling('wykresy', this._config.chart_path);
       return;
     }
-    const commandActions=new Set(['power','auto','holiday','manual','airing','comfort','bypass','filters',
-      'power-confirm','auto-confirm','holiday-confirm','manual-confirm','airing-confirm','comfort-confirm','bypass-confirm','filters-confirm']);
+    const commandActions=new Set(['power','auto','holiday','manual','airing','comfort','bypass',
+      'power-confirm','auto-confirm','holiday-confirm','manual-confirm','airing-confirm','comfort-confirm','bypass-confirm']);
     if(commandActions.has(action)&&this._commOffline()){
       this._error('Brak aktualnych danych MQTT — sterowanie nie jest dostępne.');return;
     }
@@ -975,7 +1149,6 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     if(action==='airing'){const n=Number(this._config.airing_default_minutes ?? 15);this._draft={minutes:String(Number.isFinite(n)?n:15)};const min=5,max=95,step=1;this._draft.airMin=min;this._draft.airMax=max;this._draft.airStep=step;this._show('Przewietrzanie',`${this._touchNumber('Czas przewietrzania','minutes',this._draft.minutes,min,max,step,'min')}<div class="presets">${[5,10,15,30,60].filter(v=>v>=min&&v<=max&&Math.abs((v-min)/step-Math.round((v-min)/step))<1e-6).map(v=>`<button type="button" class="btn preset-btn" data-action="preset-time" data-value="${v}">${v} min</button>`).join('')}</div>`,'Uruchom','airing-confirm');return;}
     if(action==='comfort'){const entity=this._hass.states['number.rekuperator_ustaw_temp_komfortu'];const n=Number(this._value('number.rekuperator_ustaw_temp_komfortu',22));this._draft={comfort:String(Number.isFinite(n)?n:22)};this._show('Temperatura komfortu',this._touchNumber('Temperatura komfortu','comfort',this._draft.comfort,Number(entity?.attributes?.min??10),Number(entity?.attributes?.max??35),Number(entity?.attributes?.step??1),'°C'),'Ustaw','comfort-confirm');return;}
     if(action==='bypass'){this._draft={bypass:'2'};this._show('Sterowanie bypassem','<p>Wybierz sposób pracy przepustnicy. Polecenie wyśle się dopiero po zatwierdzeniu.</p><div class="choice-grid"><button type="button" class="choice-btn selected" data-action="choose-bypass" data-value="2" aria-pressed="true">Automatyczny</button><button type="button" class="choice-btn" data-action="choose-bypass" data-value="1" aria-pressed="false">Otwarty ręcznie</button><button type="button" class="choice-btn" data-action="choose-bypass" data-value="0" aria-pressed="false">Zamknięty ręcznie</button></div>','Wyślij','bypass-confirm');return;}
-    if(action==='filters'){this._show('Reset licznika filtrów','<p>Czy filtry zostały fizycznie wymienione? Resetuj licznik wyłącznie po ich wymianie.</p>','Tak, wymieniłem filtry','filters-confirm');return;}
     if(action==='power-confirm'){this._call('switch',this._isOn()?'turn_off':'turn_on',{entity_id:'switch.rekuperator_zasilanie'});return;}
     if(action==='auto-confirm'){this._call('button','press',{entity_id:'button.rekuperator_aktywuj_tryb_inteligentny'});return;}
     if(action==='holiday-confirm'){this._call('button','press',{entity_id:'button.rekuperator_aktywuj_urlop'});return;}
@@ -983,7 +1156,6 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     if(action==='airing-confirm'){const n=this._checkNumber('minutes',this._draft.airMin,this._draft.airMax,this._draft.airStep);if(n===null)return;this._call('req_rekuperator','airing',{entry_id:this._resolvedEntryId,minutes:n});return;}
     if(action==='comfort-confirm'){const ent=this._hass.states['number.rekuperator_ustaw_temp_komfortu'];const n=this._checkNumber('comfort',Number(ent?.attributes?.min??10),Number(ent?.attributes?.max??35),Number(ent?.attributes?.step??1));if(n===null)return;this._call('number','set_value',{entity_id:'number.rekuperator_ustaw_temp_komfortu',value:n});return;}
     if(action==='bypass-confirm'){const mode=Number(this._draft.bypass);if(![0,1,2].includes(mode))return;this._call('req_rekuperator','bypass',{entry_id:this._resolvedEntryId,mode});return;}
-    if(action==='filters-confirm'){this._call('req_rekuperator','replace_filters',{entry_id:this._resolvedEntryId});return;}
   }
 }
 if(!customElements.get('req-rekuperator-card'))customElements.define('req-rekuperator-card',RekuperatorCard);
@@ -993,7 +1165,7 @@ window.customCards=window.customCards||[];window.customCards.push({type:'req-rek
 
 (()=>{
 /*
- * Rekuperator reQ 0.1.14 — wykresy Canvas (zintegrowane)
+ * Rekuperator reQ 0.2.0 — wykresy Canvas (zintegrowane)
  * Chart rendering is self-contained and does not use external charting libraries.
  * History source: Home Assistant Recorder REST API.
  * Live refresh of today's range; preserve zoom/pan while refreshing.
@@ -1001,9 +1173,12 @@ window.customCards=window.customCards||[];window.customCards.push({type:'req-rek
  * Exact Recorder state-transition overlays (no inferred/backdated bypass operation).
  */
 
-const VERSION = '0.1.14';
-const RANGE_OPTIONS = ['1 dzień', '3 dni', '7 dni', 'Od–do'];
-const RANGE_DAYS = { '1 dzień': 1, '3 dni': 3, '7 dni': 7 };
+const VERSION = '0.2.0';
+const RANGE_OPTIONS = ['1 dzień', '3 dni', '7 dni', '14 dni', '30 dni', '90 dni', '180 dni', '365 dni', 'Od–do'];
+const RANGE_DAYS = { '1 dzień': 1, '3 dni': 3, '7 dni': 7, '14 dni': 14, '30 dni': 30, '90 dni': 90, '180 dni': 180, '365 dni': 365 };
+const REQ_HOUR = 3600000;
+const REQ_DAY = 24 * REQ_HOUR;
+const REQ_MAX_CHART_DAYS = 366;
 
 const DEFAULT_CHARTS = [
   {
@@ -1081,10 +1256,12 @@ class RekuperatorCharts extends HTMLElement {
     this._lastAttemptAt = 0;
     this._tooltipAnchor = null;
     this._rendered = false;
+    this._fullScreen = false;
   }
 
   setConfig(config) {
     if (!config) throw new Error('Wymagana konfiguracja integracji REQNET.');
+    this._exitFullScreen(false);
     const chartDefinitions = Array.isArray(config.charts) && config.charts.length ? config.charts : DEFAULT_CHARTS;
     this._sourceCharts = chartDefinitions.map((chart, i) => this._normalizeChart(chart, i));
     this._requestId++;
@@ -1160,6 +1337,7 @@ class RekuperatorCharts extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._exitFullScreen(false);
     this._resizeObserver?.disconnect();
     this._intersectionObserver?.disconnect();
     if (this._pollTimer) window.clearInterval(this._pollTimer);
@@ -1183,7 +1361,8 @@ class RekuperatorCharts extends HTMLElement {
     const bounds = this._rangeBounds();
     // Do not poll completed historical periods; range changes are loaded on demand.
     if (now < bounds.start.getTime() || now >= bounds.end.getTime()) return;
-    const interval = this._range === '1 dzień' ? 60 * 1000 : 5 * 60 * 1000;
+    const interval = this._range === '1 dzień' ? 60 * 1000 :
+      bounds.end - bounds.start > 7 * REQ_DAY ? 30 * 60000 : 5 * 60000;
     const samePeriod = this._currentData
       && this._currentData.chartId === this._activeChart()?.id
       && this._currentData.bounds.start.getTime() === bounds.start.getTime()
@@ -1212,7 +1391,7 @@ class RekuperatorCharts extends HTMLElement {
     const legendHeight = legend?.getBoundingClientRect().height || 0;
     // Legend, card padding, safe viewport bottom. Never let the plot be too small.
     const available = viewportHeight - top - legendHeight - 46;
-    const target = Math.max(300, Math.min(1600, Math.floor(available)));
+    const target = Math.max(this._fullScreen ? 220 : 300, Math.min(1600, Math.floor(available + (this._fullScreen ? 26 : 0))));
     if (Math.abs(wrap.getBoundingClientRect().height - target) > 1) {
       wrap.style.height = `${target}px`;
     }
@@ -1255,7 +1434,7 @@ class RekuperatorCharts extends HTMLElement {
         .heading,.chart-title{display:none}.eyebrow,.main-title,.version{display:none}
         .chart-top{display:flex;align-items:center;justify-content:flex-start;gap:7px;margin:12px 0 14px;min-width:0}.tabs{display:flex;flex:1 1 auto;gap:7px;margin:0;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px;min-width:0}.back-control{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;border:1px solid var(--rc-line);background:var(--rc-panel);color:var(--primary-text-color,#eaf0f5);border-radius:10px;font:inherit;font-size:12px;font-weight:650;font-size:19px;padding:0;min-height:36px;cursor:pointer;white-space:nowrap}.back-control:focus-visible{outline:2px solid var(--primary-color,#00a8ff);outline-offset:2px}.tab,.control,.range{border:1px solid var(--rc-line);background:var(--rc-panel);color:var(--primary-text-color,#eaf0f5);border-radius:10px;font:inherit;cursor:pointer;min-height:36px;white-space:nowrap}.tab{padding:8px 13px;font-size:12px;font-weight:650}.tab[aria-pressed=true],.range[aria-pressed=true]{background:rgba(62,146,205,.2);border-color:rgba(72,166,231,.55);color:var(--primary-text-color,#fff)}
         .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:6px;margin:2px 0 8px}.metric{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:7px 9px;border:1px solid var(--rc-line);border-radius:9px;background:var(--rc-panel)}.metric-label{font-size:14px;color:var(--rc-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.metric-value{font-size:clamp(15px,1.8vw,18px);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.metric-value small{font-size:1em;color:var(--rc-muted);font-weight:500;margin-left:2px}
-        .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin:10px 0}.ranges,.nav-controls,.zoom-controls{display:flex;gap:6px;align-items:center}.range,.control{padding:7px 10px;font-size:11px;font-weight:650;min-height:34px}.control:disabled{opacity:.35;cursor:default}.control.primary{background:rgba(50,140,200,.18);border-color:rgba(72,166,231,.45)}.range{padding:7px 9px}
+        .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;margin:10px 0}.ranges,.nav-controls,.zoom-controls{display:flex;gap:6px;align-items:center}.range,.control{padding:7px 10px;font-size:11px;font-weight:650;min-height:34px}.control:disabled{opacity:.35;cursor:default}.control.primary{background:rgba(50,140,200,.18);border-color:rgba(72,166,231,.45)}.range{padding:7px 9px}.ranges{flex-wrap:wrap;min-width:0;max-width:100%}.history-source{font-size:11px;color:var(--rc-muted);line-height:1.4;margin:3px 2px 8px}.history-source[hidden]{display:none}
         .date-range{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.date-range[hidden]{display:none}.date-range label{font-size:10px;color:var(--rc-muted);display:flex;gap:4px;align-items:center}.date-range input{background:var(--rc-panel);color:var(--primary-text-color);border:1px solid var(--rc-line);border-radius:8px;padding:6px;min-height:32px}.period-box{display:flex;flex:1;min-width:205px;flex-direction:column;align-items:center;gap:3px}.period{font-size:clamp(13px,1.45vw,16px);font-weight:700;color:var(--primary-text-color,#eaf0f5);font-variant-numeric:tabular-nums;text-align:center}.freshness{font-size:10px;color:var(--rc-muted);min-height:12px;white-space:nowrap}.freshness:empty{visibility:hidden}.status{font-size:12px;color:var(--rc-muted);padding:9px 2px;min-height:30px}.status.error{color:#ff9b9b}.retry{margin:0 0 8px 2px}.status[hidden],.retry[hidden]{display:none}.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 2px 0}.legend-item{display:inline-flex;align-items:center;gap:6px;border:0;padding:2px 0;background:none;color:var(--primary-text-color,#eaf0f5);font-size:11px;cursor:pointer;opacity:1}.legend-item[aria-pressed=false]{opacity:.38}.swatch{width:17px;height:3px;border-radius:5px;display:inline-block}.swatch.area{height:9px;border-radius:3px;opacity:.8}
         .canvas-wrap{position:relative;width:100%;height:420px;min-height:300px;border:1px solid var(--rc-line);border-radius:13px;background:linear-gradient(180deg,rgba(255,255,255,.018),rgba(0,0,0,.035));overflow:hidden}.plot{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;outline:none}.tooltip{position:absolute;z-index:3;pointer-events:none;display:none;max-width:calc(100% - 16px);padding:9px 11px;background:rgba(9,18,25,.94);border:1px solid rgba(180,210,225,.24);border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.32);font-size:11px;color:#f2f7fa;white-space:nowrap}.tooltip-time{color:#aebfca;margin-bottom:5px}.tip-row{display:flex;justify-content:space-between;gap:16px;margin:2px 0}.tip-name{display:flex;gap:6px;align-items:center}.tip-dot{width:7px;height:7px;border-radius:50%;display:inline-block}.gesture-note{display:none}
         @media(max-width:700px){.card{padding:10px;border-radius:14px}.chart-top{flex-wrap:nowrap;gap:5px;margin:4px 0 8px}.tabs{flex:1 1 auto;gap:5px}.back-control{width:36px;height:34px;min-height:34px;font-size:19px}.tab{padding:8px 10px;min-height:34px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.metric{padding:8px 5px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:3px;min-height:37px}.metric-label{min-width:0;flex:1 1 auto;font-size:clamp(10.5px,3vw,12px);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric-value{flex:0 0 auto;font-size:clamp(12px,3.5vw,17px);line-height:1.2;align-self:center}.metric-value small{font-size:1em;margin-left:1px}.toolbar{align-items:flex-start;margin-bottom:4px}.ranges{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.range{min-width:0;padding:6px 3px;font-size:10px}.nav-controls{flex:1}.zoom-controls{margin-left:auto}.date-range{width:100%;order:2}.date-range input{max-width:125px;min-width:0}.period-box{flex-basis:100%;order:3;min-width:0;padding-left:2px;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px}.period{text-align:left;font-size:clamp(12px,3.35vw,16px);flex:0 1 auto}.freshness{font-size:clamp(9px,2.2vw,10px);min-height:0;white-space:nowrap;margin-left:auto}.canvas-wrap{height:380px;min-height:300px}.tooltip{font-size:10px;padding:8px 9px}.tip-row{gap:10px}.legend{gap:7px 11px}.legend-item{font-size:10px}.gesture-note{display:block}.version{display:none}}
@@ -1263,13 +1442,17 @@ class RekuperatorCharts extends HTMLElement {
         @media(max-width:335px){.tab{font-size:10px;padding:8px 3px}}
         @media(max-width:355px){.metrics{gap:4px}.metric{padding:7px 3px;gap:2px}.metric-label{letter-spacing:-.12px}.metric-value{font-size:clamp(11.5px,3.5vw,17px)}}
         @media(prefers-reduced-motion:no-preference){.tab,.control,.range,.legend-item{transition:background .15s,border-color .15s,opacity .15s}}
+        .range-select{display:none;min-width:0;color:var(--primary-text-color,#eaf0f5);background:var(--rc-bg);border:1px solid var(--rc-line);border-radius:10px;padding:6px 8px;font:inherit;font-size:12px;font-weight:650;min-height:36px;max-width:100%}.range-select option{background:var(--rc-bg);color:var(--primary-text-color,#eaf0f5)}
+        .control.icon-control{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:5px 7px}.control.icon-control svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.control[data-action=older],.control[data-action=newer]{min-width:38px;font-size:23px;line-height:1;padding:3px 8px}.reset-icon{display:none}.history-warning{font-size:11px;color:var(--rc-muted);margin:3px 2px 6px;line-height:1.4}.history-warning[hidden],.control[hidden]{display:none}.control:focus-visible,.range-select:focus-visible{outline:2px solid var(--primary-color,#00a8ff);outline-offset:2px}
+        .chart-fullscreen{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:var(--rc-bg);color:inherit;overflow:auto;overscroll-behavior:contain}.chart-fullscreen::backdrop{background:var(--rc-bg)}.chart-fullscreen .card{min-height:100%;border:0;border-radius:0;box-shadow:none;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}.chart-fullscreen .metrics,.chart-fullscreen .back-control{display:none}.chart-fullscreen .chart-top{margin:0 0 4px}.chart-fullscreen .toolbar{margin:5px 0}.chart-fullscreen .canvas-wrap{min-height:220px}.chart-fullscreen .legend{margin-top:5px}.chart-fullscreen .fullscreen-enter,.fullscreen-exit{display:none}.chart-fullscreen .fullscreen-exit{display:inline}.chart-fullscreen .history-source{margin-bottom:4px}
+        @media(max-width:700px),(max-width:950px) and (max-height:500px){.toolbar{gap:5px;align-items:center}.ranges{display:none}.range-select{display:block;flex:1 1 80px;width:80px;min-width:70px;max-width:180px}.nav-controls{flex:0 0 auto;gap:4px}.nav-controls .control{padding:5px 7px;min-height:36px}.control[data-action=older],.control[data-action=newer]{min-width:32px;font-size:24px}.zoom-controls{gap:4px;flex:0 0 auto;margin-left:auto;order:1}.zoom-controls .control{min-width:31px;padding:4px 6px}.reset-text{display:none}.reset-icon{display:inline;font-size:19px;line-height:1}.period-box{order:2;flex:1 1 100%}.date-range{order:3}.history-source{margin:2px 0 5px}.control.icon-control{min-height:36px}.chart-fullscreen .period-box{flex-basis:100%}}
       </style>
       <ha-card class="card">
         
         <div class="chart-top"><button type="button" class="back-control" data-action="back-to-control" title="Powrót do sterowania" aria-label="Wróć do sterowania">←</button><div class="tabs" role="tablist" aria-label="Rodzaj wykresu"></div></div>
         <div class="metrics"></div>
         <div class="toolbar">
-          <div class="ranges" aria-label="Zakres czasu"></div>
+          <div class="ranges" aria-label="Zakres czasu"></div><select class="range-select" aria-label="Zakres czasu"></select>
           <div class="date-range" hidden>
             <label>Od <input type="date" class="date-start"></label>
             <label>Do <input type="date" class="date-end"></label>
@@ -1284,14 +1467,16 @@ class RekuperatorCharts extends HTMLElement {
           <div class="zoom-controls">
             <button class="control" data-action="zoom-out" title="Oddal" aria-label="Oddal">−</button>
             <button class="control" data-action="zoom-in" title="Przybliż" aria-label="Przybliż">+</button>
-            <button class="control" data-action="zoom-reset">Reset zoom</button>
+            <button class="control" data-action="zoom-reset" title="Reset zoom" aria-label="Reset zoom"><span class="reset-text">Reset zoom</span><span class="reset-icon" aria-hidden="true">↺</span></button>
+            <button class="control icon-control" data-action="history-info" title="Źródła danych wykresu" aria-label="Źródła danych wykresu" aria-controls="req-history-source" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></button>
+            <button class="control icon-control" data-action="fullscreen" title="Pełny ekran" aria-label="Pełny ekran" aria-pressed="false"><svg class="fullscreen-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><svg class="fullscreen-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/></svg></button>
           </div>
         </div>
-        <div class="status" role="status">Oczekiwanie na Home Assistant…</div>
+        <div id="req-history-source" class="history-source" hidden></div><div class="history-warning" role="status" hidden></div><div class="status" role="status">Oczekiwanie na Home Assistant…</div>
         <button class="control retry" data-action="retry" hidden>Ponów pobieranie</button>
         <div class="canvas-wrap"><canvas class="plot" aria-label="Wykres historii czujników"></canvas><div class="tooltip"></div></div>
         <div class="legend"></div>
-      </ha-card>`;
+      </ha-card><dialog class="chart-fullscreen" aria-label="Wykres — pełny ekran"></dialog>`;
     this._renderControls();
     this._bindEvents();
     if (this._resizeObserver) {
@@ -1323,6 +1508,8 @@ class RekuperatorCharts extends HTMLElement {
       button.setAttribute('aria-pressed', String(range === this._range));
       ranges.append(button);
     });
+    const select = this.shadowRoot.querySelector('.range-select');
+    select.replaceChildren(...RANGE_OPTIONS.map(range => new Option(range, range)));
     const startInput = this.shadowRoot.querySelector('.date-start');
     const endInput = this.shadowRoot.querySelector('.date-end');
     const today = new Date();
@@ -1332,9 +1519,57 @@ class RekuperatorCharts extends HTMLElement {
     this._updateActiveControls();
   }
 
+  _selectRange(range) {
+    if (!RANGE_OPTIONS.includes(range)) return;
+    this._range = range; this._offset = 0; this._viewport = null;
+    if (range !== 'Od–do') { this._customRange = null; this._loadChart(); }
+    this._updateActiveControls();
+  }
+
+  _enterFullScreen() {
+    const dialog = this.shadowRoot.querySelector('.chart-fullscreen');
+    const card = this.shadowRoot.querySelector('.card');
+    if (!dialog || !card || this._fullScreen || !this.isConnected) return;
+    // The existing chart is moved, not cloned: data, zoom and event handlers stay intact.
+    if (typeof dialog.showModal !== 'function') { this._setStatus('Tryb pełnoekranowy nie jest obsługiwany w tej przeglądarce.', true); return; }
+    this._hideTooltip(); this._gesture = null; this._pointers.clear();
+    try {
+      dialog.append(card); dialog.showModal(); this._fullScreen = true;
+    } catch (_) {
+      this.shadowRoot.insertBefore(card, dialog);
+      this._setStatus('Nie udało się otworzyć pełnego ekranu.', true); return;
+    }
+    this._updateFullScreenControl(); this._scheduleLayout(); this._draw();
+    card.querySelector('[data-action="fullscreen"]')?.focus({preventScroll:true});
+  }
+
+  _exitFullScreen(restoreFocus = true) {
+    const dialog = this.shadowRoot.querySelector('.chart-fullscreen');
+    if (!dialog || !this._fullScreen) return;
+    this._fullScreen = false;
+    this._hideTooltip(); this._gesture = null; this._pointers.clear();
+    const card = dialog.querySelector('.card');
+    if (dialog.open) dialog.close();
+    if (card) this.shadowRoot.insertBefore(card, dialog);
+    this._updateFullScreenControl(); this._scheduleLayout(); this._draw();
+    if (restoreFocus) card?.querySelector('[data-action="fullscreen"]')?.focus({preventScroll:true});
+  }
+
+  _updateFullScreenControl() {
+    const button = this.shadowRoot.querySelector('[data-action="fullscreen"]');
+    if (!button) return;
+    const label = this._fullScreen ? 'Zamknij pełny ekran' : 'Pełny ekran';
+    button.title = label; button.setAttribute('aria-label', label);
+    button.setAttribute('aria-pressed', String(this._fullScreen));
+  }
+
   _bindEvents() {
+    const dialog = this.shadowRoot.querySelector('.chart-fullscreen');
+    dialog.addEventListener('cancel', event => { event.preventDefault(); this._exitFullScreen(); });
+    dialog.addEventListener('close', () => { if (!dialog.open && this._fullScreen) this._exitFullScreen(); });
     if (!this._eventsBound) {
       this._eventsBound = true;
+      this.shadowRoot.addEventListener('change', event => { if (event.target.matches('.range-select')) this._selectRange(event.target.value); });
       this.shadowRoot.addEventListener('click', event => {
         const button = event.target.closest('button');
         if (!button) return;
@@ -1346,11 +1581,7 @@ class RekuperatorCharts extends HTMLElement {
           return;
         }
         if (button.dataset.range) {
-          this._range = button.dataset.range; this._offset = 0; this._viewport = null;
-          const picker = this.shadowRoot.querySelector('.date-range');
-          if (picker) picker.hidden = this._range !== 'Od–do';
-          if (this._range !== 'Od–do') { this._customRange = null; this._loadChart(); }
-          this._updateActiveControls();
+          this._selectRange(button.dataset.range);
           return;
         }
         if (button.dataset.series) {
@@ -1365,6 +1596,12 @@ class RekuperatorCharts extends HTMLElement {
             reqNavigateToSibling('sterowanie', this._config?.back_path);
             break;
           }
+          case 'fullscreen': this._fullScreen ? this._exitFullScreen() : this._enterFullScreen(); break;
+          case 'history-info': {
+            const source=this.shadowRoot.querySelector('.history-source');
+            source.hidden=!source.hidden; button.setAttribute('aria-expanded', String(!source.hidden));
+            this._scheduleLayout(); break;
+          }
           case 'retry': this._loadChart(true); break;
           case 'apply-dates': {
             const from = this.shadowRoot.querySelector('.date-start')?.value;
@@ -1372,6 +1609,9 @@ class RekuperatorCharts extends HTMLElement {
             if (!from || !to || from > to) { this._setStatus('Wybierz poprawny zakres dat — data „Od” nie może być późniejsza niż „Do”.', true); break; }
             const start = new Date(`${from}T00:00:00`);
             const end = new Date(`${to}T00:00:00`); end.setDate(end.getDate()+1);
+            if (!Number.isFinite(+start) || !Number.isFinite(+end) || this._calendarDays(start,end) > REQ_MAX_CHART_DAYS) {
+              this._setStatus('Wybierz maksymalnie 366 dni w jednym zakresie.', true); break;
+            }
             this._customRange = { start, end }; this._offset = 0; this._viewport = null; this._loadChart(); break;
           }
           case 'older': this._offset += 1; this._viewport = null; this._updateActiveControls(); this._loadChart(); break;
@@ -1404,6 +1644,7 @@ class RekuperatorCharts extends HTMLElement {
   _updateActiveControls() {
     this.shadowRoot.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.chart) === this._chartIndex)));
     this.shadowRoot.querySelectorAll('.range').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.range === this._range)));
+    const select=this.shadowRoot.querySelector('.range-select'); if(select) select.value=this._range;
     const newer = this.shadowRoot.querySelector('[data-action="newer"]');
     if (newer) newer.disabled = this._offset === 0;
     const period = this.shadowRoot.querySelector('.period');
@@ -1419,9 +1660,8 @@ class RekuperatorCharts extends HTMLElement {
   _rangeBounds() {
     const now = new Date();
     if (this._range === 'Od–do' && this._customRange) {
-      const duration = this._customRange.end.getTime() - this._customRange.start.getTime();
-      const shift = this._offset * duration;
-      return { start: new Date(this._customRange.start.getTime() - shift), end: new Date(this._customRange.end.getTime() - shift) };
+      const shift = this._offset * this._calendarDays(this._customRange.start,this._customRange.end);
+      return { start: this._addDays(this._customRange.start,-shift), end: this._addDays(this._customRange.end,-shift) };
     }
     const days = RANGE_DAYS[this._range] || 1;
     const today = this._localMidnight(now);
@@ -1436,6 +1676,10 @@ class RekuperatorCharts extends HTMLElement {
     return `${fmt(bounds.start)} 00:00 – ${fmt(new Date(bounds.end.getTime() - 1))} 24:00`;
   }
 
+  _calendarDays(start,end) {
+    return Math.max(1, Math.round((Date.UTC(end.getFullYear(),end.getMonth(),end.getDate()) - Date.UTC(start.getFullYear(),start.getMonth(),start.getDate())) / REQ_DAY));
+  }
+
   _bucketMs() {
     // Count local calendar days, not 24-hour blocks: a day with a DST clock
     // change can last 23 or 25 hours, but still needs the 1-minute bucket.
@@ -1448,6 +1692,22 @@ class RekuperatorCharts extends HTMLElement {
     if (days <= 1) return 60 * 1000;
     if (days <= 3) return 15 * 60000;
     return 30 * 60000;
+  }
+
+  _setHistorySource(payload) {
+    const el=this.shadowRoot.querySelector('.history-source');
+    if(!el)return;
+    const info=this.shadowRoot.querySelector('[data-action="history-info"]');
+    const warning=this.shadowRoot.querySelector('.history-warning');
+    if(info) {info.hidden=!payload?.hybrid; if(!payload?.hybrid) info.setAttribute('aria-expanded','false');}
+    el.hidden=!payload?.hybrid || info?.getAttribute('aria-expanded')!=='true';
+    if(warning){warning.textContent=(payload?.sourceWarnings || []).join(' '); warning.hidden=!warning.textContent;}
+    el.textContent=payload?.hybrid ? [
+      'Średnie godzinowe HA uzupełniają starszą historię. Dla zakresów >7 dni szczegółowy Recorder obejmuje ostatnie 7 dni.',
+      'Bypass, grzałka i serie bez statystyk: tylko dostępna historia szczegółowa.',
+      ...(payload.sourceWarnings || [])
+    ].join(' ') : '';
+    this._scheduleLayout();
   }
 
   _setFreshness(cachedAt, note = '', sampledUntil = null) {
@@ -1485,6 +1745,7 @@ class RekuperatorCharts extends HTMLElement {
     if (!force && cacheFresh) {
       this._loading = false;
       this._currentData = cached;
+      this._setHistorySource(cached);
       if (!samePeriod) { this._viewport = null; this._cursorTime = null; this._tooltipAnchor = null; this.shadowRoot.querySelector('.tooltip')?.style.setProperty('display','none'); }
       this._renderLegend();
       const cachedDiag=this._reqSelection?.byKey?.diagnostyka;
@@ -1501,6 +1762,7 @@ class RekuperatorCharts extends HTMLElement {
     // Only clear the plot when the chart or the selected full date range changes.
     if (!samePeriod) {
       this._currentData = null;
+      this._setHistorySource(null);
       this._cursorTime = null;
       this._tooltipAnchor = null;
       const tooltip = this.shadowRoot.querySelector('.tooltip');
@@ -1511,51 +1773,98 @@ class RekuperatorCharts extends HTMLElement {
     else this._setFreshness(null);
     this._draw();
     const uniqueEntities = [...new Set(chart.series.map(series => series.entity).filter(entity => entity && entity !== 'sensor.reqnet_missing'))];
-    const startForApi = new Date(bounds.start.getTime() - 24 * 3600000).toISOString();
     const endForApi = new Date(Math.min(bounds.end.getTime(), Date.now())).toISOString();
     const bucketMs = this._bucketMs();
     // Freeze the API cut-off before requesting history; never extrapolate past it.
     const dataEnd = Date.parse(endForApi);
     if (dataEnd <= bounds.start.getTime()) {
       const empty = { data: new Map(chart.series.map(series => [series.entity, []])), bounds, bucketMs, totalPoints: 0, valuePoints: 0, chartId: chart.id, cachedAt: Date.now(), sampledUntil: null };
-      this._loading = false; this._currentData = empty; this._viewport = null;
+      this._loading = false; this._currentData = empty; this._setHistorySource(null); this._viewport = null;
       this._renderLegend(); this._setStatus('Wybrany zakres jest w przyszłości — historia pojawi się wraz z upływem czasu.');
       this._setFreshness(empty.cachedAt); this._draw(); return;
     }
-    let timeoutId;
     try {
+      // For long ranges limit expensive state history to the most recent seven
+      // days. Short historical selections still request their actual history,
+      // including on installations with a longer custom Recorder retention.
+      const rangeStart=+bounds.start;
+      const cutoff=Math.floor(Date.now()/REQ_HOUR)*REQ_HOUR-7*REQ_DAY;
+      const longRange=this._calendarDays(bounds.start,bounds.end)>7;
+      const hybrid=longRange || rangeStart<cutoff;
+      const rawStart=longRange ? Math.max(rangeStart,cutoff) : rangeStart;
+      const rawBounds={start:new Date(rawStart),end:bounds.end};
+      const hass=this._hass;
+      const sourceWarnings=[];
+      const limited=async task=>{
+        let timer;
+        try{return await Promise.race([Promise.resolve().then(task),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Timeout Recorder (35 s)')),35000);})]);}
+        finally{clearTimeout(timer);}
+      };
       const historyRequests = Promise.all(uniqueEntities.map(async entity => {
-        const isStateOverlay = chart.series.some(series => series.entity === entity && series.type === 'area');
-        const entityStart = isStateOverlay ? new Date(bounds.start.getTime() - 7 * 86400000).toISOString() : startForApi;
-        const query = `history/period/${encodeURIComponent(entityStart)}?filter_entity_id=${encodeURIComponent(entity)}&minimal_response&no_attributes&end_time=${encodeURIComponent(endForApi)}`;
-        const response = await this._hass.callApi('GET', query);
-        return [entity, Array.isArray(response?.[0]) ? response[0] : []];
+        if(rawStart>=dataEnd)return [entity,[]];
+        const isStateOverlay=chart.series.some(series=>series.entity===entity && series.type==='area');
+        const entityStart=new Date(rawStart-(isStateOverlay?7:1)*REQ_DAY).toISOString();
+        const query=`history/period/${encodeURIComponent(entityStart)}?filter_entity_id=${encodeURIComponent(entity)}&minimal_response&no_attributes&end_time=${encodeURIComponent(endForApi)}`;
+        try {
+          const response=await limited(()=>hass.callApi('GET',query));
+          if(!Array.isArray(response))throw new Error('Nieprawidłowa odpowiedź historii');
+          return [entity,Array.isArray(response[0])?response[0]:[]];
+        } catch(error) {
+          if(!hybrid)throw error;
+          return [entity,[],true];
+        }
       }));
-      const results = await Promise.race([
-        historyRequests,
-        new Promise((_, reject) => {
-          timeoutId = window.setTimeout(() => reject(new Error('Przekroczono limit 35 s pobierania historii Recorder.')), 35000);
-        })
-      ]);
-      if (requestId !== this._requestId || !this.isConnected) return;
-      const rawByEntity = new Map(results);
-      const data = new Map();
-      let totalPoints = 0;
-      let valuePoints = 0;
-      for (const series of chart.series) {
-        const points = this._aggregate(rawByEntity.get(series.entity) || [], series, bounds, bucketMs, dataEnd);
-        data.set(series.entity, points);
-        totalPoints += points.length;
-        if (series.axis !== 'none') valuePoints += points.filter(point => Number.isFinite(point.value)).length;
+      const statisticIds=[...new Set(chart.series.filter(series=>series.type!=='area' && !series.transform && series.axis!=='none' && uniqueEntities.includes(series.entity)).map(series=>series.entity))];
+      const statisticsRequest=hybrid && statisticIds.length ? limited(()=>{
+        if(typeof hass.callWS!=='function')throw new Error('Brak dostępu do WebSocket HA');
+        // Read-only HA API; timestamps returned by recorder are epoch milliseconds.
+        return hass.callWS({type:'recorder/statistics_during_period',start_time:bounds.start.toISOString(),end_time:endForApi,statistic_ids:statisticIds,period:'hour',types:['mean','min','max']});
+      }).then(result=>{
+        if(!result || typeof result!=='object' || Array.isArray(result))throw new Error('Nieprawidłowa odpowiedź statystyk');
+        return {result};
+      }).catch(()=>({result:{},failed:true})) : Promise.resolve({result:{}});
+      const [results,statistics]=await Promise.all([historyRequests,statisticsRequest]);
+      if(requestId!==this._requestId || !this.isConnected)return;
+      if(statistics.failed)sourceWarnings.push('Nie udało się pobrać statystyk godzinowych.');
+      if(results.some(row=>row[2]))sourceWarnings.push('Część historii Recorder jest niedostępna.');
+      const rawByEntity=new Map(results.map(row=>[row[0],row[1]]));
+      const data=new Map();
+      let totalPoints=0,valuePoints=0;
+      for(const series of chart.series){
+        const raw=rawByEntity.get(series.entity)||[];
+        let points=rawStart<dataEnd ? this._aggregate(raw,series,rawBounds,bucketMs,dataEnd,hybrid) : [];
+        if(hybrid && statisticIds.includes(series.entity)){
+          // Never replace an explicitly unavailable Recorder state with a mean.
+          // Statistics may fill only the prefix before the first real Recorder
+          // record (a baseline from the pre-roll counts as coverage).
+          const first=raw.reduce((min,row)=>{
+            const t=Date.parse(row?.last_changed || row?.last_updated || row?.[0]);
+            return Number.isFinite(t)&&t<=dataEnd?Math.min(min,t):min;
+          },Infinity);
+          const statEnd=Math.min(dataEnd,Math.max(rawStart,first));
+          const stats=this._statisticPoints(statistics.result[series.entity],series,rangeStart,statEnd);
+          if(stats.some(point=>Number.isFinite(point.value))){
+            // A discontinuity marks the change of source/resolution.
+            if(points.length && stats.length && points[0].time>stats[stats.length-1].time)
+              stats.push({time:points[0].time-1,value:null,source:'statistics'});
+            points=stats.concat(points);
+          }
+        }
+        data.set(series.entity,points);
+        totalPoints+=points.length;
+        if(series.axis!=='none')valuePoints+=points.filter(point=>Number.isFinite(point.value)).length;
       }
+      if(hybrid && (longRange || [...data.values()].every(points=>!points.some(p=>Number.isFinite(p.value)))) && ![...data.values()].some(points=>points.some(p=>p.source==='statistics'&&Number.isFinite(p.value))))
+        sourceWarnings.push('Brak starszych statystyk w wybranym zakresie.');
       const sampleTimes = [...data.entries()]
         .filter(([entity]) => chart.series.some(series => series.entity === entity && series.type !== 'area'))
         .flatMap(([, points]) => points.filter(point => Number.isFinite(point.value)).map(point => point.time));
       const sampledUntil = sampleTimes.reduce((max, time) => Math.max(max, time), -Infinity);
-      const payload = { data, bounds, bucketMs, totalPoints, valuePoints, chartId: chart.id, cachedAt: Date.now(), sampledUntil: Number.isFinite(sampledUntil) ? sampledUntil : null };
+      const payload = { data, bounds, bucketMs, totalPoints, valuePoints, chartId: chart.id, cachedAt: Date.now(), sampledUntil: Number.isFinite(sampledUntil) ? sampledUntil : null, hybrid, sourceWarnings };
       this._chartData.set(key, payload);
-      while (this._chartData.size > 15) this._chartData.delete(this._chartData.keys().next().value);
+      while (this._chartData.size > 15 || (this._chartData.size>1 && [...this._chartData.values()].reduce((n,v)=>n+v.totalPoints,0)>150000)) this._chartData.delete(this._chartData.keys().next().value);
       this._currentData = payload;
+      this._setHistorySource(payload);
       // Preserve pan/zoom when historical data is updated for the same full range.
       if (!samePeriod) this._viewport = null;
       this._renderLegend();
@@ -1572,12 +1881,12 @@ class RekuperatorCharts extends HTMLElement {
       if (requestId !== this._requestId) return;
       // A failed refresh does not discard a previously displayed, valid plot.
       this._currentData = samePeriod ? oldData : null;
+      this._setHistorySource(this._currentData);
       this._setStatus(`Nie udało się pobrać historii z Home Assistant: ${error?.message || 'nieznany błąd'}.`, true, true);
       this._setFreshness(samePeriod ? oldData.cachedAt : null, 'błąd odświeżania', samePeriod ? oldData.sampledUntil : null);
       this._renderLegend(); this._draw();
       console.warn('[Rekuperator Charts] Recorder history request failed:', error?.message || error);
     } finally {
-      if (timeoutId != null) window.clearTimeout(timeoutId);
       if (requestId === this._requestId) {
         this._loading = false;
         this._draw();
@@ -1585,7 +1894,27 @@ class RekuperatorCharts extends HTMLElement {
     }
   }
 
-  _aggregate(raw, series, bounds, bucketMs, dataEnd = Date.now()) {
+  _statisticPoints(rows,series,start,end) {
+    if(!Array.isArray(rows)||end<=start)return [];
+    const slots=new Map();
+    const finite=v=>typeof v==='number'&&Number.isFinite(v);
+    const valid=v=>finite(v)&&(series.min==null||v>=series.min)&&(series.max==null||v<=series.max);
+    for(const row of rows){
+      if(!row || !finite(row.start) || !finite(row.end) || row.start%REQ_HOUR!==0 || row.end-row.start!==REQ_HOUR || row.start<start || row.end>end)continue;
+      const value=valid(row.mean)?row.mean:null;
+      slots.set(row.start,{time:row.start+REQ_HOUR/2,start:row.start,end:row.end,value,source:'statistics',
+        min:valid(row.min)?row.min:null,max:valid(row.max)?row.max:null});
+    }
+    if(!slots.size)return [];
+    // Explicit null hourly slots prevent lines connecting across missing data.
+    const output=[];
+    for(let t=Math.ceil(start/REQ_HOUR)*REQ_HOUR;t+REQ_HOUR<=end;t+=REQ_HOUR){
+      output.push(slots.get(t)||{time:t+REQ_HOUR/2,start:t,end:t+REQ_HOUR,value:null,source:'statistics'});
+    }
+    return output;
+  }
+
+  _aggregate(raw, series, bounds, bucketMs, dataEnd = Date.now(), includeInactive = false) {
     const records = raw.map(record => {
       const time = Date.parse(record.last_changed || record.last_updated || record[0]);
       const rawState = record.state ?? record[1];
@@ -1629,14 +1958,14 @@ class RekuperatorCharts extends HTMLElement {
       const intervals = [];
       for (let i = firstTransition; i < transitions.length; i++) {
         const transition = transitions[i];
-        if (state >= 0.5 && transition.time > cursor) {
-          intervals.push({ time: cursor, start: cursor, end: transition.time, value: 1, count: 1 });
+        if ((state >= 0.5 || (includeInactive && state===0)) && transition.time > cursor) {
+          intervals.push({ time: cursor, start: cursor, end: transition.time, value: state, count: 1 });
         }
         state = transition.value;
         cursor = transition.time;
       }
-      if (state >= 0.5 && end > cursor) {
-        intervals.push({ time: cursor, start: cursor, end, value: 1, count: 1 });
+      if ((state >= 0.5 || (includeInactive && state===0)) && end > cursor) {
+        intervals.push({ time: cursor, start: cursor, end, value: state, count: 1 });
       }
       return intervals;
     }
@@ -1731,7 +2060,7 @@ class RekuperatorCharts extends HTMLElement {
     const trailing = [];
     let sum = 0, previousTime = null;
     for (const point of raw) {
-      if (!Number.isFinite(point.value)) {
+      if (point.source==='statistics' || !Number.isFinite(point.value)) {
         trailing.length = 0;
         sum = 0;
         previousTime = point.time;
@@ -1863,7 +2192,7 @@ class RekuperatorCharts extends HTMLElement {
       for (const point of points) {
         if (point.time < domain.start || point.time > domain.end) continue;
         if (point.value == null || !Number.isFinite(point.value)) { started = false; prevTime = point.time; continue; }
-        const gap = prevTime != null && point.time - prevTime > payload.bucketMs * 2.5;
+        const gap = prevTime != null && point.time - prevTime > Math.max(payload.bucketMs,point.source==='statistics'?REQ_HOUR:0) * 2.5;
         if (!started || (gap && !series.connectGaps)) { ctx.moveTo(x(point.time), y(point.value, series.axis)); started = true; }
         else ctx.lineTo(x(point.time), y(point.value, series.axis));
         prevTime = point.time;
@@ -2044,7 +2373,7 @@ class RekuperatorCharts extends HTMLElement {
       if (distance < bestDistance) { bestDistance = distance; time = candidate; }
     }
     const msPerPixel = (domain.end - domain.start) / Math.max(1, this._plot.width);
-    const tolerance = Math.max(payload.bucketMs * 0.51, msPerPixel * 2);
+    const tolerance = Math.max(payload.bucketMs * 0.51, payload.hybrid ? REQ_HOUR * 0.51 : 0, msPerPixel * 2);
     if (time == null || bestDistance > tolerance) { this._hideTooltip(); return; }
     const lines = [];
     for (const series of chart.series) {
@@ -2055,12 +2384,14 @@ class RekuperatorCharts extends HTMLElement {
         if (sample) lines.push({ series, point: sample });
       } else {
         const active = points.find(point => point.start <= time && point.end > time);
-        lines.push({ series, point: active || { value: 0 }, state: true });
+        lines.push({ series, point: active || { value: payload.hybrid ? null : 0 }, state: true });
       }
     }
     if (!lines.some(item => !item.state)) { this._hideTooltip(); return; }
     tooltip.replaceChildren();
-    const heading = document.createElement('div'); heading.className = 'tooltip-time'; heading.textContent = new Date(time).toLocaleString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); tooltip.append(heading);
+    const heading = document.createElement('div'); heading.className = 'tooltip-time'; heading.textContent = new Date(time).toLocaleString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    if(lines.filter(item=>!item.state).every(item=>item.point.source==='statistics'))heading.textContent += ' · średnia godzinowa';
+    tooltip.append(heading);
     // W tooltipie zachowujemy serie pomiarowe przed zaznaczeniami bypass/grzalka.
     const orderedLines = [
       ...lines.filter(item => item.series.type !== 'area'),
@@ -2070,12 +2401,14 @@ class RekuperatorCharts extends HTMLElement {
       const row = document.createElement('div'); row.className = 'tip-row';
       const label = document.createElement('span'); label.className = 'tip-name';
       const dot = document.createElement('span'); dot.className = 'tip-dot'; dot.style.background = item.series.color;
-      const name = document.createElement('span'); name.textContent = item.series.name; label.append(dot, name);
+      const name = document.createElement('span'); name.textContent = item.series.name + (item.point.source==='statistics'?' (śr. 1 h)':''); label.append(dot, name);
       const value = document.createElement('strong'); value.textContent = item.state
-        ? (item.series.entity === 'sensor.rekuperator_stan_bypassu'
+        ? (item.point.value==null?'Brak danych':(item.series.transform === 'includes-open'
             ? (item.point.value >= 0.5 ? 'Otwarty' : 'Zamknięty')
-            : (item.point.value >= 0.5 ? 'Włączony' : 'Wyłączony'))
+            : (item.point.value >= 0.5 ? 'Włączony' : 'Wyłączony')))
         : `${Number(item.point.value).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} ${item.series.unit}`;
+      if(item.point.source==='statistics' && Number.isFinite(item.point.min) && Number.isFinite(item.point.max))
+        value.title=`Min: ${item.point.min} · Max: ${item.point.max} ${item.series.unit}`;
       row.append(label, value); tooltip.append(row);
     }
     this._cursorTime = time;

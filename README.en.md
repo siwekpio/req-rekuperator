@@ -30,11 +30,13 @@ Actual readings from the maintainer's ventilation unit on PC and Android. Click 
 |---|---|
 | <a href="screenshots/panel_android.png"><img src="screenshots/panel_android.png" width="250" alt="Panel Android"></a> | <a href="screenshots/wykresy_android.png"><img src="screenshots/wykresy_android.png" width="250" alt="Wykresy / charts Android"></a> |
 
+*Screenshots show the earlier layout. Filter reset is now under Settings → Rekuperator → Filters.*
+
 ## Requirements
 
 - Home Assistant Core **2026.11.2 or newer** (declared minimum, not a complete test matrix).
 - REQNET Wi-Fi module and a working MQTT broker reachable on the local network.
-- Readings verified on a device reporting technical `DeviceType=6`, firmware 9.25 and Wi-Fi API 113. Full model compatibility is not established. DeviceType is not a commercial model name.
+- Readings verified on one reQ V.400 HRV L unit (`DeviceType=6`, firmware 9.25, Wi-Fi API 113). Full model compatibility is not established; other codes are displayed without unverified commercial names. iZZi is outside the current development scope.
 
 ## Installation step by step
 
@@ -92,11 +94,11 @@ Make a full Home Assistant backup before installation.
 
 **Marketplace — recommended method**
 
-1. Use the My Home Assistant button above or open **Settings → Marketplace**.
-2. Search for **Rekuperator reQ**. If it is not listed, choose **Add from link** and enter `https://github.com/siwekpio/req-rekuperator`. If prompted for the type, select **Integration**. Connect GitHub when Home Assistant asks you to do so for a custom repository.
+1. Open **Settings → Marketplace**.
+2. Search for **Rekuperator reQ**. Alternatively, use the My Home Assistant button above or **Add from link** (`https://github.com/siwekpio/req-rekuperator`, type **Integration**). Follow HA prompts for connecting GitHub if adding a custom repository.
 3. Open Rekuperator reQ, select **Install**, choose the available stable release and confirm. Restart Home Assistant.
 
-A separate HACS installation is not needed on Home Assistant 2026.11. This is a community project, not officially reviewed or supported by Home Assistant. [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/).
+The integration was accepted into the community catalog on 28 November 2026. A separate HACS installation is not needed on Home Assistant 2026.11. This is a community project, not officially reviewed or supported by Home Assistant. [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/).
 
 **Alternative — manual installation**
 
@@ -111,12 +113,20 @@ Open **Settings → Devices & services → Add integration**, search for **Rekup
 Enable advanced mode in your HA profile if Resources is hidden. Under **Settings → Dashboards → Resources**, add a **JavaScript module** resource:
 
 ```text
-/req-rekuperator/rekuperator-js.js?v=0114
+/req-rekuperator/rekuperator-js.js?v=0200
 ```
 
 For YAML-managed resources, add the same URL to the existing resource configuration. Do not create duplicates.
 
 Create a dashboard with two views (Control and Charts). Use [examples/dashboard.yaml](examples/dashboard.yaml) in the dashboard YAML editor; do not overwrite an existing dashboard without a backup. Cards are `custom:req-rekuperator-card` and `custom:req-rekuperator-charts`. For multiple devices set the correct config `entry_id` in both cards. Recorder must record the relevant entities for charts to have history.
+
+### Long-term history
+
+The Charts card offers 1, 3, 7, 14, 30, 90, 180 and 365 days, plus a custom date range (up to 366 days per view; use the arrows to navigate earlier periods). Short ranges retain the detailed history and existing sampling. For ranges longer than seven days, state history is limited to the most recent seven days (with a bounded prior-state lookup); older numerical measurements use hourly Home Assistant statistics. Short historical selections keep available detailed history and can supplement its older prefix with statistics. Hourly means are labelled in tooltips; missing hours remain gaps, not zeros. Bypass, heater and sensors without statistics (e.g. efficiency) only have available detailed history; missing states are not interpreted as off. The top tiles remain current readings. The small per-sensor history popups retain their existing hourly ranges.
+
+On phones the range selector is a drop-down list. The information icon opens the source description; missing-data warnings remain visible. The full-screen icon expands the chart within the available HA viewport and hides current-reading tiles while retaining range selection, legend and zoom. Exit with the same icon or Escape on desktop. Very short screens may require scrolling.
+
+No change to `purge_keep_days`, extra database or manufacturer cloud is required. Data is available only from when HA started recording it; no REQNET cloud import is provided. If statistics fail, available history is still shown with a notice. [Home Assistant long-term statistics](https://www.home-assistant.io/docs/configuration/long-term-statistics/).
 
 ## Updating and troubleshooting
 
@@ -124,12 +134,23 @@ Back up HA. For Marketplace-managed installations, use **Settings → Updates**;
 
 - **No readings?** Check the broker, MQTT credentials, module MAC and HA logs.
 - **No charts?** Check Recorder, time range and the correct device entry.
-- **Missing DeviceType?** It is an HTTP diagnostic code, not a model name. It may be unavailable with MAC-only setup.
+- **Missing model?** Check MQTT freshness and optional HTTP diagnostics. Code 6 is associated with reQ V.400 HRV; other codes and unknown mounting types remain unidentified. Conflicting MQTT/HTTP codes are shown as a mismatch.
+- **Old card version after updating?** Check the card version and existing resource `/req-rekuperator/rekuperator-js.js?v=0200` (no duplicate). On your HA instance open `/req-rekuperator/rekuperator-js.js?diag=0200a` and inspect the file version header. Try the dashboard in a private browser window; if it is current there, refresh the normal session (Ctrl+F5 on PC) and close/reopen the Android app or refresh its frontend. Report persistent problems; do not uninstall the integration or delete Recorder data.
 - **Uncertain command result?** Check the actual device. Do not retry automatically or control from multiple instances at once.
 
 Not all models, firmware and commands have been separately verified. Help improve compatibility by [reporting your model](docs/ZGLOSZENIE_MODELU.md) (Polish template; English reports welcome). Never share IP/MAC addresses, serial numbers, passwords or tokens.
 
+## Filter configuration
+
+Open **Settings → Rekuperator → Filters** (Polish UI: Ustawienia → Rekuperator → Filtry). The accordion automatically requests the cycle and warning threshold via MQTT at startup, every 10 minutes, and when opened (rate-limited). The fields show the values reported by the controller. The thin progress bar shows remaining time, not dirt; the red marker indicates the reported warning threshold. The displayed remaining-time percentage is rounded down; the bar and marker positions retain their exact ratios. Missing fresh data is shown as unavailable or explicitly stale, never replaced with YAML defaults.
+
+Edit the values and click **Zapisz ustawienia** (Save settings) to send both parameters to the controller. Only a fresh readback matching both values confirms the write. Changes from another client detected in a readback block a stale edit. Local write validation permits a 1–365 day cycle and a threshold of 0 to cycle minus 1; this is not a verified firmware range. Changing the cycle may affect the remaining-day counter. If confirmation fails, check the actual device; do not retry automatically. Saving is disabled without fresh data. After physically replacing the filters, use **Reset filtrów po wymianie** in the same section and confirm. The reset button has been removed from the main card; the existing HA reset entity is retained.
+
+Legacy YAML keys `filter_auto_config`, `filter_cycle_days` and `filter_warning_days` are ignored and need not be removed. Do not change the broker configuration. Writing requires compatible device firmware; compatibility with every model has not been verified.
+
 ## Support and license
+
+If Rekuperator reQ is useful to you and you would like to support its development, you can do so through [GitHub Sponsors](https://github.com/sponsors/siwekpio). Support is entirely voluntary; all integration features remain free.
 
 [Issues and suggestions](https://github.com/siwekpio/req-rekuperator/issues) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [REQNET protocol](docs/PROTOCÓŁ_REQNET.md) (Polish)
 

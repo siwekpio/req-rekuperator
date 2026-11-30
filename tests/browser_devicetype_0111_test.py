@@ -38,11 +38,12 @@ with sync_playwright() as p:
         card.locator('#settings-tab-rekuperator').click()
         card.locator('[data-action="settings-info-toggle"]').click()
         rows = card.locator('#settings-info .settings-item')
-        assert rows.count() == 8, rows.count()
-        assert rows.first.locator('span').inner_text() == 'Typ urządzenia (DeviceType)'
-        assert rows.first.locator('strong').inner_text() == '6'
+        assert rows.count() == 14, rows.count()
+        assert rows.first.locator('span').inner_text() == 'Model rekuperatora'
+        code_row=rows.filter(has_text='Typ urządzenia (DeviceType)')
+        assert code_row.locator('strong').inner_text() == '6'
         assert '9.25' in card.locator('#settings-info').inner_text()
-        assert 'Model rekuperatora' not in card.locator('#settings-info').inner_text()
+        assert rows.first.locator('strong').inner_text() == 'Nieustalony'
 
         # Absent metadata, but MQTT connected: never derive a model or type.
         page.evaluate('''() => {
@@ -51,7 +52,7 @@ with sync_playwright() as p:
           d.attributes.reqnet_api_last_success = null;
           window.TEST.ctl.hass = window.TEST.hass;
         }''')
-        assert rows.first.locator('strong').inner_text() == 'Brak danych'
+        assert code_row.locator('strong').inner_text() == 'Brak danych'
 
         # A cached value with HTTP error cannot appear as a fresh DeviceType.
         page.evaluate('''() => {
@@ -61,7 +62,7 @@ with sync_playwright() as p:
           d.attributes.reqnet_api_error = 'Błąd HTTP';
           window.TEST.ctl.hass = window.TEST.hass;
         }''')
-        assert rows.first.locator('strong').inner_text() == 'Brak danych'
+        assert code_row.locator('strong').inner_text() == 'Brak danych'
 
         # 0 is a valid protocol identifier; invalid shapes must not be rendered.
         page.evaluate('''() => {
@@ -70,13 +71,13 @@ with sync_playwright() as p:
           d.attributes.reqnet_api_info = {DeviceType: 0};
           window.TEST.ctl.hass = window.TEST.hass;
         }''')
-        assert rows.first.locator('strong').inner_text() == '0'
+        assert code_row.locator('strong').inner_text() == '0'
         page.evaluate('''() => {
           const d = window.TEST.hass.states['sensor.my_req_diagnostyka'];
           d.attributes.reqnet_api_info = {DeviceType: '<img src=x onerror=alert(1)>'};
           window.TEST.ctl.hass = window.TEST.hass;
         }''')
-        assert rows.first.locator('strong').inner_text() == 'Brak danych'
+        assert code_row.locator('strong').inner_text() == 'Brak danych'
         assert card.locator('#settings-info img').count() == 0
         assert not js_errors, js_errors
         assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), width

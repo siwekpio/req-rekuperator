@@ -10,7 +10,6 @@ views:
         chart_path: wykresy
         # entry_id: 0123456789abcdef  # wymagane przy wielu urządzeniach
         airing_default_minutes: 15
-        filter_cycle_days: 90  # domyślna długość cyklu, można dostosować do urządzenia
   - title: Wykresy
     path: wykresy
     type: panel

@@ -21,10 +21,12 @@ from .const import (
     SCAN_INTERVAL_SECONDS, STALE_SECONDS, TEMPERATURES_RESULT,
     COMMAND_CONFIRM_TIMEOUT, COMMAND_POLL_SECONDS,
     TOPIC_TEMPERATURES, TOPIC_WORK, WORK_RESULT,
+    TOPIC_CONFIG, CONFIG_RESULT, CONFIG_INTERVAL_SECONDS, CONFIG_STALE_SECONDS,
 )
 from .network import is_allowed_lan_ipv4
 from .protocol import (
     build_values, command_matches_work, decode_temperatures, decode_work, normalize_mac,
+    decode_filter_config, identify_device, VERIFIED_MODELS, valid_filter_write,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,6 +50,15 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._last_api_poll_at: float | None = None
         self._api_task: asyncio.Task | None = None
         self._stopped = False
+        self._config_task: asyncio.Task | None = None
+        self._config_subscribed = False
+        self._last_config_poll_at: float | None = None
+        self._filter_config: dict | None = None
+        self._filter_config_at: float | None = None
+        self.last_known_filter_config: dict | None = None
+        self.last_known_filter_config_utc: datetime | None = None
+        self.filter_config_utc: datetime | None = None
+        self._registry_signature = None
         self.work: list | None = None
         self.temperatures: dict | None = None
         self.last_work_at: float | None = None
@@ -82,7 +93,130 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await mqtt.async_publish(self.hass, f"{self.mac}/{TOPIC_WORK}", "", qos=0, retain=False)
         await mqtt.async_publish(self.hass, f"{self.mac}/{TOPIC_TEMPERATURES}", "", qos=0, retain=False)
         self._schedule_api_check()
+        self._schedule_config_check()
         return build_values(self.work, self._fresh_temperatures()) if self.is_fresh else build_values(None, None)
+
+    @property
+    def filter_config(self) -> dict | None:
+        if (self.is_fresh and self._filter_config_at is not None and
+                monotonic() - self._filter_config_at < CONFIG_STALE_SECONDS):
+            return self._filter_config
+        return None
+
+    @property
+    def device_metadata(self) -> dict:
+        api_fresh = (self.api_last_success is not None and not self.api_error and
+                     (datetime.now(timezone.utc) - self.api_last_success).total_seconds() < CONFIG_STALE_SECONDS)
+        return identify_device(self.work if self.is_fresh else None,
+                               self.api_info if api_fresh else None)
+
+    def _schedule_config_check(self, force: bool = False) -> None:
+        """Optional read-only poll; independent of the live telemetry/command path."""
+        if (self._stopped or (self._command_active and self._command_function == "SetFiltersParameters")
+                or (self._config_task is not None and not self._config_task.done())):
+            return
+        now = monotonic()
+        if self._last_config_poll_at is not None and now - self._last_config_poll_at < (5 if force else CONFIG_INTERVAL_SECONDS):
+            return
+        self._last_config_poll_at = now
+        self._config_task = self.hass.async_create_task(self._poll_filter_config())
+
+    async def refresh_filter_config(self) -> None:
+        """Request fresh settings when the accordion opens; rate-limited, read only."""
+        self._schedule_config_check(force=True)
+
+    async def set_filter_config(self, cycle, warning, expected_cycle, expected_warning) -> None:
+        """Reject stale editor baselines and send both parameters in one message."""
+        if not valid_filter_write(cycle, warning):
+            raise HomeAssistantError("Nieprawidłowe ustawienia filtrów (lokalny zakres zapisu: cykl 1–365, próg od 0 do cyklu minus 1)")
+        if type(expected_cycle) is not int or type(expected_warning) is not int or self.filter_config != {
+                "cycle_days": expected_cycle, "warning_days": expected_warning}:
+            raise HomeAssistantError("Brak aktualnej konfiguracji lub zmiana ustawień w centrali — odśwież dane, nie wysłano polecenia")
+        await self.command("SetFiltersParameters", {"daysbefore": warning, "messagefrequency": cycle})
+
+    async def _poll_filter_config(self) -> None:
+        try:
+            if not self._config_subscribed:
+                unsubscribe = await mqtt.async_subscribe(
+                    self.hass, f"{self.mac}/{CONFIG_RESULT}", self._handle_config, 0)
+                if self._stopped:
+                    unsubscribe()
+                    return
+                self._unsub.append(unsubscribe)
+                self._config_subscribed = True
+            if not self._stopped:
+                await asyncio.wait_for(mqtt.async_publish(
+                    self.hass, f"{self.mac}/{TOPIC_CONFIG}", "", qos=0, retain=False), timeout=5)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            # The optional request must not mark live telemetry unavailable.
+            _LOGGER.debug("Optional REQNET filter configuration request failed", exc_info=True)
+
+    @callback
+    def _handle_config(self, message: mqtt.ReceiveMessage) -> None:
+        if self._stopped or getattr(message, "retain", False):
+            return
+        try:
+            self._filter_config = decode_filter_config(message.payload)
+        except (ValueError, TypeError, KeyError, UnicodeError, RecursionError, OverflowError):
+            self._filter_config = None
+            self._filter_config_at = None
+            self.filter_config_utc = None
+            _LOGGER.debug("Ignoring malformed GetWorkParametersResult")
+        else:
+            self._filter_config_at = monotonic()
+            self.filter_config_utc = datetime.now(timezone.utc)
+            self.last_known_filter_config = dict(self._filter_config)
+            self.last_known_filter_config_utc = self.filter_config_utc
+            waiter = self._command_waiter
+            if (self.is_fresh and waiter is not None and not waiter.done() and
+                    self._command_function == "SetFiltersParameters" and
+                    self._filter_config == {"cycle_days": self._command_payload.get("messagefrequency"),
+                                            "warning_days": self._command_payload.get("daysbefore")}):
+                waiter.set_result(True)
+        # A config frame cannot satisfy a work-state command or refresh work timestamps.
+        self.async_set_updated_data(build_values(self.work, self._fresh_temperatures())
+                                    if self.is_fresh else build_values(None, None))
+
+    def async_bind_device_registry(self, entry_id: str) -> None:
+        """Refresh an existing scoped device's model; never create or rename a device."""
+        managed = {model[0] for model in VERIFIED_MODELS.values()}
+
+        @callback
+        def refresh_model() -> None:
+            if self._stopped:
+                return
+            metadata = self.device_metadata
+            code, source, model = metadata["code"], metadata["source"], metadata["model"]
+            # No evidence (e.g. MQTT timeout) must not erase persistent metadata.
+            if not code and source != "conflict":
+                return
+            signature = (code, source, model)
+            if self._registry_signature == signature:
+                return
+            try:
+                from homeassistant.helpers import device_registry as dr
+                registry = dr.async_get(self.hass)
+                identifier = ("req_rekuperator", self.mac)
+                lookup = getattr(registry, "async_get_device_by_identifier", None)
+                if callable(lookup):
+                    device = lookup(identifier, entry_id)
+                else:
+                    device = registry.async_get_device(identifiers={identifier})
+                    if device is not None and entry_id not in device.config_entries:
+                        device = None
+                if device is None:
+                    return
+                if (device.model is None or device.model in managed) and device.model != model:
+                    registry.async_update_device(device.id, model=model)
+                self._registry_signature = signature
+            except Exception:
+                self._registry_signature = signature
+                _LOGGER.warning("Optional REQNET model registry update skipped", exc_info=True)
+
+        self._unsub.append(self.async_add_listener(refresh_model))
+        refresh_model()
 
     def _schedule_api_check(self) -> None:
         """HTTP status is supplemental; its failure must never break MQTT polling."""
@@ -202,7 +336,7 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         allowed = {
             "TurnOn", "TurnOff", "AutomaticMode", "TurnOnHoliday",
             "ManualMode", "TurnOnAiring", "SetComfortTemperature",
-            "SetByPassMode", "ReplaceFilters",
+            "SetByPassMode", "ReplaceFilters", "SetFiltersParameters",
         }
         if function not in allowed:
             raise HomeAssistantError("Nieobsługiwane polecenie REQNET")
@@ -214,6 +348,14 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
         if not self.is_fresh:
             raise HomeAssistantError("Brak aktualnego stanu REQNET — nie wysłano polecenia")
+        config_write = function == "SetFiltersParameters"
+        if config_write:
+            if (not isinstance(payload, dict) or set(payload) != {"daysbefore", "messagefrequency"} or
+                    not valid_filter_write(payload["messagefrequency"], payload["daysbefore"]) or
+                    self.filter_config is None):
+                raise HomeAssistantError("Brak aktualnej konfiguracji filtrów lub nieprawidłowe wartości — nie wysłano polecenia")
+            if self.filter_config == {"cycle_days": payload["messagefrequency"], "warning_days": payload["daysbefore"]}:
+                return  # no change, no publication
         # Set the interlock synchronously, before the first suspension point.
         self._command_active = True
         waiter = asyncio.get_running_loop().create_future()
@@ -222,6 +364,8 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._command_payload = payload
         self._command_before = list(self.work) if self.work is not None else None
         attempted = False
+        if config_write:
+            self._filter_config_at = None  # old values no longer certify the live state
         self._command_state(function, "oczekiwanie", "Wysyłanie polecenia")
         try:
             body = json.dumps(payload, separators=(",", ":")) if isinstance(payload, dict) else payload
@@ -232,6 +376,9 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                                    qos=0, retain=False), timeout=7,
             )
             # Do not accept a snapshot obtained before the action publish returned.
+            if config_write:
+                # Ignore configuration received during action publication for confirmation.
+                self._filter_config_at = None
             self._command_waiter = waiter
             self._command_state(function, "oczekiwanie", "Oczekiwanie na stan urządzenia")
             deadline = monotonic() + COMMAND_CONFIRM_TIMEOUT
@@ -243,8 +390,10 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 remaining = deadline - monotonic()
                 if remaining <= 0:
                     break
+                if config_write:
+                    self._last_config_poll_at = monotonic()
                 await asyncio.wait_for(
-                    mqtt.async_publish(self.hass, f"{self.mac}/{TOPIC_WORK}", "",
+                    mqtt.async_publish(self.hass, f"{self.mac}/{TOPIC_CONFIG if config_write else TOPIC_WORK}", "",
                                        qos=0, retain=False),
                     timeout=min(5, remaining),
                 )
@@ -298,6 +447,8 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ))
         if self._api_task is not None and not self._api_task.done():
             self._api_task.cancel()
+        if self._config_task is not None and not self._config_task.done():
+            self._config_task.cancel()
         for unsubscribe in self._unsub:
             unsubscribe()
         self._unsub.clear()

@@ -30,11 +30,13 @@ Rzeczywiste odczyty z rekuperatora autora — komputer i Android. Kliknij obraz,
 |---|---|
 | <a href="screenshots/panel_android.png"><img src="screenshots/panel_android.png" width="250" alt="Panel Android"></a> | <a href="screenshots/wykresy_android.png"><img src="screenshots/wykresy_android.png" width="250" alt="Wykresy / charts Android"></a> |
 
+*Zrzuty przedstawiają wcześniejszy układ. Reset filtrów przeniesiono do Ustawienia → Rekuperator → Filtry.*
+
 ## Wymagania
 
 - Home Assistant Core **2026.11.2 lub nowszy** (zadeklarowane minimum, nie pełna matryca testów).
 - Moduł Wi-Fi REQNET oraz działający broker MQTT dostępny w sieci lokalnej.
-- Potwierdzono odczyty urządzenia o technicznym typie `DeviceType=6`, firmware 9.25, API Wi-Fi 113. Nie ustalono pełnej listy zgodnych modeli. Typ urządzenia nie jest nazwą handlową.
+- Potwierdzono odczyty jednego egzemplarza reQ V.400 HRV L (`DeviceType=6`, firmware 9.25, API Wi-Fi 113). Nie ustalono pełnej listy zgodnych modeli; inne kody są wyświetlane bez przypisywania niezweryfikowanych nazw. iZZi nie jest objęte obecnym zakresem.
 
 ## Instalacja krok po kroku
 
@@ -92,11 +94,11 @@ Wykonaj pełną kopię zapasową Home Assistant przed instalacją.
 
 **Marketplace (Katalog społeczności) — metoda zalecana**
 
-1. Kliknij przycisk My Home Assistant powyżej lub otwórz **Ustawienia → Marketplace** (Katalog społeczności).
-2. Wyszukaj **Rekuperator reQ**. Jeśli nie ma jej w katalogu, wybierz **Dodaj z linku** i wpisz `https://github.com/siwekpio/req-rekuperator`. Jeżeli pojawi się wybór typu, wybierz **Integracja**. Przy dodawaniu własnego repozytorium połącz konto GitHub zgodnie z komunikatami HA.
+1. Otwórz **Ustawienia → Marketplace** (Katalog społeczności).
+2. Wyszukaj **Rekuperator reQ**. Alternatywnie skorzystaj z przycisku My Home Assistant powyżej lub opcji **Dodaj z linku** (`https://github.com/siwekpio/req-rekuperator`, typ **Integracja**). W przypadku własnego repozytorium postępuj zgodnie z komunikatami HA dotyczącymi połączenia GitHub.
 3. Otwórz stronę Rekuperator reQ, kliknij **Zainstaluj**, wybierz dostępne stabilne wydanie i potwierdź. Uruchom ponownie Home Assistant.
 
-Nie trzeba instalować osobnego HACS w Home Assistant 2026.11. Integracja jest projektem społecznościowym, nie jest oficjalnie weryfikowana ani wspierana przez Home Assistant. [Dokumentacja Marketplace](https://www.home-assistant.io/integrations/marketplace/).
+Integracja została przyjęta do katalogu społecznościowego 28.11.2026. Nie trzeba instalować osobnego HACS w Home Assistant 2026.11. Integracja jest projektem społecznościowym, nie jest oficjalnie weryfikowana ani wspierana przez Home Assistant. [Dokumentacja Marketplace](https://www.home-assistant.io/integrations/marketplace/).
 
 **Alternatywa — instalacja ręczna**
 
@@ -111,12 +113,20 @@ Otwórz **Ustawienia → Urządzenia i usługi → Dodaj integrację**, wyszukaj
 Włącz tryb zaawansowany w profilu HA, jeśli opcja zasobów nie jest widoczna. W **Ustawienia → Panele → Zasoby** dodaj zasób typu **Moduł JavaScript**:
 
 ```text
-/req-rekuperator/rekuperator-js.js?v=0114
+/req-rekuperator/rekuperator-js.js?v=0200
 ```
 
 Jeżeli zasoby są zarządzane w YAML, dodaj ten sam URL do istniejącej konfiguracji zasobów. Nie twórz duplikatów.
 
 Utwórz panel z dwiema zakładkami (Sterowanie i Wykresy). W edytorze YAML panelu użyj przykładu [examples/dashboard.yaml](examples/dashboard.yaml). Nie nadpisuj istniejącego panelu bez kopii. Karty to `custom:req-rekuperator-card` i `custom:req-rekuperator-charts`. Przy kilku urządzeniach ustaw `entry_id` odpowiedniego wpisu w obu kartach. Recorder musi rejestrować odpowiednie encje, aby wykresy miały historię.
+
+### Historia długoterminowa
+
+Na karcie Wykresy dostępne są zakresy 1, 3, 7, 14, 30, 90, 180 i 365 dni oraz Od–do (maksymalnie 366 dni jednorazowo; do wcześniejszych okresów służą strzałki). Krótkie zakresy zachowują szczegółową historię i dotychczasowe próbkowanie. Dla zakresów dłuższych niż 7 dni pobieramy historię stanów z ostatnich 7 dni (z ograniczonym odczytem poprzedniego stanu), a starsze wartości liczbowe z godzinowych statystyk Home Assistant. W krótkim, starszym zakresie zachowujemy dostępną szczegółową historię i uzupełniamy jej starszy początek statystykami, jeśli są dostępne. Średnie godzinowe są oznaczone w podpowiedziach; brakujące godziny pozostają przerwami. Brak danych nie jest zerem. Bypass, nagrzewnica i czujniki bez statystyk (np. sprawność) mają tylko dostępną szczegółową historię; brak stanów oznacza brak danych, nie wyłączenie. Dane bieżące w górnych kafelkach nie są wartościami historycznymi. Krótkie okna historii po dotknięciu czujnika zachowują poprzednie zakresy godzinowe.
+
+Na telefonie wybór okresu znajduje się w rozwijanej liście. Ikona informacji pokazuje opis źródeł danych; ostrzeżenia o brakujących danych pozostają widoczne. Ikona pełnego ekranu powiększa wykres w obrębie dostępnego okna HA i ukrywa kafelki bieżących odczytów, zachowując wybór zakresu, legendę i zoom. Wyjście tą samą ikoną lub Escape na komputerze. Na bardzo niskim ekranie może być potrzebne przewijanie.
+
+Nie trzeba zmieniać `purge_keep_days`, tworzyć własnej bazy ani korzystać z chmury producenta. Historia istnieje tylko od czasu, gdy HA ją zaczął rejestrować; nie ma importu danych REQNET. Przy błędzie statystyk nadal pokazujemy dostępną historię, z komunikatem. [Statystyki długoterminowe Home Assistant](https://www.home-assistant.io/docs/configuration/long-term-statistics/).
 
 ## Aktualizacja i rozwiązywanie problemów
 
@@ -124,12 +134,23 @@ Zrób backup. Jeśli integracją zarządza Marketplace, wybierz aktualizację w 
 
 - **Brak odczytów?** Sprawdź broker, konto MQTT, adres MAC modułu i logi HA.
 - **Brak wykresów?** Sprawdź Recorder, zakres czasu i właściwy wpis urządzenia.
-- **Brak typu urządzenia?** To odczyt diagnostyczny HTTP, nie nazwa modelu. Przy samym MAC może być niedostępny.
+- **Brak modelu?** Sprawdź aktualność MQTT i opcjonalną diagnostykę HTTP. Kod 6 jest powiązany z modelem reQ V.400 HRV; inne kody oraz nieznany typ montażu pozostają nieustalone. Sprzeczne kody MQTT/HTTP są pokazane jako niezgodność.
+- **Starsza wersja karty po aktualizacji?** Sprawdź w ustawieniach karty numer wersji oraz istniejący zasób `/req-rekuperator/rekuperator-js.js?v=0200` (bez duplikatu). Otwórz na swojej instancji HA `/req-rekuperator/rekuperator-js.js?diag=0200a` i sprawdź nagłówek wersji pliku. Sprawdź też panel w oknie prywatnym; jeśli tam jest nowa wersja, odśwież zwykłą sesję (Ctrl+F5 na PC), a na Androidzie zamknij i otwórz aplikację lub odśwież frontend. Jeśli problem trwa, zgłoś go; nie usuwaj integracji ani danych Recorder.
 - **Niepewny wynik polecenia?** Sprawdź stan centrali. Nie ponawiaj automatycznie. Nie steruj jednocześnie z kilku instancji.
 
 Nie wszystkie modele, wersje firmware i polecenia zostały osobno zweryfikowane. Jeśli chcesz pomóc w rozwoju zgodności, [zgłoś model](docs/ZGLOSZENIE_MODELU.md). Nie udostępniaj IP, MAC, numerów seryjnych, haseł ani tokenów.
 
+## Konfiguracja filtrów
+
+Otwórz **Ustawienia → Rekuperator → Filtry**. Sekcja automatycznie pobiera cykl i próg przez MQTT przy uruchomieniu, co 10 minut i przy rozwinięciu (z ograniczeniem częstotliwości). Pola pokazują odczytane nastawy. Cienki pasek informuje o pozostałym czasie, nie o zabrudzeniu; czerwony znacznik oznacza odczytany próg. Wyświetlany procent pozostałego czasu jest obcinany do liczby całkowitej; długość paska i położenie znacznika nie są zaokrąglane. Brak świeżego odczytu oznacza brak danych lub jawnie nieaktualne wartości, bez domyślnych nastaw YAML.
+
+Zmień wartości i kliknij **Zapisz ustawienia**, aby wysłać oba parametry do centrali. Zapis jest potwierdzany tylko świeżym odczytem obu parametrów. Zmiana z innego klienta wykryta w odczycie blokuje zapis starych zmian. Lokalna walidacja dopuszcza cykl 1–365 dni i próg 0–(cykl minus 1); nie jest to potwierdzony zakres firmware. Zmiana cyklu może wpłynąć na licznik pozostałych dni. Przy niepewnym wyniku sprawdź stan centrali; nie ponawiaj automatycznie. Brak aktualnych danych blokuje zapis. Po fizycznej wymianie użyj **Reset filtrów po wymianie** w tej samej sekcji i potwierdź. Przycisk nie znajduje się już na głównym ekranie karty. Istniejąca encja resetu HA zachowana.
+
+Starsze klucze YAML `filter_auto_config`, `filter_cycle_days` i `filter_warning_days` są ignorowane; nie trzeba ich usuwać, ale nie zmieniają już działania wskaźnika. Nie zmieniaj konfiguracji brokera. Obsługa zapisu wymaga zgodnej wersji urządzenia; zgodność wszystkich modeli nie jest potwierdzona.
+
 ## Wsparcie i licencja
+
+Jeżeli integracja jest dla Ciebie przydatna i chcesz wesprzeć jej dalszy rozwój, możesz to zrobić przez [GitHub Sponsors](https://github.com/sponsors/siwekpio). Wsparcie jest całkowicie dobrowolne; wszystkie funkcje integracji pozostają bezpłatne.
 
 [Błędy i propozycje](https://github.com/siwekpio/req-rekuperator/issues) · [Bezpieczeństwo](SECURITY.md) · [Historia zmian](CHANGELOG.md) · [Protokół REQNET](docs/PROTOCÓŁ_REQNET.md)
 
