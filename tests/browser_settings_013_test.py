@@ -54,7 +54,7 @@ with sync_playwright() as p:
         assert not ctl.locator('#settings-info').is_visible()
         ctl.locator('[data-action="settings-info-toggle"]').click()
         assert ctl.locator('#settings-info').is_visible()
-        labels=ctl.locator('.settings-item span').all_inner_texts()
+        labels=ctl.locator('#settings-info .settings-item span').all_inner_texts()
         assert labels==['Model rekuperatora','Połączenie MQTT','Typ urządzenia (DeviceType)','Źródło identyfikacji','Typ wymiennika wg modelu','Typ montażu','Wydajność nominalna','Maksymalna wydajność','Ostatnia odpowiedź MQTT','Adres IP','Adres MAC','Firmware centrali','Wersja API modułu Wi-Fi','Sygnał Wi-Fi'],labels
         txt=ctl.locator('#settings-info').inner_text()
         assert all(v in txt for v in ['8','Połączono','192.168.4.22','AA:BB:CC:DD:EE:FF','6.26','19','5 / 6']),txt

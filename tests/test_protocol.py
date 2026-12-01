@@ -60,6 +60,28 @@ class ProtocolTests(unittest.TestCase):
         self.values[39] = 3
         self.assertIsNone(P.build_values(self.values, None)['sprawnosc'])
 
+    def test_efficiency_requires_confirmed_running_and_both_positive_flows(self):
+        for index, invalids in ((0, (0, None, 2, True, 'unknown')), (3, (0, -1, None, True, 'unknown', float('inf'))), (4, (0, -1, None, True, 'unknown', float('nan')))):
+            for invalid in invalids:
+                with self.subTest(index=index, value=invalid):
+                    values = self.values.copy()
+                    values[index] = invalid
+                    self.assertIsNone(P.build_values(values, None)['sprawnosc'])
+        self.assertEqual(P.build_values(self.values, None)['sprawnosc'], 95)
+
+    def test_stopped_telemetry_remains_real(self):
+        self.values[0] = 0
+        # Even residual/contradictory nonzero airflow is not active heat recovery.
+        data = P.build_values(self.values, {'IntakeTemp': 10.3, 'SupplyTemp': 14.8, 'ExtractTemp': 18.4})
+        self.assertIs(data['zasilanie'], False)
+        self.assertIsNone(data['sprawnosc'])
+        self.assertEqual(data['temperatura_czerpnia'], 10.3)
+        self.assertEqual(data['predkosc_nawiewu'], 70)
+        self.assertEqual(data['sumaryczny_pobor_mocy'], 23)
+        self.assertEqual(data['co2'], 560)
+        self.values[0] = 1
+        self.assertEqual(P.build_values(self.values, None)['sprawnosc'], 95)
+
     def test_bad_temperature_gap_and_invalid_percentage(self):
         self.values[39] = 2
         self.values[55] = 20

@@ -113,7 +113,7 @@ Open **Settings → Devices & services → Add integration**, search for **Rekup
 Enable advanced mode in your HA profile if Resources is hidden. Under **Settings → Dashboards → Resources**, add a **JavaScript module** resource:
 
 ```text
-/req-rekuperator/rekuperator-js.js?v=0200
+/req-rekuperator/rekuperator-js.js?v=0.3.0
 ```
 
 For YAML-managed resources, add the same URL to the existing resource configuration. Do not create duplicates.
@@ -122,7 +122,16 @@ Create a dashboard with two views (Control and Charts). Use [examples/dashboard.
 
 ### Long-term history
 
-The Charts card offers 1, 3, 7, 14, 30, 90, 180 and 365 days, plus a custom date range (up to 366 days per view; use the arrows to navigate earlier periods). Short ranges retain the detailed history and existing sampling. For ranges longer than seven days, state history is limited to the most recent seven days (with a bounded prior-state lookup); older numerical measurements use hourly Home Assistant statistics. Short historical selections keep available detailed history and can supplement its older prefix with statistics. Hourly means are labelled in tooltips; missing hours remain gaps, not zeros. Bypass, heater and sensors without statistics (e.g. efficiency) only have available detailed history; missing states are not interpreted as off. The top tiles remain current readings. The small per-sensor history popups retain their existing hourly ranges.
+The Charts card offers 1, 3, 7, 14, 30, 90, 180 and 365 days, plus a custom date range (up to 366 days per view; use the arrows to navigate earlier periods). Short ranges retain the detailed history and existing sampling. For ranges longer than seven days, state history is limited to the most recent seven days (with a bounded prior-state lookup); older numerical measurements use hourly Home Assistant statistics. Short historical selections keep available detailed history and can supplement its older prefix with statistics. Hourly means are labelled in tooltips; missing hours remain gaps, not zeros. Bypass, heater, stopped periods and sensors without statistics (e.g. efficiency) only have available detailed history; missing states are not interpreted as off. The top tiles remain current readings. The small per-sensor history popups retain their existing hourly ranges.
+
+Since 0.2.1, calculated heat recovery efficiency requires confirmed power ON and positive actual supply and extract airflow, in addition to the existing temperature, bypass and heater conditions. During a stop it is shown as “—”. In the three default charts, the grey “Rek. wyłączony” (unit OFF) overlay marks only recorded OFF intervals of the existing power switch. Toggling the legend hides the overlay, not the efficiency correction. Previously incorrect efficiency readings are masked in the chart only where matching OFF history is retained; Recorder is not rewritten. Missing power history is not evidence of a stop and older measurements may remain unverified. Temperatures and other measurements remain actual readings.
+
+### Alarms, messages and history (0.3.0)
+
+The status bar displays current device error and message codes, including simultaneous codes. **Settings → Rekuperator → Alarmy i komunikaty** reads the device log on opening or refresh (up to 15 documented entries). Event timestamps are device wall-clock times; two-digit years are displayed as 20xx. A timeout or response without an explicit row count is not an empty log. The last received log is identified separately if a later request fails. No log deletion, inferred threshold alarms or default push notifications. Short descriptions are informational, checked against two app versions, not physically confirmed for every code; unknown codes remain numeric. Two new HA sensors expose error and message codes for user automations (0 = no active code; unknown/unavailable is not zero). The optional MQTT log request does not affect normal telemetry or control.
+
+Click an active code in the status bar or settings, or a device log entry, to see a Polish diagnostic description, possible causes, user advice and expandable installer guidance. Current details show available readings when the dialog is opened, not when the event occurred; historic details never show current readings. These texts are guidance, not a confirmed diagnosis. The existing code sensors expose `reqnet_description`, `reqnet_cause`, `reqnet_user_advice`, `reqnet_installer_advice` for positive active codes only; these attributes disappear for zero or unavailable readings. Unknown codes use generic guidance. No new commands or entities.
+
 
 On phones the range selector is a drop-down list. The information icon opens the source description; missing-data warnings remain visible. The full-screen icon expands the chart within the available HA viewport and hides current-reading tiles while retaining range selection, legend and zoom. Exit with the same icon or Escape on desktop. Very short screens may require scrolling.
 
@@ -135,7 +144,7 @@ Back up HA. For Marketplace-managed installations, use **Settings → Updates**;
 - **No readings?** Check the broker, MQTT credentials, module MAC and HA logs.
 - **No charts?** Check Recorder, time range and the correct device entry.
 - **Missing model?** Check MQTT freshness and optional HTTP diagnostics. Code 6 is associated with reQ V.400 HRV; other codes and unknown mounting types remain unidentified. Conflicting MQTT/HTTP codes are shown as a mismatch.
-- **Old card version after updating?** Check the card version and existing resource `/req-rekuperator/rekuperator-js.js?v=0200` (no duplicate). On your HA instance open `/req-rekuperator/rekuperator-js.js?diag=0200a` and inspect the file version header. Try the dashboard in a private browser window; if it is current there, refresh the normal session (Ctrl+F5 on PC) and close/reopen the Android app or refresh its frontend. Report persistent problems; do not uninstall the integration or delete Recorder data.
+- **Old card version after updating?** Check the card version and existing resource `/req-rekuperator/rekuperator-js.js?v=0.3.0` (no duplicate). On your HA instance open `/req-rekuperator/rekuperator-js.js?diag=0.3.0a` and inspect the file version header. Try the dashboard in a private browser window; if it is current there, refresh the normal session (Ctrl+F5 on PC) and close/reopen the Android app or refresh its frontend. Report persistent problems; do not uninstall the integration or delete Recorder data.
 - **Uncertain command result?** Check the actual device. Do not retry automatically or control from multiple instances at once.
 
 Not all models, firmware and commands have been separately verified. Help improve compatibility by [reporting your model](docs/ZGLOSZENIE_MODELU.md) (Polish template; English reports welcome). Never share IP/MAC addresses, serial numbers, passwords or tokens.
@@ -147,6 +156,12 @@ Open **Settings → Rekuperator → Filters** (Polish UI: Ustawienia → Rekuper
 Edit the values and click **Zapisz ustawienia** (Save settings) to send both parameters to the controller. Only a fresh readback matching both values confirms the write. Changes from another client detected in a readback block a stale edit. Local write validation permits a 1–365 day cycle and a threshold of 0 to cycle minus 1; this is not a verified firmware range. Changing the cycle may affect the remaining-day counter. If confirmation fails, check the actual device; do not retry automatically. Saving is disabled without fresh data. After physically replacing the filters, use **Reset filtrów po wymianie** in the same section and confirm. The reset button has been removed from the main card; the existing HA reset entity is retained.
 
 Legacy YAML keys `filter_auto_config`, `filter_cycle_days` and `filter_warning_days` are ignored and need not be removed. Do not change the broker configuration. Writing requires compatible device firmware; compatibility with every model has not been verified.
+
+## Alarms and messages
+
+Open Settings → Rekuperator → Alarmy i komunikaty. Active codes and historical entries are clickable; details include Polish descriptions, possible causes and user/installer advice. Two code sensors expose diagnostic attributes for automations. Device history is read-only and depends on firmware and MQTT routing; unknown codes and missing data are explicit. No automatic notifications or fault clearing.
+
+**Home Assistant history:**separate from the device log. Read-only REST History/Recorder lookup for the two existing code sensors, on demand, 1/7/30-day windows (7 by default). A recorded zero ends an observed episode; a different positive code indicates a code change, not necessarily a resolved fault. Unknown/unavailable or invalid states interrupt observation without proving resolution. The first positive state in a window or after a gap has an uncertain onset. Duration is shown only when both observation boundaries are known. HA timestamps use the browser timezone; the display is a snapshot, not a live log. Available even while MQTT is offline; failed sources are explicit. Click an episode for diagnostic details, without live readings. No new database, retention settings, entities or device commands. Completeness depends on Recorder, retention and received telemetry; unrecorded outages cannot always be detected. No long-term statistics for codes. A local limit of 20,000 states per entity/request produces an unavailable-source notice rather than truncation; 25 episodes per page, 25-second timeout per source.
 
 ## Support and license
 

@@ -32,6 +32,7 @@ SERVICE_SCHEMAS = {
     "bypass": vol.Schema({vol.Required("entry_id"): str,
                            vol.Required("mode"): vol.All(vol.Coerce(int), vol.In([0, 1, 2]))}),
     "replace_filters": vol.Schema({vol.Required("entry_id"): str}),
+    "refresh_message_history": vol.Schema({vol.Required("entry_id"): str}),
     "refresh_filter_config": vol.Schema({vol.Required("entry_id"): str}),
     "set_filter_config": vol.Schema({vol.Required("entry_id"): str,
                                      vol.Required("cycle_days"): int,
@@ -75,6 +76,8 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
                 await coordinator.command("SetByPassMode", {"mode": call.data["mode"]})
             elif service_action == "replace_filters":
                 await coordinator.command("ReplaceFilters", "")
+            elif service_action == "refresh_message_history":
+                await coordinator.refresh_message_history()
             elif service_action == "refresh_filter_config":
                 await coordinator.refresh_filter_config()
             elif service_action == "set_filter_config":

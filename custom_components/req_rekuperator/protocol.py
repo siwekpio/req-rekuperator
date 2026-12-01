@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 import math
 import re
 
 from .const import BYPASS_LABELS, MODE_LABELS
+from .alarm_details import ALARM_DETAILS
 
 MAC_PATTERN = re.compile(r"^[0-9A-F]{2}(?::[0-9A-F]{2}){5}$")
 
@@ -85,6 +87,54 @@ def bounded_int(value, low=0, high=2147483647):
 
 def optional_int(values, index, low=0, high=2147483647):
     return bounded_int(values[index], low, high) if values is not None and len(values) > index else None
+
+
+ALARM_LABELS = {code: detail["label"] for code, detail in ALARM_DETAILS.items()}
+
+
+def alarm_label(code):
+    if code is None:
+        return "Brak danych"
+    if code == 0:
+        return "Brak aktywnego kodu"
+    return ALARM_LABELS.get(code, "Nieznany kod")
+
+
+def decode_message_history(payload: str | bytes) -> dict:
+    """Documented device log (max 15 rows); do not infer empty from missing Rows.
+
+    Device wall-clock time, not HA UTC. Two-digit year is displayed as 20xx.
+    No inferred severity: the historic row does not identify field 40 vs 41.
+    """
+    if len(payload) > 16384:
+        raise ValueError("Oversized history")
+    doc = json.loads(payload)
+    if not isinstance(doc, dict) or doc.get("GetTheListOfMessagesResult") is not True:
+        raise ValueError("Invalid GetTheListOfMessagesResult")
+    keys = {k for k in doc if k.isdecimal()}
+    if "Rows" not in doc and not keys:
+        return {"kind": "unspecified", "rows": []}
+    count = bounded_int(doc.get("Rows"), 0, 15)
+    if count is None or keys != {str(i) for i in range(count)}:
+        raise ValueError("Invalid history row count")
+    rows = []
+    for i in range(count):
+        raw = doc[str(i)]
+        if not isinstance(raw, list) or len(raw) != 6:
+            raise ValueError("Invalid history row")
+        code, hour, minute, day, month, year = (bounded_int(v) for v in raw)
+        if None in (code, hour, minute, day, month, year):
+            raise ValueError("Invalid history fields")
+        if 0 <= year <= 99:
+            full_year = 2000 + year
+        elif 2000 <= year <= 2099:
+            full_year = year
+        else:
+            raise ValueError("Invalid device year")
+        dt = datetime(full_year, month, day, hour, minute)
+        rows.append({"code": code, "label": alarm_label(code) if code else "Kod 0",
+                     "device_time": dt.isoformat(timespec="minutes"), "year_raw": year})
+    return {"kind": "complete", "rows": rows}
 
 
 def decode_filter_config(payload: str | bytes) -> dict:
@@ -213,7 +263,13 @@ def build_values(work: list | None, temp: dict | None) -> dict:
     supply = result["temperatura_nawiew"]
     extract = result["temperatura_wywiew"]
     efficiency = None
-    if all(x is not None for x in (intake, supply, extract)) and bypass in (0, 2) and heater == 0:
+    # A temperature ratio is not heat recovery when either air stream is stopped.
+    supply_flow = result["predkosc_nawiewu"]
+    extract_flow = result["predkosc_wywiewu"]
+    if (power == 1 and supply_flow is not None and supply_flow > 0
+            and extract_flow is not None and extract_flow > 0
+            and all(x is not None for x in (intake, supply, extract))
+            and bypass in (0, 2) and heater == 0):
         delta = extract - intake
         if abs(delta) >= 3.0:
             estimate = (supply - intake) / delta * 100
@@ -224,8 +280,8 @@ def build_values(work: list | None, temp: dict | None) -> dict:
     result["mode_code"] = mode
     result["bypass_code"] = bypass
     result["grzalka_code"] = heater
-    result["error_code"] = intval(work, 40)
-    result["message_code"] = intval(work, 41)
+    result["error_code"] = optional_int(work, 40)
+    result["message_code"] = optional_int(work, 41)
     return result
 
 

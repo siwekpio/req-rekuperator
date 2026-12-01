@@ -72,3 +72,10 @@ set_filter_config:
     expected_warning_days:
       required: true
       example: 10
+refresh_message_history:
+  name: Odczytaj historię błędów i komunikatów
+  description: Odczyt dziennika centrali przez MQTT, bez kasowania i bez poleceń sterujących. Wynik w atrybutach diagnostyki.
+  fields:
+    entry_id:
+      required: true
+      selector: {text: {}}

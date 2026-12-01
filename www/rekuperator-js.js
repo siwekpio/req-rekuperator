@@ -1,6 +1,9 @@
 /* Copyright (c) 2026 siwekpio; SPDX-License-Identifier: GPL-3.0-only */
-/* Rekuperator reQ integration frontend 0.2.0. */
-/* Build: 0.2.0 — compact charts and full-screen view. */
+/* Rekuperator reQ integration frontend 0.3.0. */
+/* Build: 0.3.0 — observed alarm history. */
+/* Generated from approved diagnostic guidance; keep in sync with alarm_details.py. */
+const REQ_ALARM_DETAILS = {"1":{"label":"Czujnik temperatury nawiewu","description":"Centrala sygnalizuje nieprawidłowy pomiar temperatury w kanale doprowadzającym powietrze do pomieszczeń.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie.","user_advice":"Zapisz kod i odczyty, zgłoś problem do serwisu REQNET. Nie rozłączaj czujników ani nie otwieraj części elektrycznej.","installer_advice":"Zweryfikuj czujnik, przewody, połączenia i wejście pomiarowe zgodnie z dokumentacją serwisową danego modelu."},"2":{"label":"Czujnik temperatury wywiewu","description":"Centrala sygnalizuje nieprawidłowy pomiar temperatury w kanale odprowadzającym powietrze z pomieszczeń.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie.","user_advice":"Zapisz kod i odczyty, zgłoś problem do serwisu REQNET. Nie rozłączaj czujników ani nie otwieraj części elektrycznej.","installer_advice":"Zweryfikuj czujnik, przewody, połączenia i wejście pomiarowe zgodnie z dokumentacją serwisową danego modelu."},"3":{"label":"Czujnik temperatury czerpni","description":"Centrala sygnalizuje nieprawidłowy pomiar temperatury w kanale doprowadzającym powietrze z zewnątrz.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie.","user_advice":"Zapisz kod i odczyty, zgłoś problem do serwisu REQNET. Nie rozłączaj czujników ani nie otwieraj części elektrycznej.","installer_advice":"Zweryfikuj czujnik, przewody, połączenia i wejście pomiarowe zgodnie z dokumentacją serwisową danego modelu."},"4":{"label":"Czujnik temperatury wyrzutni","description":"Centrala sygnalizuje nieprawidłowy pomiar temperatury w kanale odprowadzającym powietrze na zewnątrz.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie.","user_advice":"Zapisz kod i odczyty, zgłoś problem do serwisu REQNET. Nie rozłączaj czujników ani nie otwieraj części elektrycznej.","installer_advice":"Zweryfikuj czujnik, przewody, połączenia i wejście pomiarowe zgodnie z dokumentacją serwisową danego modelu."},"5":{"label":"Czujnik temperatury za nagrzewnicą lub chłodnicą","description":"Nieprawidłowy odczyt temperatury za urządzeniem kanałowym.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie. Przyczyną może być również niezgodność konfiguracji wyposażenia z rzeczywistą instalacją.","user_advice":"Ustal, czy instalacja rzeczywiście posiada wyposażenie w postaci nagrzewnicy lub chłodnicy kanałowej. Jeżeli go nie ma, poproś instalatora o weryfikację konfiguracji. Nie wyłączaj aktywnego wyposażenia ani ochrony urządzenia w celu usunięcia komunikatu.","installer_advice":"Sprawdź połączenie oraz sprawność czujnika; wymień uszkodzony element zgodnie z instrukcją. Zweryfikuj konfigurację peryferiów względem faktycznego wyposażenia; korektę wykonuj tylko po potwierdzeniu."},"6":{"label":"Czujnik GWC","description":"Centrala zgłasza problem z kanałowym czujnikiem temperatury związanym z gruntowym wymiennikiem ciepła.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie. Przyczyną może być również niezgodność konfiguracji wyposażenia z rzeczywistą instalacją.","user_advice":"Ustal, czy instalacja rzeczywiście posiada wyposażenie w postaci gruntowego wymiennika ciepła (GWC). Jeżeli go nie ma, poproś instalatora o weryfikację konfiguracji. Nie wyłączaj aktywnego wyposażenia ani ochrony urządzenia w celu usunięcia komunikatu.","installer_advice":"Sprawdź połączenie oraz sprawność czujnika; wymień uszkodzony element zgodnie z instrukcją. Zweryfikuj konfigurację peryferiów względem faktycznego wyposażenia; korektę wykonuj tylko po potwierdzeniu."},"7":{"label":"Przegrzanie za nagrzewnicą","description":"Centrala zgłasza nadmierną temperaturę za nagrzewnicą wtórną.","cause":"Nieprawidłowość może wystąpić, gdy temperatura powietrza za aktywną nagrzewnicą wtórną przekracza 55°C. Dokładna przyczyna przegrzania wymaga diagnostyki.","user_advice":"Nie wymuszaj pracy nagrzewnicy ani nie obchodź zabezpieczeń. Skontaktuj się z instalatorem lub serwisem; przy oznakach przegrzania postępuj zgodnie z instrukcją bezpieczeństwa urządzenia.","installer_advice":"Zweryfikuj odczyt temperatury, przepływ i działanie nagrzewnicy oraz jej zabezpieczeń według instrukcji serwisowej."},"8":{"label":"Niska temperatura za chłodnicą","description":"Centrala sygnalizuje zbyt niską temperaturę powietrza za aktywną chłodnicą.","cause":"Nieprawidłowość może wystąpić przy temperaturze powietrza za aktywną chłodnicą poniżej 18°C. Dokładna przyczyna nadmiernego schłodzenia wymaga diagnostyki.","user_advice":"Nie zmieniaj nastaw zabezpieczeń w celu usunięcia komunikatu. Jeśli występuje nadal, skontaktuj się z instalatorem.","installer_advice":"Sprawdź poprawność pomiaru temperatury oraz pracę chłodnicy i sterowania zgodnie z instrukcją."},"9":{"label":"Niska temperatura wywiewu","description":"Powietrze odbierane z pomieszczeń ma temperaturę uznaną przez centralę za zbyt niską.","cause":"Możliwe przyczyny to niska temperatura w budynku lub miejscu montażu centrali oraz straty ciepła w kanałach. Zabezpieczenie może zadziałać przy temperaturze wywiewu poniżej około 15°C i czerpni poniżej 5°C lub przy temperaturze wywiewu poniżej 10°C. Progi ochrony przed wychłodzeniem mogą zależeć od nastaw centrali.","user_advice":"Sprawdź temperaturę w pomieszczeniach i w miejscu montażu centrali. Utrzymuj temperaturę wymaganą przez instrukcję urządzenia. Jeśli problem nie ustępuje, zgłoś go instalatorowi.","installer_advice":"Sprawdź izolację kanałów, warunki montażu i odczyty czujników; zweryfikuj konfigurację ochrony przed wychłodzeniem bez samowolnej zmiany progów."},"10":{"label":"Ochrona przed wykraplaniem","description":"Centrala informuje o ochronie wymiennika przed nadmierną wilgotnością; maksymalny przepływ może zostać ograniczony.","cause":"Ochrona może zadziałać przy wilgotności powyżej 70% i temperaturze czerpni poniżej 0°C. Takie warunki sprzyjają wykraplaniu wilgoci w wymienniku.","user_advice":"Obserwuj pracę urządzenia i warunki wilgotnościowe. Sama aktywacja ochrony nie przesądza o awarii. Nie wyłączaj zabezpieczenia; przy utrzymującym się problemie skonsultuj się z instalatorem.","installer_advice":"Zweryfikuj odczyty czujników, warunki instalacji oraz funkcję ochronną według dokumentacji producenta."},"11":{"label":"Ochrona przed zamarzaniem","description":"Centrala informuje o zabezpieczeniu wymiennika przed szronem i lodem, które mogą ograniczać przepływ powietrza.","cause":"Ujemna temperatura czerpni sprzyja zamarzaniu wilgoci w wymienniku. Z działaniem ochrony mogą wiązać się temperatura wyrzutni poniżej 4°C lub temperatura nawiewu niższa od temperatury wywiewu o ponad 5°C. Same odczyty nie przesądzają o aktywacji zabezpieczenia.","user_advice":"W czasie mrozu działanie ochrony może być normalne. Pozostaw zabezpieczenie aktywne. Jeśli komunikat utrzymuje się w nietypowych warunkach lub urządzenie przestaje prawidłowo pracować, zgłoś to instalatorowi.","installer_advice":"Sprawdź rzeczywiste odczyty czterech temperatur i działanie funkcji przeciwzamrożeniowej zgodnie z instrukcją."},"12":{"label":"Czujnik wilgotności","description":"Centrala zgłasza nieprawidłowość pomiaru wilgotności w kanale wywiewnym.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt wilgotności powyżej 100% może wskazywać na zwarcie, a bardzo niski odczyt (poniżej 5%) na odłączenie czujnika. Pojedynczy odczyt nie wystarcza do ustalenia przyczyny.","user_advice":"Zapisz kod i odczyt wilgotności; skontaktuj się z serwisem.","installer_advice":"Zweryfikuj czujnik, przewody, złącza i zgodność odczytu z pomiarem kontrolnym."},"13":{"label":"Czujnik CO₂","description":"Centrala zgłasza problem z czujnikiem stężenia CO₂ w wywiewie.","cause":"Możliwe uszkodzenie czujnika, zwarcie lub przerwa w jego obwodzie. Wysokie stężenie CO₂ może być rzeczywistym pomiarem i samo w sobie nie świadczy o uszkodzeniu czujnika.","user_advice":"Sprawdź kod oraz aktualny odczyt. Jeśli CO₂ jest wysokie, zapewnij bezpieczne przewietrzenie pomieszczeń. Zgłoś błąd do serwisu.","installer_advice":"Porównaj odczyt z niezależnym pomiarem i zweryfikuj czujnik oraz połączenia zgodnie z instrukcją."},"14":{"label":"Czujnik ciśnienia nawiewu nr 1","description":"Nieprawidłowy pomiar czujnika ciśnienia nr 1 po stronie nawiewu.","cause":"Możliwe odłączenie lub uszkodzenie czujnika, brak oczekiwanej różnicy ciśnień lub wynik pomiaru poza zakresem. Dokładna przyczyna wymaga diagnostyki.","user_advice":"Zgłoś kod serwisowi. Nie rozłączaj przewodów pomiarowych i nie reguluj czujnika samodzielnie.","installer_advice":"Zweryfikuj obwód czujnika, połączenia pneumatyczne (jeśli występują) oraz poprawność pomiaru zgodnie z instrukcją."},"16":{"label":"Czujnik ciśnienia wywiewu nr 1","description":"Nieprawidłowy pomiar czujnika ciśnienia nr 1 po stronie wywiewu.","cause":"Możliwe odłączenie lub uszkodzenie czujnika, brak oczekiwanej różnicy ciśnień lub wynik pomiaru poza zakresem. Dokładna przyczyna wymaga diagnostyki.","user_advice":"Zgłoś kod serwisowi. Nie rozłączaj przewodów pomiarowych i nie reguluj czujnika samodzielnie.","installer_advice":"Zweryfikuj obwód czujnika, połączenia pneumatyczne (jeśli występują) oraz poprawność pomiaru zgodnie z instrukcją."},"18":{"label":"Wysokie ciśnienie nawiewu","description":"Centrala zgłasza podwyższone opory przepływu po stronie nawiewu.","cause":"Ciśnienie powyżej 300 Pa może wiązać się ze zwiększonymi oporami przepływu powietrza. Możliwe przyczyny to zabrudzone filtry, niedrożne kanały lub kratki, nieprawidłowe nastawy anemostatów albo zanieczyszczony wymiennik lub wentylator.","user_advice":"Sprawdź filtry i wymień zużyte zgodnie z instrukcją. Obejrzyj dostępne z zewnątrz kratki czerpni i wyrzutni pod kątem zabrudzeń lub oblodzenia. Nie zmieniaj wyregulowanych nastaw anemostatów. Jeśli komunikat nie ustępuje, poproś instalatora o sprawdzenie instalacji.","installer_advice":"Sprawdź drożność kanałów i elementów nawiewno-wywiewnych, nastawy i zbilansowanie instalacji oraz stan wymiennika i wentylatorów. Czyszczenie i regulację wykonuj według instrukcji po zabezpieczeniu urządzenia."},"20":{"label":"Wysokie ciśnienie wywiewu","description":"Centrala zgłasza podwyższone opory przepływu po stronie wywiewu.","cause":"Ciśnienie powyżej 300 Pa może wiązać się ze zwiększonymi oporami przepływu powietrza. Możliwe przyczyny to zabrudzone filtry, niedrożne kanały lub kratki, nieprawidłowe nastawy anemostatów albo zanieczyszczony wymiennik lub wentylator.","user_advice":"Sprawdź filtry i wymień zużyte zgodnie z instrukcją. Obejrzyj dostępne z zewnątrz kratki czerpni i wyrzutni pod kątem zabrudzeń lub oblodzenia. Sprawdź również stan filtrów przy anemostatach wywiewnych, jeżeli są zainstalowane. Nie zmieniaj wyregulowanych nastaw anemostatów. Jeśli komunikat nie ustępuje, poproś instalatora o sprawdzenie instalacji.","installer_advice":"Sprawdź drożność kanałów i elementów nawiewno-wywiewnych, nastawy i zbilansowanie instalacji oraz stan wymiennika i wentylatorów. Czyszczenie i regulację wykonuj według instrukcji po zabezpieczeniu urządzenia."},"21":{"label":"Nadmierne ciśnienie nawiewu","description":"Centrala zgłasza nadmierne opory przepływu po stronie nawiewu.","cause":"Ciśnienie powyżej 500 Pa może wiązać się ze zwiększonymi oporami przepływu powietrza. Możliwe przyczyny to zabrudzone filtry, niedrożne kanały lub kratki, nieprawidłowe nastawy anemostatów albo zanieczyszczony wymiennik lub wentylator.","user_advice":"Sprawdź filtry i wymień zużyte zgodnie z instrukcją. Obejrzyj dostępne z zewnątrz kratki czerpni i wyrzutni pod kątem zabrudzeń lub oblodzenia. Nie zmieniaj wyregulowanych nastaw anemostatów. Jeśli alarm występuje, skontaktuj się z instalatorem lub serwisem.","installer_advice":"Sprawdź drożność kanałów i elementów nawiewno-wywiewnych, nastawy i zbilansowanie instalacji oraz stan wymiennika i wentylatorów. Czyszczenie i regulację wykonuj według instrukcji po zabezpieczeniu urządzenia."},"22":{"label":"Nadmierne ciśnienie wywiewu","description":"Centrala zgłasza nadmierne opory przepływu po stronie wywiewu.","cause":"Ciśnienie powyżej 500 Pa może wiązać się ze zwiększonymi oporami przepływu powietrza. Możliwe przyczyny to zabrudzone filtry, niedrożne kanały lub kratki, nieprawidłowe nastawy anemostatów albo zanieczyszczony wymiennik lub wentylator.","user_advice":"Sprawdź filtry i wymień zużyte zgodnie z instrukcją. Obejrzyj dostępne z zewnątrz kratki czerpni i wyrzutni pod kątem zabrudzeń lub oblodzenia. Sprawdź również stan filtrów przy anemostatach wywiewnych, jeżeli są zainstalowane. Nie zmieniaj wyregulowanych nastaw anemostatów. Jeśli alarm występuje, skontaktuj się z instalatorem lub serwisem.","installer_advice":"Sprawdź drożność kanałów i elementów nawiewno-wywiewnych, nastawy i zbilansowanie instalacji oraz stan wymiennika i wentylatorów. Czyszczenie i regulację wykonuj według instrukcji po zabezpieczeniu urządzenia."},"23":{"label":"Wentylator nawiewny","description":"Centrala zgłasza nieprawidłowość pracy strony nawiewnej; nie oznacza to automatycznie uszkodzenia samego silnika.","cause":"Możliwe przyczyny to niedomknięta pokrywa, ograniczony przepływ powietrza lub nieprawidłowa praca wentylatora. Z błędem może wiązać się brak ciśnienia w kanale nawiewnym.","user_advice":"Sprawdź, czy pokrywa jest domknięta zgodnie z instrukcją, stan filtrów oraz dostępne kratki zewnętrzne. Nie uruchamiaj urządzenia z otwartą pokrywą. Jeśli błąd się utrzymuje, zgłoś go serwisowi.","installer_advice":"Zweryfikuj domknięcie pokrywy, drożność instalacji, odczyt ciśnienia, wymiennik, wentylator i jego sterowanie zgodnie z dokumentacją serwisową."},"24":{"label":"Wentylator wywiewny","description":"Centrala zgłasza nieprawidłowość dotyczącą wentylatora wywiewnego.","cause":"Możliwe nieprawidłowości przepływu powietrza, pomiaru ciśnienia lub pracy wentylatora. Dokładna przyczyna oraz obwód wymagający sprawdzenia nie są ustalone.","user_advice":"Sprawdź domknięcie pokrywy, filtry (także przy anemostatach wywiewnych, jeśli są) oraz dostępne kratki zewnętrzne. Przy utrzymującym się błędzie skontaktuj się z serwisem.","installer_advice":"Zidentyfikuj właściwy obwód na podstawie dokumentacji modelu i kodu. Sprawdź pokrywę, przepływy, pomiary ciśnienia, stan instalacji i wentylatorów; nie przyjmuj, że przyczyna z kodu 23 dotyczy także kodu 24."},"25":{"label":"Nagrzewnica wstępna","description":"Centrala zgłasza problem związany z nagrzewnicą wstępną.","cause":"Dokładna przyczyna nie jest ustalona. Konieczna jest weryfikacja pracy nagrzewnicy wstępnej, pomiarów temperatury oraz zabezpieczeń.","user_advice":"Nie wymuszaj załączenia grzałki i nie obchodź zabezpieczeń. Zgłoś błąd do serwisu REQNET.","installer_advice":"Sprawdź działanie nagrzewnicy, pomiar temperatury i zabezpieczenia zgodnie z dokumentacją serwisową."},"26":{"label":"Zbliża się wymiana filtrów","description":"Zbliża się termin planowej wymiany filtrów według licznika centrali.","cause":"Licznik czasu do planowej wymiany filtrów osiągnął okres przypomnienia. Komunikat nie jest pomiarem zabrudzenia filtrów.","user_advice":"Przygotuj komplet filtrów odpowiedni dla modelu. Po rzeczywistej wymianie użyj istniejącej funkcji resetu licznika.","installer_advice":"Dobierz właściwe filtry i w razie potrzeby pomóż użytkownikowi przy wymianie."},"27":{"label":"Wymiana filtrów","description":"Według licznika centrali upłynął zaplanowany termin wymiany filtrów.","cause":"Upłynął zaplanowany czas eksploatacji filtrów. Komunikat nie potwierdza ich faktycznego stopnia zabrudzenia.","user_advice":"Wymień filtry na odpowiednie dla urządzenia zgodnie z instrukcją. Dopiero po wymianie zresetuj licznik w sekcji Filtry.","installer_advice":"Dobierz odpowiednie filtry i sprawdź stan instalacji, jeśli problem przepływu utrzymuje się po wymianie."},"28":{"label":"Napęd bypassu","description":"Centrala informuje o nieprawidłowości związanej z działaniem siłownika bypassu.","cause":"Nieprawidłowe działanie bypassu może objawiać się różnicą temperatur czerpni i nawiewu powyżej 5°C po 5 minutach od jego włączenia lub różnicą temperatur wywiewu i nawiewu powyżej 10°C po 5 minutach od wyłączenia. Same różnice temperatur nie potwierdzają uszkodzenia napędu.","user_advice":"Zapisz kod, tryb bypassu i temperatury. Nie wymuszaj ruchu siłownika ani wielokrotnie nie wysyłaj poleceń. Zgłoś problem serwisowi.","installer_advice":"Zweryfikuj położenie, napęd i mechanikę bypassu oraz pomiary temperatur, uwzględniając ograniczenia ochronne centrali."},"29":{"label":"Pokrywa centrali otwarta","description":"Centrala zgłasza otwartą lub niedomkniętą pokrywę.","cause":"Sygnał krańcówki wskazuje na otwartą lub niedomkniętą pokrywę. Jeżeli pokrywa jest prawidłowo domknięta, możliwa jest nieprawidłowość czujnika lub jego połączeń.","user_advice":"Domknij pokrywę w sposób przewidziany instrukcją urządzenia. Nie obchodź krańcówki. Jeżeli komunikat pozostaje, zgłoś problem serwisowi.","installer_advice":"Sprawdź mechanizm domknięcia oraz czujnik/krańcówkę zgodnie z instrukcją serwisową."}};
+const REQ_UNKNOWN_ALARM = {"label":"Nieznany kod","description":"Centrala zgłosiła kod o nieustalonym znaczeniu.","cause":"Przyczyna nieustalona.","user_advice":"Zapisz kod, model i wersję firmware; jeśli problem się utrzymuje, skontaktuj się z serwisem.","installer_advice":"Ustal znaczenie kodu w dokumentacji producenta właściwej dla danego modelu i firmware."};
 /* Public REQNET adapter. No fixed MAC, entity names or direct MQTT calls. */
 
 // Resolve sibling Lovelace views using the CURRENT dashboard route.
@@ -95,6 +98,39 @@ const ReqAdapter = {
 };
 
 
+// Reconstruct observed episodes from Recorder, never from inferred thresholds.
+// First state / states after an unavailable gap do not prove an onset.
+function reqAlarmEpisodes(raw, start, end, key, currentState) {
+  if(!Array.isArray(raw)||raw.length>20000)throw new Error('Nieprawidłowa lub zbyt duża historia');
+  const codeOf=v=>typeof v==='string'&&/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))?Number(v):null;
+  const events=raw.map(r=>{
+    const t=Date.parse(r?.last_changed||r?.last_updated);
+    if(!Number.isFinite(t)||typeof r?.state!=='string')throw new Error('Nieprawidłowy wpis historii');
+    return {t,code:codeOf(r.state)};
+  }).filter(r=>r.t<=end).sort((a,b)=>a.t-b.t);
+  // Use only the most recent boundary sample (HA may return a state before start).
+  const before=events.filter(r=>r.t<=start).at(-1);
+  const points=[...(before?[{...before,t:start}]:[]),...events.filter(r=>r.t>start)];
+  let previous=null, active=null;const episodes=[];
+  for(const {t,code} of points){
+    if(code===previous)continue;
+    if(active){
+      active.end=code===null?null:t;
+      active.gap=code===null?t:null;
+      active.status=code===null?'gap':code===0?'cleared':'changed';
+      episodes.push(active);active=null;
+    }
+    if(code>0)active={code,key,start:t,startKnown:previous!==null&&t>start,end:null,gap:null,status:'open'};
+    previous=code;
+  }
+  if(active){
+    // Current entity at request start is a cross-check, not an invented transition.
+    if(codeOf(currentState)!==active.code)active.status='uncertain';
+    episodes.push(active);
+  }
+  return {episodes,samples:points.length,first:points[0]?.t??null};
+}
+
 (()=>{
 /* Rekuperator reQ — karta sterowania wykorzystująca encje Home Assistant. */
 class RekuperatorCard extends HTMLElement {
@@ -102,7 +138,7 @@ class RekuperatorCard extends HTMLElement {
     super();
     this.attachShadow({mode:'open'});
     this._config={}; this._hass=null; this._modal=null; this._draft={}; this._busy=false;
-    this._settingsTab='rekuperator'; this._deviceInfoExpanded=false;
+    this._settingsTab='rekuperator'; this._deviceInfoExpanded=false; this._alarmsExpanded=false; this._alarmReadError=''; this._haAlarmDays=7; this._haAlarmPage=0; this._haAlarmResult=null; this._haAlarmRequest=0;
     this._filtersExpanded=false; this._filterDraft=null; this._filterResetConfirm=false; this._filterNotice=''; this._filterNoticeError=false;
     this._simulation={enabled:false,bypass:false,heater:false}; this._rendered=false; this._lastError=null; this._clock=null; this._historyRequest=0;
 
@@ -112,7 +148,7 @@ class RekuperatorCard extends HTMLElement {
     this.shadowRoot.addEventListener('change',e=>{if(e.target.matches('[data-filter-input]'))this._setFilterInput(e.target);else if(e.target.matches('[data-draft]'))this._setDraftFromInput(e.target);});
   }
   connectedCallback(){this._startClock();}
-  disconnectedCallback(){if(this._clock){clearInterval(this._clock);this._clock=null; this._historyRequest++;}}
+  disconnectedCallback(){this._haAlarmRequest++;this._haAlarmResult=null;if(this._clock){clearInterval(this._clock);this._clock=null; this._historyRequest++;}}
   _startClock(){if(!this._clock)this._clock=setInterval(()=>this._updateCountdown(),1000);}
   _setDraftFromInput(el){
     const key=el?.dataset?.draft;
@@ -157,9 +193,11 @@ class RekuperatorCard extends HTMLElement {
     const progress=(current-b.min)/(b.max-b.min||1)*100;
     return `<div class="field touch-field" data-control="${this._esc(key)}"><div class="touch-label"><label for="range-${this._esc(key)}">${this._esc(label)}</label><span class="value-unit">${this._esc(unit)}</span></div><div class="touch-row"><button type="button" class="step-btn" data-action="adjust" data-key="${this._esc(key)}" data-delta="-1" aria-label="Zmniejsz ${this._esc(label)}" ${current<=b.min?'disabled':''}>−</button><output for="range-${this._esc(key)}" class="touch-value"><span data-display>${current.toLocaleString('pl-PL',{maximumFractionDigits:2})}</span><small>${this._esc(unit)}</small></output><button type="button" class="step-btn" data-action="adjust" data-key="${this._esc(key)}" data-delta="1" aria-label="Zwiększ ${this._esc(label)}" ${current+b.step>b.max?'disabled':''}>+</button></div><input id="range-${this._esc(key)}" type="range" data-draft="${this._esc(key)}" min="${b.min}" max="${b.max}" step="${b.step}" value="${current}" style="--percent:${progress}%" aria-label="${this._esc(label)}"/><div class="range-limits"><span>${b.min.toLocaleString('pl-PL')} ${this._esc(unit)}</span><span>${b.max.toLocaleString('pl-PL')} ${this._esc(unit)}</span></div></div>`;
   }
-  setConfig(config) { this._config={chart_path:'wykresy',airing_default_minutes:15,co2_good_max:800,co2_warning_max:1200,humidity_low:40,humidity_high:60,power_reference_w:200,power_good_max:40,power_warning_max:100,animation_min_seconds:0.8,animation_max_seconds:4.2,flow_max_m3h:370,message_entity:'sensor.rekuperator_status_komunikat',error_entity:'',...config}; this._rendered=false; this._render(); }
+  setConfig(config) { this._haAlarmRequest++;this._haAlarmResult=null;this._config={chart_path:'wykresy',airing_default_minutes:15,co2_good_max:800,co2_warning_max:1200,humidity_low:40,humidity_high:60,power_reference_w:200,power_good_max:40,power_warning_max:100,animation_min_seconds:0.8,animation_max_seconds:4.2,flow_max_m3h:370,message_entity:'sensor.rekuperator_status_komunikat',error_entity:'',...config}; this._rendered=false; this._render(); }
   set hass(hass) {
+    const oldIdentity=this._haAlarmIdentity();
     this._reqSelection = ReqAdapter.select(hass, this._config.entry_id);
+    if(oldIdentity!==this._haAlarmIdentity()){this._haAlarmRequest++;this._haAlarmResult=null;this._haAlarmPage=0;}
     this._resolvedEntryId = this._reqSelection.entryId;
     this._hass = ReqAdapter.wrap(hass, this._reqSelection);
     if(!this._rendered) this._render(); else this._update();
@@ -170,7 +208,7 @@ class RekuperatorCard extends HTMLElement {
   _state(id){return this._hass?.states?.[id]?.state;}
   _valid(id){const s=this._state(id);return s!==undefined&&!['unknown','unavailable','none',''].includes(String(s).toLowerCase());}
   _value(id, fallback='—'){return this._valid(id)?this._state(id):fallback;}
-  _fmt(id, unit='', digits=0){const v=this._state(id);if(!this._valid(id))return '—';const n=Number(v);return (Number.isFinite(n)?n.toLocaleString('pl-PL',{minimumFractionDigits:digits,maximumFractionDigits:digits}):v)+(unit?' '+unit:'');}
+  _fmt(id, unit='', digits=0){if(id==='sensor.rekuperator_sprawnosc' && !this._isOn())return '—';const v=this._state(id);if(!this._valid(id))return '—';const n=Number(v);return (Number.isFinite(n)?n.toLocaleString('pl-PL',{minimumFractionDigits:digits,maximumFractionDigits:digits}):v)+(unit?' '+unit:'');}
   _esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   _mode(){return this._value('sensor.rekuperator_aktualny_tryb','Nieznany');}
   _isOn(){return this._state('switch.rekuperator_zasilanie')==='on';}
@@ -272,7 +310,7 @@ class RekuperatorCard extends HTMLElement {
 .simulation-note{margin:0 0 10px;color:#ffd695;font-size:13px}
 @container (max-width:480px){.sim-launch{padding:4px 6px;font-size:11px}.status-msg{flex-basis:55%}}
 .air-countdown{position:absolute;z-index:2;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;max-width:min(96%,460px);overflow:hidden;text-overflow:ellipsis;background:#20483d;border:1px solid #72bd9e;border-radius:12px;color:#e0fff1;font-size:clamp(12px,1.4vw,17px);font-weight:650;padding:7px 13px;box-shadow:0 6px 20px #0005}.air-countdown[hidden]{display:none!important}
-.status-close{background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px;min-width:30px;min-height:30px;cursor:pointer;opacity:.9}
+.alarm-link{font:inherit;color:inherit;background:none;border:0;text-align:left;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.alarm-link:focus-visible{outline:2px solid currentColor;outline-offset:3px}.alarm-detail p{margin:5px 0 14px;line-height:1.5;overflow-wrap:anywhere}.alarm-detail summary{cursor:pointer;padding:10px 0;font-weight:600}.alarm-detail .settings-item{gap:10px}.alarm-detail h3{margin:10px 0 4px;font-size:1em}.status-close{background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px;min-width:30px;min-height:30px;cursor:pointer;opacity:.9}
 .power svg{display:block;width:24px;height:24px}
 .label-short{display:none}
 
@@ -586,6 +624,7 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
 .filter-edit-row input:focus-visible{outline:2px solid #94cdf0;outline-offset:1px}
 .filter-edit-row input::-webkit-inner-spin-button,.filter-edit-row input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .filter-edit-row input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.ha-alarm-event{border:1px solid #29404a;border-radius:10px;padding:10px;margin:8px 0;overflow-wrap:anywhere}.ha-alarm-event .settings-item{font-size:13px}
 .filter-config-divider{border-top:1px solid #29404a;margin:0}
 .filter-reset-btn{border-color:#8d4545!important;color:#ff9b9b!important}
 .filter-reset-confirm{border:1px solid #795044;border-radius:10px;padding:10px;display:grid;gap:8px;font-size:13px}
@@ -680,7 +719,11 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
       const last=this._diagnostics()?.attributes?.reqnet_last_mqtt_response;
       return {level:'warn',text:`Brak aktualnej odpowiedzi MQTT z rekuperatora · Ostatni odczyt: ${this._formatTime(last)}. Sterowanie jest wstrzymane.`,clear:false};
     }
-    // Komunikaty producenta można dodać po utworzeniu osobnego sensora MQTT.
+    const codes=this._alarmCodes();
+    const active=codes.filter(x=>x.code!==null&&x.code>0);
+    if(active.length)return {level:active.some(x=>x.key==='error_code')?'error':'warn',text:active.map(x=>`${x.title} ${x.code}: ${x.label}`).join(' · '),clear:false,active};
+    if(this._diagnostics()?.attributes?.reqnet_alarm_codes && codes.some(x=>x.code===null))return {level:'warn',text:'Brak części danych alarmów i komunikatów',clear:false};
+    // Preserve legacy explicitly mapped external message entities.
     const message=this._diagnosticState(this._config.message_entity);
     if(message){
       const level=/(alarm|awaria|błąd|error|fault|failure)/i.test(message)?'error':/(ostrzeż|warning|uwaga|filtr|filter|brak odczytu)/i.test(message)?'warn':'info';
@@ -730,12 +773,16 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const statusEl=this.shadowRoot.querySelector('.status');
     statusEl.className=`status ${status.level}`;
     statusEl.querySelector('.dot').classList.toggle('on',status.level==='info'&&on);
-    statusEl.querySelector('[data-status]').textContent=status.text;
+    const statusMsg=statusEl.querySelector('[data-status]');
+    if(status.active){
+      const html=status.active.map(x=>`<button type="button" class="alarm-link" data-action="alarm-detail" data-alarm-key="${x.key}">${this._esc(`${x.title} ${x.code}: ${x.label}`)}</button>`).join(' · ');
+      if(statusMsg.innerHTML!==html)statusMsg.innerHTML=html;
+    }else if(statusMsg.textContent!==status.text||statusMsg.children.length)statusMsg.textContent=status.text;
     statusEl.querySelector('.status-close').hidden=!status.clear;
     this.shadowRoot.querySelector('[data-bypass]').textContent=this._value('sensor.rekuperator_stan_bypassu');
     this._updateIndicators();
     this._updateCountdown();
-    if(this._modal==='settings'){this._updateSettingsDiagnostics();this._updateFilterPanel();}
+    if(this._modal==='settings'){this._updateSettingsDiagnostics();this._updateFilterPanel();this._updateAlarmPanel();}
   }
   _updateIndicators(){
     const read=(id)=>this._valid(id)?Number(this._state(id)):NaN;
@@ -899,7 +946,7 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     }
   }
   _error(msg){this._lastError=String(msg);const el=this.shadowRoot.querySelector('.dialog .error');if(el)el.textContent=msg;else console.error('Rekuperator:',msg);this._update();}
-  _close(){this._historyRequest++;this._historyEntity=null;this._modal=null;this._draft={};this.shadowRoot.querySelector('#modal-root').innerHTML='';}
+  _close(){this._haAlarmRequest++;if(this._haAlarmResult?.loading)this._haAlarmResult=null;this._historyRequest++;this._historyEntity=null;this._modal=null;this._draft={};this.shadowRoot.querySelector('#modal-root').innerHTML='';}
   _show(title,body,confirmLabel='Zatwierdź',confirmAction='confirm'){this._modal=confirmAction;this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog" role="dialog" aria-modal="true" aria-label="${this._esc(title)}"><h2>${this._esc(title)}</h2>${body}<div class="error" role="alert"></div><div class="dialog-actions"><button class="btn" data-action="close">Anuluj</button><button class="btn primary" data-action="${confirmAction}">${this._esc(confirmLabel)}</button></div></section></div>`;}
   _checkNumber(key,min,max,step=1){const n=Number(this._draft[key]);if(!Number.isFinite(n)||this._draft[key]===''||n<min||n>max||Math.abs((n-min)/step-Math.round((n-min)/step))>1e-6){this._error(`Nieprawidłowa wartość: ${key}. Dozwolone ${min}–${max}, krok ${step}.`);return null;}return n;}
   _filterSectionHtml(){
@@ -992,6 +1039,123 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     }catch(e){this._filterNotice=e?.message||String(e);this._filterNoticeError=true;this._lastError=this._filterNotice;}
     finally{this._busy=false;this._update();}
   }
+  _alarmCodes(){
+    const diag=this._diagnostics();
+    const values=diag?.state==='Połączono'?diag.attributes?.reqnet_alarm_codes:null;
+    return [['error_code','Błąd'],['message_code','Komunikat']].map(([key,title])=>{
+      const item=values?.[key], code=Number.isSafeInteger(item?.code)&&item.code>=0?item.code:null;
+      return {key,title,code,label:code===null?'Brak danych':code===0?'Brak aktywnego kodu':typeof item.label==='string'?item.label:'Nieznany kod'};
+    });
+  }
+  _alarmContext(code){
+    const temps=[['Czerpnia','temperatura_czerpnia','°C'],['Nawiew','temperatura_nawiew','°C'],['Wywiew','temperatura_wywiew','°C'],['Wyrzutnia','temperatura_wyrzutnia','°C']];
+    const flows=[['Nawiew','predkosc_nawiewu','m³/h'],['Wywiew','predkosc_wywiewu','m³/h'],['Moc wentylatora nawiewnego','moc_wentylatora_nawiewnego','W'],['Moc wentylatora wywiewnego','moc_wentylatora_wywiewnego','W']];
+    const humidity=['Wilgotność','wilgotnosc','%'];
+    let specs=({1:[temps[1]],2:[temps[2]],3:[temps[0]],4:[temps[3]],9:[temps[2],temps[0]],10:[humidity,temps[0]],11:temps,12:[humidity],13:[['CO₂','co2','ppm']],25:[temps[0]],26:[['Dni do wymiany','dni_do_wymiany_filtrow','dni']],27:[['Dni do wymiany','dni_do_wymiany_filtrow','dni']],28:temps})[code]||([]);
+    if(code>=18&&code<=24&&code!==19)specs=flows;
+    const rows=specs.map(([label,key,unit])=>[label,this._fmt('sensor.rekuperator_'+key,unit,unit==='°C'?1:0)]);
+    if([11,25].includes(code)){const state=this._state('binary_sensor.rekuperator_grzalka_wstepna');rows.push(['Nagrzewnica wstępna',state==='on'?'Aktywna':state==='off'?'Nieaktywna':'—']);}
+    if([26,27].includes(code)){const f=this._filterSettings();rows.push(['Cykl wymiany',f.fresh?`${f.cycle} dni`:'—']);}
+    if(code===28)rows.push(['Bypass',this._value('sensor.rekuperator_stan_bypassu')]);
+    return rows;
+  }
+  _showAlarmDetails(item,historic=false){
+    if(!Number.isSafeInteger(item?.code)||item.code<0||(!historic&&item.code===0))return;
+    const back=this._modal==='settings';
+    const detail=REQ_ALARM_DETAILS[item.code]||REQ_UNKNOWN_ALARM;
+    const title=historic?`${item.key==='error_code'?'Błąd':item.key==='message_code'?'Komunikat':'Kod'} ${item.code} — ${item.code===0?'Nieustalony wpis':detail.label}`:`${item.title} ${item.code} — ${detail.label}`;
+    const fields=[['Opis problemu','description'],['Możliwe przyczyny / warunki','cause'],['Zalecenia dla użytkownika','user_advice']];
+    const context=historic?[]:this._alarmContext(item.code);
+    const time=historic&&item.key?`<p class="settings-muted">Historia Home Assistant — czas obserwacji HA, nie zegar centrali.</p>${this._haAlarmTimes(item)}`:historic?`<p class="settings-muted">Czas zdarzenia wg zegara centrali: ${this._esc(String(item.device_time??'—').replace('T',' '))}. Kategoria historyczna nieustalona.</p>`:'<p class="settings-muted">Kod zgłoszony przez centralę w chwili otwarcia. Możliwe przyczyny nie są pewną diagnozą.</p>';
+    const reads=context.length?`<h3>Odczyty w chwili otwarcia okna</h3><p class="settings-muted">Bieżące wartości, nie pomiar z chwili wystąpienia błędu.</p>${context.map(([label,value])=>`<div class="settings-item"><span>${this._esc(label)}</span><strong>${this._esc(value)}</strong></div>`).join('')}`:'';
+    this._modal='alarm-detail';this._alarmReturnSettings=back;
+    this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog settings-dialog alarm-detail" role="dialog" aria-modal="true" aria-label="${this._esc(title)}"><h2>${this._esc(title)}</h2>${time}${fields.map(([label,key])=>`<h3>${label}</h3><p>${this._esc(detail[key])}</p>`).join('')}${reads}<details><summary>Informacje dla instalatora</summary><p>${this._esc(detail.installer_advice)}</p></details><div class="dialog-actions"><button type="button" class="btn primary" data-action="alarm-detail-close">${back?'Wróć':'Zamknij'}</button></div></section></div>`;
+    this.shadowRoot.querySelector('[data-action="alarm-detail-close"]').focus();
+  }
+  _alarmSectionHtml(){
+    return `<button type="button" class="settings-accordion settings-filter-accordion" data-action="settings-alarms-toggle" aria-expanded="${this._alarmsExpanded}" aria-controls="settings-alarms"><span>Alarmy i komunikaty</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-alarms" class="settings-accordion-content" ${this._alarmsExpanded?'':'hidden'}><div class="settings-filters-body"><div data-alarm-current></div><div class="filter-config-divider"></div><strong>Historia centrali</strong><div data-alarm-history role="status"></div><button type="button" class="btn" data-action="refresh-message-history">Odśwież historię</button><div class="filter-config-divider"></div><strong>Historia Home Assistant</strong><p class="settings-muted">Zdarzenia zaobserwowane przez HA. Dostępność zależy od Recorder i jego retencji. Przerwa danych nie oznacza ustąpienia.</p><div class="history-controls" data-ha-alarm-ranges>${[1,7,30].map(d=>`<button type="button" class="btn ${this._haAlarmDays===d?'primary':''}" data-action="ha-alarm-range" data-days="${d}" aria-pressed="${this._haAlarmDays===d}">${d} ${d===1?'dzień':'dni'}</button>`).join('')}</div><div data-ha-alarm-history aria-live="polite"></div><button type="button" class="btn" data-action="ha-alarm-refresh">Odśwież historię HA</button></div></div>`;
+  }
+  _updateAlarmPanel(){
+    const panel=this.shadowRoot.querySelector('#settings-alarms');if(!panel)return;
+    const diag=this._diagnostics(), attr=diag?.attributes||{}, status=attr.reqnet_message_history_status;
+    const live=this._alarmCodes();
+    const currentHtml=live.map(x=>`<div class="settings-item"><span>${this._esc(x.title)}</span><strong class="${x.code>0?'settings-warn':''}">${x.code>0?`<button type="button" class="alarm-link" data-action="alarm-detail" data-alarm-key="${x.key}">${this._esc(`${x.code} — ${x.label}`)}</button>`:this._esc(x.code===null?x.label:'Brak (0)')}</strong></div>`).join('');
+    const currentEl=panel.querySelector('[data-alarm-current]');if(currentEl.innerHTML!==currentHtml)currentEl.innerHTML=currentHtml;
+    const result=attr.reqnet_message_history, rows=Array.isArray(result?.rows)?result.rows.slice(0,15):[];
+    const received=status==='received';
+    const prefix=this._alarmReadError?'Nie udało się zlecić odczytu.':!diag||diag.state!=='Połączono'?'Brak aktualnego połączenia MQTT.':status==='pending'?'Oczekiwanie na odpowiedź centrali…':status==='timeout'?'Brak odpowiedzi na odczyt historii.':status==='invalid'?'Nieprawidłowa odpowiedź lub błąd odczytu.':received?'':'Historia jeszcze nieodczytana.';
+    let body=prefix?`<p class="settings-muted settings-warn">${this._esc(prefix)}</p>`:'';
+    if(result&&['complete','unspecified'].includes(result.kind)){
+      body+=`<p class="settings-muted">${received&&diag?.state==='Połączono'?'Odczyt':'Ostatni zachowany odczyt'}: ${this._esc(this._formatTime(attr.reqnet_message_history_utc))}. Czas zdarzeń wg zegara centrali (rok 2-cyfrowy: 20xx).</p>`;
+      if(result.kind==='unspecified')body+='<p class="settings-muted">Centrala nie zwróciła liczby ani wpisów. Nie potwierdzono pustego dziennika.</p>';
+      else if(!rows.length)body+='<p class="settings-muted">Brak wpisów (Rows = 0).</p>';
+      else body+=rows.map((row,i)=>`<div class="settings-item"><span>${this._esc(String(row?.device_time??'—').replace('T',' '))}</span><strong><button type="button" class="alarm-link" data-action="alarm-history-detail" data-row="${i}">${this._esc(row?.code??'—')} — ${this._esc(row?.label??'Nieznany kod')}</button></strong></div>`).join('');
+    }
+    const historyEl=panel.querySelector('[data-alarm-history]');if(historyEl.innerHTML!==body)historyEl.innerHTML=body;
+    this._updateHaAlarmPanel(panel);
+    panel.querySelector('[data-action="refresh-message-history"]').disabled=!this._reqSelection?.ready||!this._resolvedEntryId||diag?.state!=='Połączono'||status==='pending';
+  }
+  _haAlarmIdentity(){
+    const s=this._reqSelection;return JSON.stringify([s?.entryId,s?.byKey?.error_code,s?.byKey?.message_code]);
+  }
+  _haAlarmTime(t){return Number.isFinite(t)?new Date(t).toLocaleString('pl-PL'):'—';}
+  _haAlarmTimes(e){
+    const status={cleared:'Ustąpienie (kod 0)',changed:'Zmiana na inny kod',gap:'Przerwa danych — dalszy stan nieznany',open:'Aktywny na koniec odczytu',uncertain:'Dalszy stan nieustalony'}[e.status];
+    let duration='Nieustalony';
+    if(e.startKnown&&Number.isFinite(e.end)){
+      const sec=Math.max(0,Math.floor((e.end-e.start)/1000));duration=`${Math.floor(sec/3600)} godz. ${Math.floor(sec%3600/60)} min ${sec%60} s`;
+    }
+    const rows=[[e.startKnown?'Wystąpienie (HA)':'Pierwsza obserwacja w zakresie',this._haAlarmTime(e.start)],['Zakończenie obserwacji',Number.isFinite(e.end)?this._haAlarmTime(e.end):Number.isFinite(e.gap)?`${this._haAlarmTime(e.gap)} (przerwa)`:'—'],['Czas trwania',duration],['Stan',status]];
+    return rows.map(([l,v])=>`<div class="settings-item"><span>${this._esc(l)}</span><strong>${this._esc(v)}</strong></div>`).join('');
+  }
+  _updateHaAlarmPanel(panel){
+    const out=panel.querySelector('[data-ha-alarm-history]');if(!out)return;
+    const r=this._haAlarmResult;
+    let html='<p class="settings-muted">Historia HA jeszcze nieodczytana.</p>';
+    if(r?.loading)html='<p class="settings-muted">Pobieranie historii Recorder…</p>';
+    else if(r){
+      html=`<p class="settings-muted">Zakres: ${this._esc(this._haAlarmTime(r.start))} – ${this._esc(this._haAlarmTime(r.end))}. Czasy obserwacji w strefie przeglądarki.</p>`;
+      for(const src of r.sources){
+        const name=src.key==='error_code'?'Błędy':'Komunikaty';
+        if(src.error)html+=`<p class="settings-muted settings-warn">${name}: historia niedostępna (brak encji, błąd lub limit odpowiedzi).</p>`;
+        else if(!src.samples)html+=`<p class="settings-muted settings-warn">${name}: brak zapisanych stanów. Nie potwierdza to braku zdarzeń.</p>`;
+        else if(src.first>r.start)html+=`<p class="settings-muted">${name}: pierwsze dostępne dane ${this._esc(this._haAlarmTime(src.first))}.</p>`;
+      }
+      if(!r.rows.length&&r.sources.some(x=>x.samples))html+='<p class="settings-muted">Brak dodatnich kodów w dostępnych danych.</p>';
+      const count=r.rows.length,pages=Math.max(1,Math.ceil(count/25));this._haAlarmPage=Math.min(this._haAlarmPage,pages-1);
+      if(count)html+=`<p class="settings-muted">Zaobserwowane okresy: ${count} · Strona ${this._haAlarmPage+1}/${pages}</p>`;
+      html+=r.rows.slice(this._haAlarmPage*25,this._haAlarmPage*25+25).map((e,i)=>`<div class="ha-alarm-event"><button type="button" class="alarm-link ${e.key==='error_code'?'settings-warn':''}" data-action="ha-alarm-detail" data-row="${this._haAlarmPage*25+i}">${this._esc(`${e.key==='error_code'?'Błąd':'Komunikat'} ${e.code} — ${(REQ_ALARM_DETAILS[e.code]||REQ_UNKNOWN_ALARM).label}`)}</button>${this._haAlarmTimes(e)}</div>`).join('');
+      if(pages>1)html+=`<div class="history-controls"><button type="button" class="btn" data-action="ha-alarm-page" data-delta="-1" ${this._haAlarmPage===0?'disabled':''}>Poprzednie</button><button type="button" class="btn" data-action="ha-alarm-page" data-delta="1" ${this._haAlarmPage+1>=pages?'disabled':''}>Następne</button></div>`;
+    }
+    if(out.innerHTML!==html)out.innerHTML=html;
+    panel.querySelector('[data-action="ha-alarm-refresh"]').disabled=!!r?.loading||!this._reqSelection?.entryId;
+    for(const b of panel.querySelectorAll('[data-action="ha-alarm-range"]')){const active=Number(b.dataset.days)===this._haAlarmDays;b.classList.toggle('primary',active);b.setAttribute('aria-pressed',String(active));}
+  }
+  async _requestHaAlarmHistory(){
+    const req=++this._haAlarmRequest, identity=this._haAlarmIdentity(), hass=this._hass, selection=this._reqSelection;
+    const end=Date.now(),start=end-this._haAlarmDays*86400000;
+    this._haAlarmPage=0;this._haAlarmResult={loading:true};this._updateAlarmPanel();
+    const sources=await Promise.all(['error_code','message_code'].map(async key=>{
+      try{
+        const id=selection?.byKey?.[key],state=hass?.states?.[id];
+        if(!selection?.entryId||!/^sensor\.[a-z0-9_]+$/.test(id||'')||state?.attributes?.reqnet_entry_id!==selection.entryId||state?.attributes?.reqnet_key!==key||typeof hass.callApi!=='function')throw new Error('Brak encji');
+        const current=state.state;
+        const path=`history/period/${encodeURIComponent(new Date(start).toISOString())}?filter_entity_id=${encodeURIComponent(id)}&end_time=${encodeURIComponent(new Date(end).toISOString())}&minimal_response&no_attributes`;
+        let timer;const data=await Promise.race([hass.callApi('GET',path),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),25000)})]).finally(()=>clearTimeout(timer));
+        if(!Array.isArray(data)||data.length>1||data.length&&!Array.isArray(data[0])||data[0]?.some(x=>x?.entity_id&&x.entity_id!==id))throw new Error('Błąd historii');
+        return {key,...reqAlarmEpisodes(data[0]||[],start,end,key,current)};
+      }catch(e){return {key,error:true,episodes:[]};}
+    }));
+    if(req!==this._haAlarmRequest||identity!==this._haAlarmIdentity()||!this.isConnected)return;
+    this._haAlarmResult={start,end,sources,rows:sources.flatMap(x=>x.episodes).sort((a,b)=>b.start-a.start)};
+    this._updateAlarmPanel();
+  }
+  async _requestAlarmHistory(){
+    if(!this._reqSelection?.ready||!this._resolvedEntryId||this._diagnostics()?.state!=='Połączono')return;
+    this._alarmReadError='';
+    try{await this._hass.callService('req_rekuperator','refresh_message_history',{entry_id:this._resolvedEntryId});}
+    catch(e){this._alarmReadError='read';this._updateAlarmPanel();}
+  }
   _settingsDiagnosticsHtml(){
     const diagnostic=this._diagnostics();
     if(!diagnostic)return '<p class="settings-warn">Oczekiwanie na dane diagnostyczne integracji.</p>';
@@ -1041,19 +1205,50 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const tab=this._settingsTab==='karta'?'karta':'rekuperator';
     const label=this._simulation.enabled?'Zakończ test wizualizacji':'Test wizualizacji';
     const section=tab==='karta'
-      ? `<section class="settings-section" id="settings-karta" role="tabpanel" aria-labelledby="settings-tab-karta"><h3>Karta</h3><p>Wersja karty: <strong>0.2.0</strong></p><p>Sprawdź wygląd bypassu i grzałki bez zmiany parametrów urządzenia.</p><button type="button" class="btn" data-action="simulation">${this._esc(label)}</button></section>`
-      : `<section class="settings-section" id="settings-rekuperator" role="tabpanel" aria-labelledby="settings-tab-rekuperator"><button type="button" class="settings-accordion" data-action="settings-info-toggle" aria-expanded="${this._deviceInfoExpanded?'true':'false'}" aria-controls="settings-info"><span>Informacje o urządzeniu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-info" class="settings-accordion-content" ${this._deviceInfoExpanded?'':'hidden'}><div data-settings-diagnostics></div></div>${this._filterSectionHtml()}</section>`;
+      ? `<section class="settings-section" id="settings-karta" role="tabpanel" aria-labelledby="settings-tab-karta"><h3>Karta</h3><p>Wersja karty: <strong>0.3.0</strong></p><p>Sprawdź wygląd bypassu i grzałki bez zmiany parametrów urządzenia.</p><button type="button" class="btn" data-action="simulation">${this._esc(label)}</button></section>`
+      : `<section class="settings-section" id="settings-rekuperator" role="tabpanel" aria-labelledby="settings-tab-rekuperator"><button type="button" class="settings-accordion" data-action="settings-info-toggle" aria-expanded="${this._deviceInfoExpanded?'true':'false'}" aria-controls="settings-info"><span>Informacje o urządzeniu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-info" class="settings-accordion-content" ${this._deviceInfoExpanded?'':'hidden'}><div data-settings-diagnostics></div></div>${this._filterSectionHtml()}${this._alarmSectionHtml()}</section>`;
     this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog settings-dialog" role="dialog" aria-modal="true" aria-label="Ustawienia karty i rekuperatora"><h2>Ustawienia</h2><div class="settings-tabs" role="tablist" aria-label="Ustawienia"><button type="button" class="settings-tab" id="settings-tab-rekuperator" role="tab" aria-selected="${tab==='rekuperator'}" aria-controls="settings-rekuperator" data-action="settings-tab" data-settings-tab="rekuperator">Rekuperator</button><button type="button" class="settings-tab" id="settings-tab-karta" role="tab" aria-selected="${tab==='karta'}" aria-controls="settings-karta" data-action="settings-tab" data-settings-tab="karta">Karta</button></div>${section}<div class="dialog-actions"><button type="button" class="btn primary" data-action="close">Zamknij</button></div></section></div>`;
     this._updateSettingsDiagnostics();
     this._updateFilterPanel();
+    this._updateAlarmPanel();
   }
   _showSimulation(){
     const button=(key,value,label)=>`<button type="button" data-action="sim-set" data-sim-key="${key}" data-sim-value="${value}" class="${String(this._simulation[key])===value?'selected':''}" aria-pressed="${String(this._simulation[key])===value}">${label}</button>`;
     this._show('Test wizualizacji',`<p class="simulation-note">TYLKO PODGLĄD — nie wysyła żadnych poleceń do rekuperatora. Odczyty pozostają prawdziwe.</p><div class="field"><label>Bypass (podgląd)</label><div class="simulation-choice">${button('bypass','false','Zamknięty')}${button('bypass','true','Otwarty')}</div></div><div class="field"><label>Grzałka (podgląd)</label><div class="simulation-choice">${button('heater','false','Wyłączona')}${button('heater','true','Włączona')}</div></div>`,'Zamknij podgląd','close');
   }
   _act(action,button){
+    if(['ha-alarm-range','ha-alarm-refresh','ha-alarm-page','ha-alarm-detail'].includes(action)){
+      if(this._modal!=='settings'||this._settingsTab!=='rekuperator'||!this._alarmsExpanded)return;
+      if(action==='ha-alarm-range'){const days=Number(button?.dataset?.days);if([1,7,30].includes(days)){this._haAlarmDays=days;this._requestHaAlarmHistory();}}
+      else if(action==='ha-alarm-refresh'){this._requestHaAlarmHistory();}
+      else if(action==='ha-alarm-page'){const d=Number(button?.dataset?.delta);if([-1,1].includes(d)){this._haAlarmPage=Math.max(0,this._haAlarmPage+d);this._updateAlarmPanel();}}
+      else{const i=Number(button?.dataset?.row),e=this._haAlarmResult?.rows?.[i];if(Number.isInteger(i)&&i>=0&&e)this._showAlarmDetails(e,true);}
+      return;
+    }
+    if(action==='alarm-detail'){
+      if(this._modal&&this._modal!=='settings')return;
+      const item=this._alarmCodes().find(x=>x.key===button?.dataset?.alarmKey);
+      if(item?.code>0&&!this._commOffline())this._showAlarmDetails(item);return;
+    }
+    if(action==='alarm-history-detail'){
+      if(this._modal!=='settings'||!this._alarmsExpanded)return;
+      const i=Number(button?.dataset?.row), rows=this._diagnostics()?.attributes?.reqnet_message_history?.rows;
+      if(Number.isInteger(i)&&i>=0&&i<15&&Array.isArray(rows)&&rows[i])this._showAlarmDetails(rows[i],true);return;
+    }
+    if(action==='alarm-detail-close'){
+      if(this._modal!=='alarm-detail')return;
+      if(this._alarmReturnSettings)this._showSettings();else this._close();return;
+    }
     if(action==='settings'){
-      this._settingsTab='rekuperator';this._deviceInfoExpanded=false;this._filtersExpanded=false;this._filterDraft=null;this._filterResetConfirm=false;this._filterNotice='';this._filterNoticeError=false;this._showSettings();return;
+      this._settingsTab='rekuperator';this._deviceInfoExpanded=false;this._alarmsExpanded=false;this._alarmReadError='';this._filtersExpanded=false;this._filterDraft=null;this._filterResetConfirm=false;this._filterNotice='';this._filterNoticeError=false;this._showSettings();return;
+    }
+    if(action==='settings-alarms-toggle'){
+      if(this._modal!=='settings'||this._settingsTab!=='rekuperator')return;
+      this._alarmsExpanded=!this._alarmsExpanded;this._showSettings();
+      if(this._alarmsExpanded){this._requestAlarmHistory();this._requestHaAlarmHistory();}return;
+    }
+    if(action==='refresh-message-history'){
+      if(this._modal==='settings'&&this._settingsTab==='rekuperator'&&this._alarmsExpanded)this._requestAlarmHistory();return;
     }
     if(action==='settings-filters-toggle'){
       if(this._settingsTab!=='rekuperator')return;
@@ -1165,7 +1360,7 @@ window.customCards=window.customCards||[];window.customCards.push({type:'req-rek
 
 (()=>{
 /*
- * Rekuperator reQ 0.2.0 — wykresy Canvas (zintegrowane)
+ * Rekuperator reQ 0.3.0 — wykresy Canvas (zintegrowane)
  * Chart rendering is self-contained and does not use external charting libraries.
  * History source: Home Assistant Recorder REST API.
  * Live refresh of today's range; preserve zoom/pan while refreshing.
@@ -1173,7 +1368,7 @@ window.customCards=window.customCards||[];window.customCards.push({type:'req-rek
  * Exact Recorder state-transition overlays (no inferred/backdated bypass operation).
  */
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const RANGE_OPTIONS = ['1 dzień', '3 dni', '7 dni', '14 dni', '30 dni', '90 dni', '180 dni', '365 dni', 'Od–do'];
 const RANGE_DAYS = { '1 dzień': 1, '3 dni': 3, '7 dni': 7, '14 dni': 14, '30 dni': 30, '90 dni': 90, '180 dni': 180, '365 dni': 365 };
 const REQ_HOUR = 3600000;
@@ -1189,6 +1384,7 @@ const DEFAULT_CHARTS = [
     series: [
       { entity: 'sensor.rekuperator_stan_bypassu', name: 'Bypass (otwarty)', color: '#00d2d3', type: 'area', axis: 'none', transform: 'includes-open', aggregation: 'max', opacity: 0.20, unit: '' },
       { entity: 'binary_sensor.rekuperator_grzalka_wstepna', name: 'Grzałka', color: '#ff6b6b', type: 'area', axis: 'none', transform: 'is-on', aggregation: 'max', opacity: 0.27, unit: '' },
+      { entity: 'switch.rekuperator_zasilanie', name: 'Rek. wyłączony', color: '#a0a0a0', type: 'area', axis: 'none', transform: 'is-off', aggregation: 'max', opacity: 0.18, unit: '' },
       { entity: 'sensor.rekuperator_temperatura_czerpnia', name: 'Czerpnia', color: '#00a8ff', axis: 'left', unit: '°C', aggregation: 'avg' },
       { entity: 'sensor.rekuperator_temperatura_nawiew', name: 'Nawiew', color: '#e1b12c', axis: 'left', unit: '°C', aggregation: 'avg' },
       { entity: 'sensor.rekuperator_temperatura_wywiew', name: 'Wywiew', color: '#e84118', axis: 'left', unit: '°C', aggregation: 'avg' },
@@ -1204,6 +1400,7 @@ const DEFAULT_CHARTS = [
     series: [
       { entity: 'sensor.rekuperator_stan_bypassu', name: 'Bypass (otwarty)', color: '#00d2d3', type: 'area', axis: 'none', transform: 'includes-open', aggregation: 'max', opacity: 0.20, unit: '' },
       { entity: 'binary_sensor.rekuperator_grzalka_wstepna', name: 'Grzałka', color: '#ff6b6b', type: 'area', axis: 'none', transform: 'is-on', aggregation: 'max', opacity: 0.27, unit: '' },
+      { entity: 'switch.rekuperator_zasilanie', name: 'Rek. wyłączony', color: '#a0a0a0', type: 'area', axis: 'none', transform: 'is-off', aggregation: 'max', opacity: 0.18, unit: '' },
       { entity: 'sensor.rekuperator_co2', name: 'Stężenie CO₂', color: '#e84118', axis: 'left', unit: 'ppm', aggregation: 'avg', min: 250 },
       { entity: 'sensor.rekuperator_wilgotnosc', name: 'Wilgotność', color: '#00a8ff', axis: 'right', unit: '%', aggregation: 'avg', min: 1, max: 100 }
     ]
@@ -1216,6 +1413,7 @@ const DEFAULT_CHARTS = [
     series: [
       { entity: 'sensor.rekuperator_stan_bypassu', name: 'Bypass (otwarty)', color: '#00d2d3', type: 'area', axis: 'none', transform: 'includes-open', aggregation: 'max', opacity: 0.20, unit: '' },
       { entity: 'binary_sensor.rekuperator_grzalka_wstepna', name: 'Grzałka', color: '#ff6b6b', type: 'area', axis: 'none', transform: 'is-on', aggregation: 'max', opacity: 0.27, unit: '' },
+      { entity: 'switch.rekuperator_zasilanie', name: 'Rek. wyłączony', color: '#a0a0a0', type: 'area', axis: 'none', transform: 'is-off', aggregation: 'max', opacity: 0.18, unit: '' },
       { entity: 'sensor.rekuperator_predkosc_nawiewu', name: 'Nawiew', color: '#fbc531', axis: 'left', unit: 'm³/h', aggregation: 'avg', min: 0 },
       { entity: 'sensor.rekuperator_predkosc_wywiewu', name: 'Wywiew', color: '#4cd137', axis: 'left', unit: 'm³/h', aggregation: 'avg', min: 0 },
       { entity: 'sensor.rekuperator_sumaryczny_pobor_mocy', name: 'Moc wentylatorów', color: '#9c88ff', axis: 'right', unit: 'W', aggregation: 'avg', min: 0 }
@@ -1704,7 +1902,7 @@ class RekuperatorCharts extends HTMLElement {
     if(warning){warning.textContent=(payload?.sourceWarnings || []).join(' '); warning.hidden=!warning.textContent;}
     el.textContent=payload?.hybrid ? [
       'Średnie godzinowe HA uzupełniają starszą historię. Dla zakresów >7 dni szczegółowy Recorder obejmuje ostatnie 7 dni.',
-      'Bypass, grzałka i serie bez statystyk: tylko dostępna historia szczegółowa.',
+      'Bypass, grzałka, wyłączenie rekuperatora i serie bez statystyk: tylko dostępna historia szczegółowa.',
       ...(payload.sourceWarnings || [])
     ].join(' ') : '';
     this._scheduleLayout();
@@ -1810,7 +2008,8 @@ class RekuperatorCharts extends HTMLElement {
           if(!Array.isArray(response))throw new Error('Nieprawidłowa odpowiedź historii');
           return [entity,Array.isArray(response[0])?response[0]:[]];
         } catch(error) {
-          if(!hybrid)throw error;
+          // A missing optional power-history request must not hide measurements.
+          if(!hybrid && !chart.series.some(series=>series.entity===entity && series.type==='area' && series.transform==='is-off'))throw error;
           return [entity,[],true];
         }
       }));
@@ -1853,6 +2052,16 @@ class RekuperatorCharts extends HTMLElement {
         data.set(series.entity,points);
         totalPoints+=points.length;
         if(series.axis!=='none')valuePoints+=points.filter(point=>Number.isFinite(point.value)).length;
+      }
+      const powerEntity=this._reqSelection?.byKey?.zasilanie;
+      const efficiencyEntity=this._reqSelection?.byKey?.sprawnosc;
+      const powerSeries=chart.series.find(series=>series.entity===powerEntity && series.type==='area' && series.transform==='is-off');
+      if(powerSeries && data.has(efficiencyEntity)){
+        const original=data.get(efficiencyEntity);
+        const masked=this._maskStoppedEfficiency(original,data.get(powerEntity)||[]);
+        data.set(efficiencyEntity,masked);
+        totalPoints+=masked.length-original.length;
+        valuePoints+=masked.filter(p=>Number.isFinite(p.value)).length-original.filter(p=>Number.isFinite(p.value)).length;
       }
       if(hybrid && (longRange || [...data.values()].every(points=>!points.some(p=>Number.isFinite(p.value)))) && ![...data.values()].some(points=>points.some(p=>p.source==='statistics'&&Number.isFinite(p.value))))
         sourceWarnings.push('Brak starszych statystyk w wybranym zakresie.');
@@ -1928,6 +2137,7 @@ class RekuperatorCharts extends HTMLElement {
         value = /\b(?:otwarty|owarty)\b/i.test(String(rawState).trim()) ? 1 : 0;
       }
       else if (series.transform === 'is-on') value = normalizedState === 'on' ? 1 : normalizedState === 'off' ? 0 : null;
+      else if (series.transform === 'is-off') value = normalizedState === 'off' ? 1 : normalizedState === 'on' ? 0 : null;
       else {
         value = Number(rawState);
         if (String(rawState).toLowerCase() === 'unknown' || String(rawState).toLowerCase() === 'unavailable' || !Number.isFinite(value)) return { time, value: null };
@@ -1937,7 +2147,9 @@ class RekuperatorCharts extends HTMLElement {
       return { time, value };
     }).filter(Boolean).sort((a, b) => a.time - b.time);
 
-    const isArea = series.type === 'area' && (series.transform === 'includes-open' || series.transform === 'is-on');
+    const isArea = series.type === 'area' && ['includes-open','is-on','is-off'].includes(series.transform);
+    // For power retain explicit ON as well as OFF, for an honest tooltip.
+    includeInactive = includeInactive || series.transform === 'is-off';
     if (isArea) {
       const start = bounds.start.getTime();
       const end = Math.min(bounds.end.getTime(), dataEnd);
@@ -1967,6 +2179,9 @@ class RekuperatorCharts extends HTMLElement {
       if ((state >= 0.5 || (includeInactive && state===0)) && end > cursor) {
         intervals.push({ time: cursor, start: cursor, end, value: state, count: 1 });
       }
+      if(series.transform==='is-off' && state!==null && end>=cursor){
+        intervals.push({time:end,start:end,end,value:state,count:1,terminal:true});
+      }
       return intervals;
     }
 
@@ -1992,6 +2207,30 @@ class RekuperatorCharts extends HTMLElement {
     return output;
   }
 
+  _maskStoppedEfficiency(points, powerIntervals) {
+    if(!points.length)return points;
+    // Only explicit Recorder OFF intervals suppress old values. No rewriting
+    // Recorder, no extrapolation over unavailable/unknown or missing history.
+    const stops=powerIntervals.filter(p=>p.value===1);
+    if(!stops.length)return points;
+    const output=new Map(points.map(p=>[p.time,p]));
+    let i=0;
+    for(const point of points){
+      while(i<stops.length && (stops[i].terminal ? stops[i].end<point.time : stops[i].end<=point.time))i++;
+      const stop=stops[i];
+      if(stop && stop.start<=point.time && (point.time<stop.end || (stop.terminal && point.time===stop.end)))
+        output.set(point.time,{...point,value:null,min:null,max:null});
+    }
+    // An OFF transition between two sampled points must break the line even
+    // when the entire stop is shorter than one bucket (and reset smoothing).
+    const first=points[0].time,last=points[points.length-1].time;
+    for(const stop of stops){
+      if(stop.start>=first && stop.start<=last)
+        output.set(stop.start,{time:stop.start,value:null,start:stop.start,end:stop.start});
+    }
+    return [...output.values()].sort((a,b)=>a.time-b.time);
+  }
+
   _setStatus(message, error = false, showRetry = false) {
     const el = this.shadowRoot.querySelector('.status');
     if (!el) return;
@@ -2011,7 +2250,8 @@ class RekuperatorCharts extends HTMLElement {
       const state = this._hass?.states?.[series.entity];
       const raw = state?.state;
       const numeric = Number(raw);
-      const valid = raw != null && raw !== 'unknown' && raw !== 'unavailable' && Number.isFinite(numeric);
+      const valid = raw != null && raw !== 'unknown' && raw !== 'unavailable' && Number.isFinite(numeric)
+        && (series.entity!==this._reqSelection?.byKey?.sprawnosc || this._hass?.states?.[this._reqSelection?.byKey?.zasilanie]?.state==='on');
       const tile = document.createElement('div'); tile.className = 'metric';
       const label = document.createElement('div'); label.className = 'metric-label'; label.textContent = series.name;
       const value = document.createElement('div'); value.className = 'metric-value';
@@ -2383,8 +2623,8 @@ class RekuperatorCharts extends HTMLElement {
         const sample = points.find(point => point.time === time && Number.isFinite(point.value));
         if (sample) lines.push({ series, point: sample });
       } else {
-        const active = points.find(point => point.start <= time && point.end > time);
-        lines.push({ series, point: active || { value: payload.hybrid ? null : 0 }, state: true });
+        const active = points.find(point => point.start <= time && (point.end > time || (point.terminal && point.end===time)));
+        lines.push({ series, point: active || { value: payload.hybrid || series.transform==='is-off' ? null : 0 }, state: true });
       }
     }
     if (!lines.some(item => !item.state)) { this._hideTooltip(); return; }
@@ -2405,6 +2645,7 @@ class RekuperatorCharts extends HTMLElement {
       const value = document.createElement('strong'); value.textContent = item.state
         ? (item.point.value==null?'Brak danych':(item.series.transform === 'includes-open'
             ? (item.point.value >= 0.5 ? 'Otwarty' : 'Zamknięty')
+            : item.series.transform==='is-off' ? (item.point.value>=0.5?'Tak':'Nie')
             : (item.point.value >= 0.5 ? 'Włączony' : 'Wyłączony')))
         : `${Number(item.point.value).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} ${item.series.unit}`;
       if(item.point.source==='statistics' && Number.isFinite(item.point.min) && Number.isFinite(item.point.max))

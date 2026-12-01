@@ -27,9 +27,11 @@ from .network import is_allowed_lan_ipv4
 from .protocol import (
     build_values, command_matches_work, decode_temperatures, decode_work, normalize_mac,
     decode_filter_config, identify_device, VERIFIED_MODELS, valid_filter_write,
+    decode_message_history,
 )
 
 _LOGGER = logging.getLogger(__name__)
+HISTORY_RESPONSE_TIMEOUT = 10
 
 
 class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -58,6 +60,13 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.last_known_filter_config: dict | None = None
         self.last_known_filter_config_utc: datetime | None = None
         self.filter_config_utc: datetime | None = None
+        self._history_task: asyncio.Task | None = None
+        self._history_waiter: asyncio.Future | None = None
+        self._history_subscribed = False
+        self._last_history_request: float | None = None
+        self.history_result: dict | None = None
+        self.history_status = "not_requested"
+        self.history_utc: datetime | None = None
         self._registry_signature = None
         self.work: list | None = None
         self.temperatures: dict | None = None
@@ -178,6 +187,71 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # A config frame cannot satisfy a work-state command or refresh work timestamps.
         self.async_set_updated_data(build_values(self.work, self._fresh_temperatures())
                                     if self.is_fresh else build_values(None, None))
+
+    def _notify_history(self) -> None:
+        if not self._stopped:
+            self.async_set_updated_data(build_values(self.work, self._fresh_temperatures())
+                                        if self.is_fresh else build_values(None, None))
+
+    async def refresh_message_history(self) -> None:
+        """Optional on-demand read, independent of all commands and telemetry."""
+        if self._stopped or not self.is_fresh:
+            return
+        if self._history_task is not None and not self._history_task.done():
+            return
+        now = monotonic()
+        if self._last_history_request is not None and now - self._last_history_request < 5:
+            return
+        self._last_history_request = now
+        self.history_status = "pending"
+        self._notify_history()
+        self._history_task = self.hass.async_create_task(self._poll_message_history())
+
+    async def _poll_message_history(self) -> None:
+        try:
+            if not self._history_subscribed:
+                unsubscribe = await asyncio.wait_for(mqtt.async_subscribe(
+                    self.hass, f"{self.mac}/GetTheListOfMessagesResult", self._handle_message_history, 0), 5)
+                if self._stopped:
+                    unsubscribe()
+                    return
+                self._unsub.append(unsubscribe)
+                self._history_subscribed = True
+            if self._stopped:
+                return
+            self._history_waiter = asyncio.get_running_loop().create_future()
+            await asyncio.wait_for(mqtt.async_publish(
+                self.hass, f"{self.mac}/GetTheListOfMessages", "", qos=0, retain=False), 5)
+            result = await asyncio.wait_for(self._history_waiter, HISTORY_RESPONSE_TIMEOUT)
+            if result is None:
+                raise ValueError("Invalid device history")
+            self.history_result = result
+            self.history_utc = datetime.now(timezone.utc)
+            self.history_status = "received"
+        except asyncio.CancelledError:
+            raise
+        except asyncio.TimeoutError:
+            self.history_status = "timeout"
+        except Exception:
+            self.history_status = "invalid"
+            _LOGGER.debug("Optional REQNET message history request failed", exc_info=True)
+        finally:
+            if self._history_waiter is not None and not self._history_waiter.done():
+                self._history_waiter.cancel()
+            self._history_waiter = None
+            self._notify_history()
+
+    @callback
+    def _handle_message_history(self, message: mqtt.ReceiveMessage) -> None:
+        waiter = self._history_waiter
+        if self._stopped or getattr(message, "retain", False) or waiter is None or waiter.done():
+            return
+        try:
+            result = decode_message_history(message.payload)
+        except (ValueError, TypeError, KeyError, UnicodeError, RecursionError, OverflowError):
+            waiter.set_result(None)
+        else:
+            waiter.set_result(result)
 
     def async_bind_device_registry(self, entry_id: str) -> None:
         """Refresh an existing scoped device's model; never create or rename a device."""
@@ -449,6 +523,8 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._api_task.cancel()
         if self._config_task is not None and not self._config_task.done():
             self._config_task.cancel()
+        if self._history_task is not None and not self._history_task.done():
+            self._history_task.cancel()
         for unsubscribe in self._unsub:
             unsubscribe()
         self._unsub.clear()

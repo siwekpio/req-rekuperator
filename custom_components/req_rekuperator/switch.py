@@ -12,6 +12,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 class ReqPower(ReqEntity, SwitchEntity):
     @property
+    def available(self) -> bool:
+        # HA's switch state is binary. Do not record a malformed/missing
+        # power reading as an explicit OFF state.
+        return super().available and isinstance(self.read(), bool)
+
+    @property
     def is_on(self):
         return self.read()
 

@@ -45,6 +45,8 @@ SENSOR_SPECS = {
     "moc_wentylatora_wywiewnego": ("Moc Wentylatora Wywiewnego", "W", "power"),
     "predkosc_nawiewu": ("Prędkość Nawiewu", "m³/h", None),
     "predkosc_wywiewu": ("Prędkość Wywiewu", "m³/h", None),
+    "error_code": ("Kod błędu", None, None),
+    "message_code": ("Kod komunikatu", None, None),
     "status_komunikat": ("Status Komunikat", None, None),
     "dni_do_wymiany_filtrow": ("Dni do Wymiany Filtrów", "d", None),
     "sumaryczny_pobor_mocy": ("Sumaryczny Pobór Mocy", "W", "power"),

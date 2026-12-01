@@ -1,5 +1,23 @@
 # Historia zmian / Changelog
 
+## 0.3.0 — alarmy, komunikaty i historia / alarms, messages and history
+
+- oddzielna historia HA z Recorder (1/7/30 dni), zaobserwowane początki, zakończenia i czas trwania, jawne luki, szczegóły po ustąpieniu. / Separate Recorder alarm history with observed boundaries and explicit gaps.
+- klikane szczegóły 26 opisanych kodów, ogólne informacje dla nieznanych, zalecenia użytkownika/instalatora, odczyty bieżące przy otwarciu, atrybuty sensorów. / Clickable details, Polish guidance, current snapshots and sensor attributes.
+- Bieżące kody błędów i komunikatów, niezależne pola oraz dwa sensory HA. Znane opisy informacyjne, nieznane kody liczbowe.
+- Rozwijana sekcja Alarmy i komunikaty: odczyt GetTheListOfMessages przez MQTT, rozróżnienie pustego dziennika, braku liczby wierszy i błędu odczytu. Bez kasowania i sterowania.
+- Zawiera poprawki lokalnej 0.2.1 (niepublikowanej osobno), legenda „Rek. wyłączony”, adres zasobu `?v=0.3.0`.
+
+English: current error and message codes, two HA sensors, read-only on-demand device log with explicit missing/empty handling. Includes local 0.2.1 fixes, renamed OFF overlay and full version cache key.
+
+## 0.2.1 (lokalna, nieopublikowana / local, unpublished) — korekta sprawności podczas postoju / heat recovery efficiency during stops
+
+- Sprawność tylko przy potwierdzonym włączeniu i dodatnich rzeczywistych przepływach nawiewu i wywiewu. Brak danych lub postój to brak wartości, nie 0%.
+- Szare oznaczenie „Postój” w trzech domyślnych wykresach, na podstawie zachowanej historii istniejącej encji zasilania; legenda pozwala ukryć oznaczenie. Historyczna sprawność maskowana tylko w potwierdzonych okresach OFF, także przy krótkich postojach; nie zmieniamy Recorder. Nieznany stan zasilania nie jest OFF.
+- Zachowane pomiary temperatur, wilgotności, CO₂, przepływu i mocy; bez zmian komend, identyfikatorów encji, filtrów i statystyk długoterminowych.
+
+English: Efficiency requires confirmed power ON and both actual airflows positive; unknown or stopped means no efficiency value. Grey stop overlay in all three default charts uses existing switch history, with a legend toggle. Historical efficiency is masked only in confirmed OFF periods, without changing Recorder. Unknown power is not OFF; other measurements, control commands and entity IDs are unchanged.
+
 ## 0.2.0 — identyfikacja, filtry i historia / device identification, filters and history
 
 - Identyfikacja MQTT/HTTP, model reQ V.400 HRV dla zweryfikowanego kodu 6; nieznane i sprzeczne kody bez zgadywania nazw.
