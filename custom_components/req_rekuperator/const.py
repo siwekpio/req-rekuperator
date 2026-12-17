@@ -39,6 +39,8 @@ SENSOR_SPECS = {
     "co2": ("CO₂", "ppm", "carbon_dioxide"),
     "aktualny_tryb": ("Aktualny Tryb", None, None),
     "przewietrzanie_pozostalo_sekund": ("Przewietrzanie — Pozostało", "s", None),
+    "tryb_nadrzedny_pozostalo_sekund": ("Tryb nadrzędny — Pozostało", "s", None),
+    "urlop_pozostalo_dni": ("Urlop — Pozostało", "d", None),
     "stan_bypassu": ("Stan ByPassu", None, None),
     "temperatura_komfortu": ("Temperatura Komfortu", "°C", "temperature"),
     "moc_wentylatora_nawiewnego": ("Moc Wentylatora Nawiewnego", "W", "power"),

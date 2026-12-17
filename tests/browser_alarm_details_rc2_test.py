@@ -22,7 +22,7 @@ with sync_playwright() as p:
         status.locator('[data-alarm-key="message_code"]').click();assert '90 dni' in modal.inner_text() and '88 dni' in modal.inner_text()
         modal.locator('[data-action="alarm-detail-close"]').click()
         card.locator('[data-action="settings"]').click();card.locator('[data-action="settings-alarms-toggle"]').click()
-        panel=card.locator('#settings-alarms');assert panel.is_visible()
+        panel=card.locator('#settings-alarms');assert panel.is_visible();panel.locator('[data-action="alarm-history-tab"][data-tab="device"]').click()
         calls=page.evaluate('TEST.calls.length')
         panel.locator('[data-action="alarm-history-detail"]').first.click()
         assert '2026-11-30 08:30' in modal.inner_text() and 'Kategoria historyczna nieustalona' in modal.inner_text()

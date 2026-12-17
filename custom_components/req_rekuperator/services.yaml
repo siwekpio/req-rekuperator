@@ -79,3 +79,106 @@ refresh_message_history:
     entry_id:
       required: true
       selector: {text: {}}
+temporary_mode:
+  name: Uruchom tryb nadrzędny
+  description: "Nowe tryby tylko dla zbadanego profilu. Czas 5–95 minut co 5 lub urlop 1–30 dni. Jeden dzień urlopu to 24 godziny; automatyczne zakończenie wymaga zaobserwowania początku przez integrację. Potwierdzenie świeżym odczytem; brak automatycznych powtórek. Kominek tylko w odpowiednio zweryfikowanej instalacji."
+  fields:
+    entry_id:
+      required: true
+      selector: {text: {}}
+    mode:
+      required: true
+      selector:
+        select:
+          options:
+            - {value: airing, label: Przewietrzanie}
+            - {value: cleaning, label: Oczyszczanie}
+            - {value: fireplace, label: Kominek}
+            - {value: holiday, label: Urlop}
+    duration:
+      required: true
+      description: "Minuty, dla urlopu dni."
+      selector: {number: {min: 1, max: 95, step: 1, mode: box}}
+stop_temporary_mode:
+  name: Zakończ aktywny tryb nadrzędny
+  description: Tylko gdy świeża ramka pokazuje wskazany tryb. Nie wyłącza zasilania ani nie wymusza powrotu do wcześniejszego trybu.
+  fields:
+    entry_id:
+      required: true
+      selector: {text: {}}
+    mode:
+      required: true
+      selector:
+        select:
+          options:
+            - {value: airing, label: Przewietrzanie}
+            - {value: cleaning, label: Oczyszczanie}
+            - {value: fireplace, label: Kominek}
+            - {value: holiday, label: Urlop}
+set_mode_factor:
+  name: Zapisz jeden współczynnik trybu
+  description: "Zapis do centrali, tylko dla zbadanego profilu oraz świeżych danych. expected to poprzednia wartość odczytana z centrali."
+  fields:
+    entry_id:
+      required: true
+      selector: {text: {}}
+    key:
+      required: true
+      selector:
+        select:
+          options:
+            - {value: factorfortheventilation, label: Przewietrzanie}
+            - {value: factorforthecleaning, label: Oczyszczanie}
+            - {value: factorforthefireplace, label: Kominek}
+            - {value: factorfortheholiday, label: Urlop}
+            - {value: factorforthehypertension, label: Nadciśnienie kominka}
+    value:
+      required: true
+      selector: {number: {min: 10, max: 100, step: 5, mode: box, unit_of_measurement: "%"}}
+    expected:
+      required: true
+      selector: {number: {min: 0, max: 100, step: 1, mode: box, unit_of_measurement: "%"}}
+set_card_preference:
+  name: Zapisz preferencję karty
+  description: Wewnętrzna akcja karty, aktualizuje tylko opcje wpisu HA. Bez MQTT. Zawiera kontrolę rewizji.
+  fields:
+    entry_id:
+      required: true
+      selector: {text: {}}
+    revision:
+      required: true
+      example: 0
+    profile:
+      required: true
+      selector: {text: {}}
+    key:
+      required: true
+      selector: {text: {}}
+    value:
+      required: true
+      example: false
+restore_mode_defaults:
+  name: Przywróć wartości początkowe trybu
+  description: >-
+    Zapisuje domyślny czas jako lokalną preferencję HA, a następnie przywraca
+    współczynniki centrali pojedynczymi poleceniami. Każdy zapis wymaga świeżego
+    potwierdzenia. Przy pierwszym braku potwierdzenia dalsze zapisy są przerywane;
+    polecenia nie są automatycznie ponawiane. Wymaga zbadanego profilu, włączonej
+    centrali w trybie ręcznym lub inteligentnym, bez błędu i bez trybu współpracującego.
+    Wartości są początkowymi nastawami odczytanymi w projekcie, nie deklaracją ustawień fabrycznych.
+  fields:
+    entry_id:
+      required: true
+      selector: {text: {}}
+    mode:
+      required: true
+      selector:
+        select:
+          options:
+            - {value: airing, label: Przewietrzanie}
+            - {value: cleaning, label: Oczyszczanie}
+            - {value: fireplace, label: Kominek}
+            - {value: holiday, label: Urlop}
+    revision:
+      required: true
+      example: 0

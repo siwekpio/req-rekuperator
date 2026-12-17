@@ -46,6 +46,7 @@ with sync_playwright() as p:
         assert not ctl.locator('#settings-info').is_visible() and not ctl.locator('#settings-filters').is_visible()
         ctl.locator('#settings-tab-karta').click()
         assert ctl.locator('text=Wersja karty:').count()==1
+        ctl.locator('[data-action="card-settings-tab"][data-tab="simulation"]').click()
         assert ctl.locator('[data-action="simulation"]').count()==1
         # switch, expand, check previously requested fields plus MAC added in 0.1.6
         ctl.locator('#settings-tab-rekuperator').click()
@@ -70,6 +71,7 @@ with sync_playwright() as p:
         ctl.locator('[data-action="settings-info-toggle"]').click()
         assert not ctl.locator('#settings-info').is_visible()
         ctl.locator('#settings-tab-karta').click()
+        ctl.locator('[data-action="card-settings-tab"][data-tab="simulation"]').click()
         assert ctl.locator('[data-action="simulation"]').is_visible()
         assert not errors,errors
         # No horizontal document overflow at narrower widths

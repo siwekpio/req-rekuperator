@@ -17,6 +17,7 @@ from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN, PLATFORMS
 from .coordinator import ReqCoordinator
+from .protocol import update_card_preference, MODE_DEFAULTS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -24,6 +25,11 @@ _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 SERVICE_SCHEMAS = {
+    "temporary_mode": vol.Schema({vol.Required("entry_id"): str, vol.Required("mode"): vol.In(["airing", "cleaning", "fireplace", "holiday"]), vol.Required("duration"): int}),
+    "stop_temporary_mode": vol.Schema({vol.Required("entry_id"): str, vol.Required("mode"): vol.In(["airing", "cleaning", "fireplace", "holiday"])}),
+    "set_mode_factor": vol.Schema({vol.Required("entry_id"): str, vol.Required("key"): str, vol.Required("value"): int, vol.Required("expected"): int}),
+    "restore_mode_defaults": vol.Schema({vol.Required("entry_id"): str, vol.Required("mode"): vol.In(tuple(MODE_DEFAULTS)), vol.Required("revision"): int}),
+    "set_card_preference": vol.Schema({vol.Required("entry_id"): str, vol.Required("revision"): int, vol.Required("profile"): str, vol.Required("key"): str, vol.Required("value"): vol.Any(bool, int)}),
     "manual_airflow": vol.Schema({vol.Required("entry_id"): str,
                                    vol.Required("supply"): vol.All(vol.Coerce(int), vol.Range(min=80, max=370)),
                                    vol.Required("extract"): vol.All(vol.Coerce(int), vol.Range(min=80, max=370))}),
@@ -59,7 +65,54 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
             coordinator: ReqCoordinator | None = hass.data[DOMAIN].get(entry_id)
             if coordinator is None:
                 raise HomeAssistantError("REQNET config entry not found or not loaded")
-            if service_action == "manual_airflow":
+            if service_action == "set_card_preference":
+                entry = hass.config_entries.async_get_entry(entry_id)
+                if entry is None or entry.domain != DOMAIN:
+                    raise HomeAssistantError("Brak wpisu integracji")
+                # HA event loop: no await between revision check and options update.
+                try:
+                    prefs = update_card_preference(entry.options.get("card_preferences_040"),
+                        call.data["revision"], call.data["profile"], call.data["key"], call.data["value"])
+                except ValueError as exc:
+                    raise HomeAssistantError(str(exc)) from exc
+                hass.config_entries.async_update_entry(entry, options={**entry.options, "card_preferences_040": prefs})
+                coordinator.async_set_updated_data(coordinator.data)
+            elif service_action == "temporary_mode":
+                await coordinator.start_temporary_mode(call.data["mode"], call.data["duration"])
+            elif service_action == "stop_temporary_mode":
+                await coordinator.stop_temporary_mode(call.data["mode"])
+            elif service_action == "set_mode_factor":
+                await coordinator.set_mode_factor(call.data["key"], call.data["value"], call.data["expected"])
+            elif service_action == "restore_mode_defaults":
+                entry = hass.config_entries.async_get_entry(entry_id)
+                mode = call.data["mode"]
+                if entry is None or entry.domain != DOMAIN:
+                    raise HomeAssistantError("Brak wpisu integracji")
+                try:
+                    # Validate revision and all affected device values before any write.
+                    prefs = update_card_preference(
+                        entry.options.get("card_preferences_040"), call.data["revision"],
+                        "durations", mode, MODE_DEFAULTS[mode]["duration"]
+                    )
+                    coordinator.validate_mode_factor_defaults(mode)
+                except ValueError as exc:
+                    raise HomeAssistantError(str(exc)) from exc
+                # The local duration is independent of MQTT. Device factors are then
+                # restored one at a time, each requiring a fresh state confirmation.
+                hass.config_entries.async_update_entry(
+                    entry, options={**entry.options, "card_preferences_040": prefs}
+                )
+                coordinator.async_set_updated_data(coordinator.data)
+                try:
+                    await coordinator.restore_mode_factors(mode)
+                except HomeAssistantError as exc:
+                    raise HomeAssistantError(
+                        "Domyślny czas zapisano w HA, ale przywracanie współczynników centrali "
+                        "zostało przerwane. Część wcześniejszych współczynników mogła już zostać "
+                        "zmieniona. Sprawdź aktualne odczyty przed kolejnym zapisem. Nie ponawiaj "
+                        f"automatycznie. Szczegóły: {exc}"
+                    ) from exc
+            elif service_action == "manual_airflow":
                 supply = call.data["supply"]
                 extract = call.data["extract"]
                 if (supply - 80) % 10 or (extract - 80) % 10:

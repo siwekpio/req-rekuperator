@@ -195,6 +195,81 @@ def identify_device(work: list | None, api: dict | None) -> dict:
             "firmware": firmware, "wifi_api": wifi}
 
 
+TEMPORARY_START = {"airing": ("TurnOnAiring", 4), "cleaning": ("TurnOnCleaning", 5),
+                   "fireplace": ("TurnOnFireplace", 6), "holiday": ("TurnOnHoliday", 3)}
+TEMPORARY_STOP = {"TurnOffAiring": 4, "TurnOffCleaning": 5, "TurnOffFireplace": 6, "TurnOffHoliday": 3}
+MODE_FACTORS = {"factorfortheventilation": (19, 30, 100), "factorforthecleaning": (20, 30, 100),
+                "factorforthefireplace": (21, 30, 100), "factorfortheholiday": (18, 20, 100),
+                "factorforthehypertension": (92, 10, 50)}
+# Values observed in the user's original controller/app configuration. These
+# are project defaults, not claimed factory settings for every REQNET device.
+MODE_DEFAULTS = {
+    "airing": {"duration": 15, "factors": {"factorfortheventilation": 100}},
+    "cleaning": {"duration": 15, "factors": {"factorforthecleaning": 80}},
+    "fireplace": {"duration": 15, "factors": {"factorforthefireplace": 100, "factorforthehypertension": 30}},
+    "holiday": {"duration": 7, "factors": {"factorfortheholiday": 25}},
+}
+CARD_BUTTONS = ("auto", "manual", "airing", "holiday", "cleaning", "fireplace", "power", "bypass", "comfort")
+
+
+def known_mode_profile(work):
+    # First candidate: only the physically observed model/firmware/API combination.
+    return all(optional_int(work, i) == v for i, v in ((15, 6), (90, 9), (91, 25), (93, 113)))
+
+
+def valid_mode_duration(mode, value):
+    return type(value) is int and (1 <= value <= 30 if mode == "holiday" else
+        mode in ("airing", "cleaning", "fireplace") and 5 <= value <= 95 and value % 5 == 0)
+
+
+def valid_factor(key, value):
+    if key not in MODE_FACTORS or type(value) is not int:
+        return False
+    _, low, high = MODE_FACTORS[key]
+    return low <= value <= high and value % 5 == 0
+
+
+def mode_configuration(work):
+    return {key: optional_int(work, index, 0, 100) for key, (index, _, _) in MODE_FACTORS.items()}
+
+
+def temporary_remaining_seconds(work):
+    if intval(work, 10) not in (4, 5, 6):
+        return None
+    minutes, seconds = optional_int(work, 11, 0, 95), optional_int(work, 12, 0, 59)
+    return None if minutes is None or seconds is None else minutes * 60 + seconds
+
+
+def card_preferences(raw):
+    """Normalize only our namespaced, versioned data; ignore unknown legacy keys."""
+    raw = raw if isinstance(raw, dict) and raw.get("version") == 1 else {}
+    result = {"version": 1, "revision": bounded_int(raw.get("revision")) or 0}
+    for profile in ("pc", "android"):
+        source = raw.get(profile)
+        result[profile] = {key: source[key] if isinstance(source, dict) and type(source.get(key)) is bool
+                           else key not in ("cleaning", "fireplace") for key in CARD_BUTTONS}
+    defaults = raw.get("durations")
+    result["durations"] = {key: defaults[key] for key in TEMPORARY_START
+                           if isinstance(defaults, dict) and valid_mode_duration(key, defaults.get(key))}
+    return result
+
+
+def update_card_preference(raw, revision, profile, key, value):
+    if raw is not None and (not isinstance(raw, dict) or raw.get("version") != 1):
+        raise ValueError("Nieobsługiwany format preferencji — nie nadpisano ustawień")
+    prefs = card_preferences(raw)
+    if type(revision) is not int or revision != prefs["revision"] or revision >= 2147483647:
+        raise ValueError("Ustawienia zmieniono — otwórz je ponownie")
+    if profile in ("pc", "android") and key in CARD_BUTTONS and type(value) is bool:
+        prefs[profile][key] = value
+    elif profile == "durations" and valid_mode_duration(key, value):
+        prefs[profile][key] = value
+    else:
+        raise ValueError("Nieprawidłowa preferencja karty")
+    prefs["revision"] += 1
+    return prefs
+
+
 def airing_remaining_seconds(work: list | None) -> int | None:
     """Reported time of an active airing cycle; never infer it from the UI.
 
@@ -249,6 +324,17 @@ def build_values(work: list | None, temp: dict | None) -> dict:
     result["stan_bypassu"] = BYPASS_LABELS.get(bypass)
     result["grzalka_wstepna"] = heater == 1 if heater in (0, 1) else None
     result["przewietrzanie_pozostalo_sekund"] = airing_remaining_seconds(work)
+    result["ochrona_przed_zamarzaniem"] = {0: False, 1: True}.get(optional_int(work, 73, 0, 1))
+    result["ochrona_przed_wykraplaniem"] = {0: False, 1: True}.get(optional_int(work, 74, 0, 1))
+    result["tryb_nadrzedny_pozostalo_sekund"] = temporary_remaining_seconds(work)
+    result["urlop_pozostalo_dni"] = optional_int(work, 14, 0, 255) if mode == 3 else None
+    result["mode_configuration"] = mode_configuration(work)
+    result["known_mode_profile"] = known_mode_profile(work)
+    result["peripherals"] = {"heater_status": optional_int(work, 29, 0, 1),
+                             "cooler_status": optional_int(work, 31, 0, 1),
+                             "heater_config_raw": optional_int(work, 45),
+                             "cooler_config_raw": optional_int(work, 47),
+                             "parallel_mode": optional_int(work, 13, 0, 2)}
     result["zasilanie"] = power == 1 if power in (0, 1) else None
     result["status_komunikat"] = (
         "Urządzenie włączone" if power == 1 else "Urządzenie wyłączone" if power == 0 else None
@@ -305,7 +391,24 @@ def command_matches_work(function: str, payload: dict | str, work: list | None,
     if function == "AutomaticMode":
         return mode == 9
     if function == "TurnOnHoliday":
-        return mode == 3
+        if payload == "":  # preserve legacy button semantics
+            return mode == 3
+        days = optional_int(work, 14, 0, 255)
+        return (mode == 3 and isinstance(payload, dict) and valid_mode_duration("holiday", payload.get("days"))
+                and days is not None and 0 < days <= payload["days"])
+    if function in ("TurnOnCleaning", "TurnOnFireplace"):
+        seconds = temporary_remaining_seconds(work)
+        return (mode == (5 if function == "TurnOnCleaning" else 6) and isinstance(payload, dict)
+                and valid_mode_duration("cleaning", payload.get("time"))
+                and seconds is not None and 0 < seconds <= payload["time"] * 60)
+    if function in TEMPORARY_STOP:
+        return (intval(before, 10) == TEMPORARY_STOP[function] and mode in MODE_LABELS
+                and mode != TEMPORARY_STOP[function])
+    if function == "ConfigurationForTemporaryWorkModes":
+        return (isinstance(payload, dict) and len(payload) == 1 and
+                all(valid_factor(k, v) and optional_int(work, MODE_FACTORS[k][0]) == v for k, v in payload.items()) and
+                all(optional_int(work, i) == optional_int(before, i) for i in (16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 92)
+                    if i != MODE_FACTORS[next(iter(payload))][0]))
     if function == "ManualMode":
         return (isinstance(payload, dict) and mode == 8 and
                 num(work, 5) == payload.get("airflowvalue") and

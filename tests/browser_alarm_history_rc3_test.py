@@ -50,14 +50,16 @@ with sync_playwright() as p:
         assert panel.locator('[data-action="refresh-message-history"]').is_disabled()
         assert panel.locator('[data-action="ha-alarm-refresh"]').is_enabled()
         assert out.locator('.ha-alarm-event').count()==4
+        panel.locator('[data-action="ha-options-toggle"]').click()
+        panel.locator('[data-action="ha-alarm-view"][data-view="detail"]').click()
         assert '0 godz. 1 min 0 s' in out.inner_text() and 'Przerwa danych' in out.inner_text() and 'Nieustalony' in out.inner_text()
         assert page.evaluate('historyCalls.length')==2 and page.evaluate('TEST.calls.length')==0
         out.locator('[data-action="ha-alarm-detail"]').first.click();modal=card.locator('.alarm-detail')
         assert 'Historia Home Assistant' in modal.inner_text() and 'Nieznany kod' in modal.inner_text()
         assert 'Odczyty w chwili' not in modal.inner_text();modal.locator('[data-action="alarm-detail-close"]').click()
         assert page.evaluate('historyCalls.length')==2
-        panel.locator('[data-action="alarm-history-detail"]').click();assert 'Kategoria historyczna nieustalona' in modal.inner_text();modal.locator('[data-action="alarm-detail-close"]').click()
-        page.evaluate('historyMode="partial"');panel.locator('[data-action="ha-alarm-range"][data-days="1"]').click();out.get_by_text('Komunikaty: historia niedostępna',exact=False).wait_for();assert out.locator('.ha-alarm-event').count()==3
+        panel.locator('[data-action="alarm-history-tab"][data-tab="device"]').click();panel.locator('[data-action="alarm-history-detail"]').click();assert 'Kategoria historyczna nieustalona' in modal.inner_text();modal.locator('[data-action="alarm-detail-close"]').click()
+        panel.locator('[data-action="alarm-history-tab"][data-tab="ha"]').click();page.evaluate('historyMode="partial"');panel.locator('[data-action="ha-alarm-range"][data-days="1"]').click();out.get_by_text('Komunikaty: historia niedostępna',exact=False).wait_for();assert out.locator('.ha-alarm-event').count()==3
         page.evaluate('historyMode="empty"');panel.locator('[data-action="ha-alarm-refresh"]').click();out.get_by_text('Błędy: brak zapisanych stanów',exact=False).wait_for();assert out.locator('.ha-alarm-event').count()==0
         page.evaluate('historyMode="many"');panel.locator('[data-action="ha-alarm-range"][data-days="30"]').click();out.get_by_text('Strona 1/3',exact=False).wait_for();assert out.locator('.ha-alarm-event').count()==25
         out.locator('[data-action="ha-alarm-page"][data-delta="1"]').click();assert 'Strona 2/3' in out.inner_text()

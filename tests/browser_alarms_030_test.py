@@ -22,7 +22,7 @@ with sync_playwright() as p:
         card.locator('[data-action="settings"]').click()
         assert not card.locator('#settings-alarms').is_visible()
         card.locator('[data-action="settings-alarms-toggle"]').click()
-        panel=card.locator('#settings-alarms');assert panel.is_visible()
+        panel=card.locator('#settings-alarms');assert panel.is_visible();panel.locator('[data-action="alarm-history-tab"][data-tab="device"]').click()
         assert page.evaluate('TEST.calls.at(-1)')=={'domain':'req_rekuperator','service':'refresh_message_history','data':{'entry_id':'demo-integration-entry'}}
         page.evaluate('''()=>{const a=TEST.hass.states['sensor.my_req_diagnostyka'].attributes;a.reqnet_message_history_status='pending';TEST.ctl.hass=TEST.hass}''')
         assert panel.locator('[data-action="refresh-message-history"]').is_disabled()

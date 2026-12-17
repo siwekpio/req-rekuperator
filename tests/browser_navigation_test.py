@@ -30,7 +30,10 @@ with sync_playwright() as p:
         assert control.locator('[role="tab"]').all_text_contents() == ['Rekuperator', 'Karta']
         assert control.locator('#settings-tab-rekuperator').get_attribute('aria-selected')=='true'
         control.locator('#settings-tab-karta').click()
-        assert control.locator('.settings-section h3').all_text_contents() == ['Karta']
+        assert control.locator('[data-action="card-settings-tab"]').all_text_contents() == ['Ogólne','Widoczność przycisków sterujących','Profil tego klienta','Test wizualizacji']
+        control.locator('[data-action="card-settings-tab"][data-tab="profile"]').click()
+        assert control.locator('.settings-section h3').all_text_contents() == ['Profil tego klienta']
+        control.locator('[data-action="card-settings-tab"][data-tab="simulation"]').click()
         assert control.locator('#modal-root [data-action="simulation"]').count() == 1
         control.locator('#modal-root [data-action="simulation"]').click()
         assert control.locator('#modal-root').inner_text().find('Test wizualizacji') >= 0

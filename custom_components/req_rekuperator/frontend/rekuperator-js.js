@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 siwekpio; SPDX-License-Identifier: GPL-3.0-only */
-/* Rekuperator reQ integration frontend 0.3.0. */
-/* Build: 0.3.0 — observed alarm history. */
+/* Rekuperator reQ integration frontend 0.4.0. */
+/* Build: 0.4.0 — stable release with persistent Holiday timer and unified mode editor. */
 /* Generated from approved diagnostic guidance; keep in sync with alarm_details.py. */
 const REQ_ALARM_DETAILS = {"1":{"label":"Czujnik temperatury nawiewu","description":"Centrala sygnalizuje nieprawidłowy pomiar temperatury w kanale doprowadzającym powietrze do pomieszczeń.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie.","user_advice":"Zapisz kod i odczyty, zgłoś problem do serwisu REQNET. Nie rozłączaj czujników ani nie otwieraj części elektrycznej.","installer_advice":"Zweryfikuj czujnik, przewody, połączenia i wejście pomiarowe zgodnie z dokumentacją serwisową danego modelu."},"2":{"label":"Czujnik temperatury wywiewu","description":"Centrala sygnalizuje nieprawidłowy pomiar temperatury w kanale odprowadzającym powietrze z pomieszczeń.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie.","user_advice":"Zapisz kod i odczyty, zgłoś problem do serwisu REQNET. Nie rozłączaj czujników ani nie otwieraj części elektrycznej.","installer_advice":"Zweryfikuj czujnik, przewody, połączenia i wejście pomiarowe zgodnie z dokumentacją serwisową danego modelu."},"3":{"label":"Czujnik temperatury czerpni","description":"Centrala sygnalizuje nieprawidłowy pomiar temperatury w kanale doprowadzającym powietrze z zewnątrz.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie.","user_advice":"Zapisz kod i odczyty, zgłoś problem do serwisu REQNET. Nie rozłączaj czujników ani nie otwieraj części elektrycznej.","installer_advice":"Zweryfikuj czujnik, przewody, połączenia i wejście pomiarowe zgodnie z dokumentacją serwisową danego modelu."},"4":{"label":"Czujnik temperatury wyrzutni","description":"Centrala sygnalizuje nieprawidłowy pomiar temperatury w kanale odprowadzającym powietrze na zewnątrz.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie.","user_advice":"Zapisz kod i odczyty, zgłoś problem do serwisu REQNET. Nie rozłączaj czujników ani nie otwieraj części elektrycznej.","installer_advice":"Zweryfikuj czujnik, przewody, połączenia i wejście pomiarowe zgodnie z dokumentacją serwisową danego modelu."},"5":{"label":"Czujnik temperatury za nagrzewnicą lub chłodnicą","description":"Nieprawidłowy odczyt temperatury za urządzeniem kanałowym.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie. Przyczyną może być również niezgodność konfiguracji wyposażenia z rzeczywistą instalacją.","user_advice":"Ustal, czy instalacja rzeczywiście posiada wyposażenie w postaci nagrzewnicy lub chłodnicy kanałowej. Jeżeli go nie ma, poproś instalatora o weryfikację konfiguracji. Nie wyłączaj aktywnego wyposażenia ani ochrony urządzenia w celu usunięcia komunikatu.","installer_advice":"Sprawdź połączenie oraz sprawność czujnika; wymień uszkodzony element zgodnie z instrukcją. Zweryfikuj konfigurację peryferiów względem faktycznego wyposażenia; korektę wykonuj tylko po potwierdzeniu."},"6":{"label":"Czujnik GWC","description":"Centrala zgłasza problem z kanałowym czujnikiem temperatury związanym z gruntowym wymiennikiem ciepła.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt powyżej 55°C może być związany ze zwarciem, a poniżej −35°C z odłączeniem czujnika lub przerwą w obwodzie. Przyczyną może być również niezgodność konfiguracji wyposażenia z rzeczywistą instalacją.","user_advice":"Ustal, czy instalacja rzeczywiście posiada wyposażenie w postaci gruntowego wymiennika ciepła (GWC). Jeżeli go nie ma, poproś instalatora o weryfikację konfiguracji. Nie wyłączaj aktywnego wyposażenia ani ochrony urządzenia w celu usunięcia komunikatu.","installer_advice":"Sprawdź połączenie oraz sprawność czujnika; wymień uszkodzony element zgodnie z instrukcją. Zweryfikuj konfigurację peryferiów względem faktycznego wyposażenia; korektę wykonuj tylko po potwierdzeniu."},"7":{"label":"Przegrzanie za nagrzewnicą","description":"Centrala zgłasza nadmierną temperaturę za nagrzewnicą wtórną.","cause":"Nieprawidłowość może wystąpić, gdy temperatura powietrza za aktywną nagrzewnicą wtórną przekracza 55°C. Dokładna przyczyna przegrzania wymaga diagnostyki.","user_advice":"Nie wymuszaj pracy nagrzewnicy ani nie obchodź zabezpieczeń. Skontaktuj się z instalatorem lub serwisem; przy oznakach przegrzania postępuj zgodnie z instrukcją bezpieczeństwa urządzenia.","installer_advice":"Zweryfikuj odczyt temperatury, przepływ i działanie nagrzewnicy oraz jej zabezpieczeń według instrukcji serwisowej."},"8":{"label":"Niska temperatura za chłodnicą","description":"Centrala sygnalizuje zbyt niską temperaturę powietrza za aktywną chłodnicą.","cause":"Nieprawidłowość może wystąpić przy temperaturze powietrza za aktywną chłodnicą poniżej 18°C. Dokładna przyczyna nadmiernego schłodzenia wymaga diagnostyki.","user_advice":"Nie zmieniaj nastaw zabezpieczeń w celu usunięcia komunikatu. Jeśli występuje nadal, skontaktuj się z instalatorem.","installer_advice":"Sprawdź poprawność pomiaru temperatury oraz pracę chłodnicy i sterowania zgodnie z instrukcją."},"9":{"label":"Niska temperatura wywiewu","description":"Powietrze odbierane z pomieszczeń ma temperaturę uznaną przez centralę za zbyt niską.","cause":"Możliwe przyczyny to niska temperatura w budynku lub miejscu montażu centrali oraz straty ciepła w kanałach. Zabezpieczenie może zadziałać przy temperaturze wywiewu poniżej około 15°C i czerpni poniżej 5°C lub przy temperaturze wywiewu poniżej 10°C. Progi ochrony przed wychłodzeniem mogą zależeć od nastaw centrali.","user_advice":"Sprawdź temperaturę w pomieszczeniach i w miejscu montażu centrali. Utrzymuj temperaturę wymaganą przez instrukcję urządzenia. Jeśli problem nie ustępuje, zgłoś go instalatorowi.","installer_advice":"Sprawdź izolację kanałów, warunki montażu i odczyty czujników; zweryfikuj konfigurację ochrony przed wychłodzeniem bez samowolnej zmiany progów."},"10":{"label":"Ochrona przed wykraplaniem","description":"Centrala informuje o ochronie wymiennika przed nadmierną wilgotnością; maksymalny przepływ może zostać ograniczony.","cause":"Ochrona może zadziałać przy wilgotności powyżej 70% i temperaturze czerpni poniżej 0°C. Takie warunki sprzyjają wykraplaniu wilgoci w wymienniku.","user_advice":"Obserwuj pracę urządzenia i warunki wilgotnościowe. Sama aktywacja ochrony nie przesądza o awarii. Nie wyłączaj zabezpieczenia; przy utrzymującym się problemie skonsultuj się z instalatorem.","installer_advice":"Zweryfikuj odczyty czujników, warunki instalacji oraz funkcję ochronną według dokumentacji producenta."},"11":{"label":"Ochrona przed zamarzaniem","description":"Centrala informuje o zabezpieczeniu wymiennika przed szronem i lodem, które mogą ograniczać przepływ powietrza.","cause":"Ujemna temperatura czerpni sprzyja zamarzaniu wilgoci w wymienniku. Z działaniem ochrony mogą wiązać się temperatura wyrzutni poniżej 4°C lub temperatura nawiewu niższa od temperatury wywiewu o ponad 5°C. Same odczyty nie przesądzają o aktywacji zabezpieczenia.","user_advice":"W czasie mrozu działanie ochrony może być normalne. Pozostaw zabezpieczenie aktywne. Jeśli komunikat utrzymuje się w nietypowych warunkach lub urządzenie przestaje prawidłowo pracować, zgłoś to instalatorowi.","installer_advice":"Sprawdź rzeczywiste odczyty czterech temperatur i działanie funkcji przeciwzamrożeniowej zgodnie z instrukcją."},"12":{"label":"Czujnik wilgotności","description":"Centrala zgłasza nieprawidłowość pomiaru wilgotności w kanale wywiewnym.","cause":"Możliwe uszkodzenie czujnika lub jego połączeń. Odczyt wilgotności powyżej 100% może wskazywać na zwarcie, a bardzo niski odczyt (poniżej 5%) na odłączenie czujnika. Pojedynczy odczyt nie wystarcza do ustalenia przyczyny.","user_advice":"Zapisz kod i odczyt wilgotności; skontaktuj się z serwisem.","installer_advice":"Zweryfikuj czujnik, przewody, złącza i zgodność odczytu z pomiarem kontrolnym."},"13":{"label":"Czujnik CO₂","description":"Centrala zgłasza problem z czujnikiem stężenia CO₂ w wywiewie.","cause":"Możliwe uszkodzenie czujnika, zwarcie lub przerwa w jego obwodzie. Wysokie stężenie CO₂ może być rzeczywistym pomiarem i samo w sobie nie świadczy o uszkodzeniu czujnika.","user_advice":"Sprawdź kod oraz aktualny odczyt. Jeśli CO₂ jest wysokie, zapewnij bezpieczne przewietrzenie pomieszczeń. Zgłoś błąd do serwisu.","installer_advice":"Porównaj odczyt z niezależnym pomiarem i zweryfikuj czujnik oraz połączenia zgodnie z instrukcją."},"14":{"label":"Czujnik ciśnienia nawiewu nr 1","description":"Nieprawidłowy pomiar czujnika ciśnienia nr 1 po stronie nawiewu.","cause":"Możliwe odłączenie lub uszkodzenie czujnika, brak oczekiwanej różnicy ciśnień lub wynik pomiaru poza zakresem. Dokładna przyczyna wymaga diagnostyki.","user_advice":"Zgłoś kod serwisowi. Nie rozłączaj przewodów pomiarowych i nie reguluj czujnika samodzielnie.","installer_advice":"Zweryfikuj obwód czujnika, połączenia pneumatyczne (jeśli występują) oraz poprawność pomiaru zgodnie z instrukcją."},"16":{"label":"Czujnik ciśnienia wywiewu nr 1","description":"Nieprawidłowy pomiar czujnika ciśnienia nr 1 po stronie wywiewu.","cause":"Możliwe odłączenie lub uszkodzenie czujnika, brak oczekiwanej różnicy ciśnień lub wynik pomiaru poza zakresem. Dokładna przyczyna wymaga diagnostyki.","user_advice":"Zgłoś kod serwisowi. Nie rozłączaj przewodów pomiarowych i nie reguluj czujnika samodzielnie.","installer_advice":"Zweryfikuj obwód czujnika, połączenia pneumatyczne (jeśli występują) oraz poprawność pomiaru zgodnie z instrukcją."},"18":{"label":"Wysokie ciśnienie nawiewu","description":"Centrala zgłasza podwyższone opory przepływu po stronie nawiewu.","cause":"Ciśnienie powyżej 300 Pa może wiązać się ze zwiększonymi oporami przepływu powietrza. Możliwe przyczyny to zabrudzone filtry, niedrożne kanały lub kratki, nieprawidłowe nastawy anemostatów albo zanieczyszczony wymiennik lub wentylator.","user_advice":"Sprawdź filtry i wymień zużyte zgodnie z instrukcją. Obejrzyj dostępne z zewnątrz kratki czerpni i wyrzutni pod kątem zabrudzeń lub oblodzenia. Nie zmieniaj wyregulowanych nastaw anemostatów. Jeśli komunikat nie ustępuje, poproś instalatora o sprawdzenie instalacji.","installer_advice":"Sprawdź drożność kanałów i elementów nawiewno-wywiewnych, nastawy i zbilansowanie instalacji oraz stan wymiennika i wentylatorów. Czyszczenie i regulację wykonuj według instrukcji po zabezpieczeniu urządzenia."},"20":{"label":"Wysokie ciśnienie wywiewu","description":"Centrala zgłasza podwyższone opory przepływu po stronie wywiewu.","cause":"Ciśnienie powyżej 300 Pa może wiązać się ze zwiększonymi oporami przepływu powietrza. Możliwe przyczyny to zabrudzone filtry, niedrożne kanały lub kratki, nieprawidłowe nastawy anemostatów albo zanieczyszczony wymiennik lub wentylator.","user_advice":"Sprawdź filtry i wymień zużyte zgodnie z instrukcją. Obejrzyj dostępne z zewnątrz kratki czerpni i wyrzutni pod kątem zabrudzeń lub oblodzenia. Sprawdź również stan filtrów przy anemostatach wywiewnych, jeżeli są zainstalowane. Nie zmieniaj wyregulowanych nastaw anemostatów. Jeśli komunikat nie ustępuje, poproś instalatora o sprawdzenie instalacji.","installer_advice":"Sprawdź drożność kanałów i elementów nawiewno-wywiewnych, nastawy i zbilansowanie instalacji oraz stan wymiennika i wentylatorów. Czyszczenie i regulację wykonuj według instrukcji po zabezpieczeniu urządzenia."},"21":{"label":"Nadmierne ciśnienie nawiewu","description":"Centrala zgłasza nadmierne opory przepływu po stronie nawiewu.","cause":"Ciśnienie powyżej 500 Pa może wiązać się ze zwiększonymi oporami przepływu powietrza. Możliwe przyczyny to zabrudzone filtry, niedrożne kanały lub kratki, nieprawidłowe nastawy anemostatów albo zanieczyszczony wymiennik lub wentylator.","user_advice":"Sprawdź filtry i wymień zużyte zgodnie z instrukcją. Obejrzyj dostępne z zewnątrz kratki czerpni i wyrzutni pod kątem zabrudzeń lub oblodzenia. Nie zmieniaj wyregulowanych nastaw anemostatów. Jeśli alarm występuje, skontaktuj się z instalatorem lub serwisem.","installer_advice":"Sprawdź drożność kanałów i elementów nawiewno-wywiewnych, nastawy i zbilansowanie instalacji oraz stan wymiennika i wentylatorów. Czyszczenie i regulację wykonuj według instrukcji po zabezpieczeniu urządzenia."},"22":{"label":"Nadmierne ciśnienie wywiewu","description":"Centrala zgłasza nadmierne opory przepływu po stronie wywiewu.","cause":"Ciśnienie powyżej 500 Pa może wiązać się ze zwiększonymi oporami przepływu powietrza. Możliwe przyczyny to zabrudzone filtry, niedrożne kanały lub kratki, nieprawidłowe nastawy anemostatów albo zanieczyszczony wymiennik lub wentylator.","user_advice":"Sprawdź filtry i wymień zużyte zgodnie z instrukcją. Obejrzyj dostępne z zewnątrz kratki czerpni i wyrzutni pod kątem zabrudzeń lub oblodzenia. Sprawdź również stan filtrów przy anemostatach wywiewnych, jeżeli są zainstalowane. Nie zmieniaj wyregulowanych nastaw anemostatów. Jeśli alarm występuje, skontaktuj się z instalatorem lub serwisem.","installer_advice":"Sprawdź drożność kanałów i elementów nawiewno-wywiewnych, nastawy i zbilansowanie instalacji oraz stan wymiennika i wentylatorów. Czyszczenie i regulację wykonuj według instrukcji po zabezpieczeniu urządzenia."},"23":{"label":"Wentylator nawiewny","description":"Centrala zgłasza nieprawidłowość pracy strony nawiewnej; nie oznacza to automatycznie uszkodzenia samego silnika.","cause":"Możliwe przyczyny to niedomknięta pokrywa, ograniczony przepływ powietrza lub nieprawidłowa praca wentylatora. Z błędem może wiązać się brak ciśnienia w kanale nawiewnym.","user_advice":"Sprawdź, czy pokrywa jest domknięta zgodnie z instrukcją, stan filtrów oraz dostępne kratki zewnętrzne. Nie uruchamiaj urządzenia z otwartą pokrywą. Jeśli błąd się utrzymuje, zgłoś go serwisowi.","installer_advice":"Zweryfikuj domknięcie pokrywy, drożność instalacji, odczyt ciśnienia, wymiennik, wentylator i jego sterowanie zgodnie z dokumentacją serwisową."},"24":{"label":"Wentylator wywiewny","description":"Centrala zgłasza nieprawidłowość dotyczącą wentylatora wywiewnego.","cause":"Możliwe nieprawidłowości przepływu powietrza, pomiaru ciśnienia lub pracy wentylatora. Dokładna przyczyna oraz obwód wymagający sprawdzenia nie są ustalone.","user_advice":"Sprawdź domknięcie pokrywy, filtry (także przy anemostatach wywiewnych, jeśli są) oraz dostępne kratki zewnętrzne. Przy utrzymującym się błędzie skontaktuj się z serwisem.","installer_advice":"Zidentyfikuj właściwy obwód na podstawie dokumentacji modelu i kodu. Sprawdź pokrywę, przepływy, pomiary ciśnienia, stan instalacji i wentylatorów; nie przyjmuj, że przyczyna z kodu 23 dotyczy także kodu 24."},"25":{"label":"Nagrzewnica wstępna","description":"Centrala zgłasza problem związany z nagrzewnicą wstępną.","cause":"Dokładna przyczyna nie jest ustalona. Konieczna jest weryfikacja pracy nagrzewnicy wstępnej, pomiarów temperatury oraz zabezpieczeń.","user_advice":"Nie wymuszaj załączenia grzałki i nie obchodź zabezpieczeń. Zgłoś błąd do serwisu REQNET.","installer_advice":"Sprawdź działanie nagrzewnicy, pomiar temperatury i zabezpieczenia zgodnie z dokumentacją serwisową."},"26":{"label":"Zbliża się wymiana filtrów","description":"Zbliża się termin planowej wymiany filtrów według licznika centrali.","cause":"Licznik czasu do planowej wymiany filtrów osiągnął okres przypomnienia. Komunikat nie jest pomiarem zabrudzenia filtrów.","user_advice":"Przygotuj komplet filtrów odpowiedni dla modelu. Po rzeczywistej wymianie użyj istniejącej funkcji resetu licznika.","installer_advice":"Dobierz właściwe filtry i w razie potrzeby pomóż użytkownikowi przy wymianie."},"27":{"label":"Wymiana filtrów","description":"Według licznika centrali upłynął zaplanowany termin wymiany filtrów.","cause":"Upłynął zaplanowany czas eksploatacji filtrów. Komunikat nie potwierdza ich faktycznego stopnia zabrudzenia.","user_advice":"Wymień filtry na odpowiednie dla urządzenia zgodnie z instrukcją. Dopiero po wymianie zresetuj licznik w sekcji Filtry.","installer_advice":"Dobierz odpowiednie filtry i sprawdź stan instalacji, jeśli problem przepływu utrzymuje się po wymianie."},"28":{"label":"Napęd bypassu","description":"Centrala informuje o nieprawidłowości związanej z działaniem siłownika bypassu.","cause":"Nieprawidłowe działanie bypassu może objawiać się różnicą temperatur czerpni i nawiewu powyżej 5°C po 5 minutach od jego włączenia lub różnicą temperatur wywiewu i nawiewu powyżej 10°C po 5 minutach od wyłączenia. Same różnice temperatur nie potwierdzają uszkodzenia napędu.","user_advice":"Zapisz kod, tryb bypassu i temperatury. Nie wymuszaj ruchu siłownika ani wielokrotnie nie wysyłaj poleceń. Zgłoś problem serwisowi.","installer_advice":"Zweryfikuj położenie, napęd i mechanikę bypassu oraz pomiary temperatur, uwzględniając ograniczenia ochronne centrali."},"29":{"label":"Pokrywa centrali otwarta","description":"Centrala zgłasza otwartą lub niedomkniętą pokrywę.","cause":"Sygnał krańcówki wskazuje na otwartą lub niedomkniętą pokrywę. Jeżeli pokrywa jest prawidłowo domknięta, możliwa jest nieprawidłowość czujnika lub jego połączeń.","user_advice":"Domknij pokrywę w sposób przewidziany instrukcją urządzenia. Nie obchodź krańcówki. Jeżeli komunikat pozostaje, zgłoś problem serwisowi.","installer_advice":"Sprawdź mechanizm domknięcia oraz czujnik/krańcówkę zgodnie z instrukcją serwisową."}};
 const REQ_UNKNOWN_ALARM = {"label":"Nieznany kod","description":"Centrala zgłosiła kod o nieustalonym znaczeniu.","cause":"Przyczyna nieustalona.","user_advice":"Zapisz kod, model i wersję firmware; jeśli problem się utrzymuje, skontaktuj się z serwisem.","installer_advice":"Ustal znaczenie kodu w dokumentacji producenta właściwej dla danego modelu i firmware."};
@@ -57,7 +57,8 @@ const REQ_COMPAT_KEYS = Object.freeze({
   'switch.rekuperator_zasilanie':'zasilanie',
   'button.rekuperator_aktywuj_tryb_inteligentny':'aktywuj_tryb_inteligentny',
   'button.rekuperator_aktywuj_urlop':'aktywuj_urlop',
-  'binary_sensor.rekuperator_grzalka_wstepna':'grzalka_wstepna'
+  'binary_sensor.rekuperator_grzalka_wstepna':'grzalka_wstepna',
+  'binary_sensor.rekuperator_ochrona_przed_zamarzaniem':'ochrona_przed_zamarzaniem'
 });
 const ReqAdapter = {
   select(hass, requested) {
@@ -111,16 +112,17 @@ function reqAlarmEpisodes(raw, start, end, key, currentState) {
   // Use only the most recent boundary sample (HA may return a state before start).
   const before=events.filter(r=>r.t<=start).at(-1);
   const points=[...(before?[{...before,t:start}]:[]),...events.filter(r=>r.t>start)];
-  let previous=null, active=null;const episodes=[];
+  let previous=null, active=null, clearBridge=false;const episodes=[];
   for(const {t,code} of points){
     if(code===previous)continue;
     if(active){
       active.end=code===null?null:t;
       active.gap=code===null?t:null;
       active.status=code===null?'gap':code===0?'cleared':'changed';
-      episodes.push(active);active=null;
+      clearBridge=active.status==='cleared';episodes.push(active);active=null;
     }
-    if(code>0)active={code,key,start:t,startKnown:previous!==null&&t>start,end:null,gap:null,status:'open'};
+    if(code>0){active={code,key,start:t,startKnown:previous!==null&&t>start,end:null,gap:null,status:'open',joinPrevious:previous===0&&clearBridge};clearBridge=false;}
+    if(code===null)clearBridge=false;
     previous=code;
   }
   if(active){
@@ -131,6 +133,30 @@ function reqAlarmEpisodes(raw, start, end, key, currentState) {
   return {episodes,samples:points.length,first:points[0]?.t??null};
 }
 
+// Presentation only; never join across a different code, unknown, or source.
+function reqGroupAlarmEpisodes(rows, gapSeconds) {
+  const groups=[];
+  for(const key of ['error_code','message_code']) {
+    let last=null;
+    for(const e of rows.filter(x=>x.key===key).sort((a,b)=>a.start-b.start)) {
+      const prev=last?.at(-1);
+      if(gapSeconds>0&&prev&&prev.code===e.code&&prev.status==='cleared'&&e.joinPrevious&&e.startKnown&&Number.isFinite(prev.end)&&e.start>=prev.end&&e.start-prev.end<=gapSeconds*1000)last.push(e);
+      else {last=[e];groups.push(last);}
+    }
+  }
+  return groups.sort((a,b)=>b.at(-1).start-a.at(-1).start);
+}
+const REQ_MODE_UI={airing:['Przewietrzanie','Przew.',5,95,5,'min'],cleaning:['Oczyszczanie','Ocz.',5,95,5,'min'],fireplace:['Kominek','Kominek',5,95,5,'min'],holiday:['Urlop','Urlop',1,30,1,'dni']};
+const REQ_FACTOR_UI={factorfortheventilation:['Przewietrzanie',30,100],factorforthecleaning:['Oczyszczanie',30,100],factorforthefireplace:['Kominek',30,100],factorfortheholiday:['Urlop',20,100],factorforthehypertension:['Nadciśnienie kominka',10,50]};
+const REQ_MODE_DEFAULTS={
+  airing:{duration:15,factors:{factorfortheventilation:100}},
+  cleaning:{duration:15,factors:{factorforthecleaning:80}},
+  fireplace:{duration:15,factors:{factorforthefireplace:100,factorforthehypertension:30}},
+  holiday:{duration:7,factors:{factorfortheholiday:25}}
+};
+const REQ_BUTTON_UI={auto:'Automatyczny',manual:'Ręczny',airing:'Przewietrzanie',holiday:'Urlop',cleaning:'Oczyszczanie',fireplace:'Kominek',power:'Zasilanie',bypass:'Bypass',comfort:'Temperatura komfortu'};
+
+
 (()=>{
 /* Rekuperator reQ — karta sterowania wykorzystująca encje Home Assistant. */
 class RekuperatorCard extends HTMLElement {
@@ -138,12 +164,13 @@ class RekuperatorCard extends HTMLElement {
     super();
     this.attachShadow({mode:'open'});
     this._config={}; this._hass=null; this._modal=null; this._draft={}; this._busy=false;
-    this._settingsTab='rekuperator'; this._deviceInfoExpanded=false; this._alarmsExpanded=false; this._alarmReadError=''; this._haAlarmDays=7; this._haAlarmPage=0; this._haAlarmResult=null; this._haAlarmRequest=0;
-    this._filtersExpanded=false; this._filterDraft=null; this._filterResetConfirm=false; this._filterNotice=''; this._filterNoticeError=false;
+    this._settingsTab='rekuperator'; this._deviceInfoExpanded=false; this._alarmsExpanded=false; this._alarmReadError=''; this._haAlarmDays=7; this._haAlarmPage=0; this._haAlarmResult=null; this._haAlarmRequest=0; this._haAlarmFilter='all';this._haAlarmGrouped=true;this._haAlarmGap=10;this._prefsBusy=false;this._prefsNotice='';this._clientProfile=null;this._cardSettingsTab='general';this._alarmHistoryTab='ha';this._historyOptionsOpen=false;this._modeSettingsExpanded=false;this._groupOpen=null;this._groupPage=0;
+    this._filtersExpanded=false; this._filterDraft=null; this._filterResetConfirm=false; this._filterNotice=''; this._filterNoticeError=false; this._modeEditorNotice='';
     this._simulation={enabled:false,bypass:false,heater:false}; this._rendered=false; this._lastError=null; this._clock=null; this._historyRequest=0;
 
-    this.shadowRoot.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)this._act(b.dataset.action,b);});
-    this.shadowRoot.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.metric-tap')){e.preventDefault();this._act('history',e.target);}});
+    this.shadowRoot.addEventListener('pointerdown',e=>{this._backdropDown=e.target.classList?.contains('overlay');});
+    this.shadowRoot.addEventListener('click',e=>{if(e.target.classList?.contains('overlay')&&this._backdropDown){this._dismissDialog();return;}const b=e.target.closest('[data-action]');if(b)this._act(b.dataset.action,b);});
+    this.shadowRoot.addEventListener('keydown',e=>{if(e.key==='Escape'&&this._modal){e.preventDefault();e.stopPropagation();this._dismissDialog();return;}if((e.key==='Enter'||e.key===' ')&&e.target.matches('.metric-tap')){e.preventDefault();this._act('history',e.target);}});
     this.shadowRoot.addEventListener('input',e=>{if(e.target.matches('[data-filter-input]'))this._setFilterInput(e.target);else if(e.target.matches('[data-draft]'))this._setDraftFromInput(e.target);});
     this.shadowRoot.addEventListener('change',e=>{if(e.target.matches('[data-filter-input]'))this._setFilterInput(e.target);else if(e.target.matches('[data-draft]'))this._setDraftFromInput(e.target);});
   }
@@ -185,6 +212,7 @@ class RekuperatorCard extends HTMLElement {
       if(minus)minus.disabled=v<=min;
       if(plus)plus.disabled=v+step>max+1e-6;
     }
+    if(key==='factor'||key.startsWith('factorforthe'))this._updateFireplacePreview();
   }
   _touchNumber(label,key,value,min,max,step=1,unit=''){
     const b=this._bounds(min,max,step);
@@ -195,13 +223,33 @@ class RekuperatorCard extends HTMLElement {
   }
   setConfig(config) { this._haAlarmRequest++;this._haAlarmResult=null;this._config={chart_path:'wykresy',airing_default_minutes:15,co2_good_max:800,co2_warning_max:1200,humidity_low:40,humidity_high:60,power_reference_w:200,power_good_max:40,power_warning_max:100,animation_min_seconds:0.8,animation_max_seconds:4.2,flow_max_m3h:370,message_entity:'sensor.rekuperator_status_komunikat',error_entity:'',...config}; this._rendered=false; this._render(); }
   set hass(hass) {
-    const oldIdentity=this._haAlarmIdentity();
+    const oldIdentity=this._haAlarmIdentity(), oldEntry=this._resolvedEntryId;
     this._reqSelection = ReqAdapter.select(hass, this._config.entry_id);
     if(oldIdentity!==this._haAlarmIdentity()){this._haAlarmRequest++;this._haAlarmResult=null;this._haAlarmPage=0;}
     this._resolvedEntryId = this._reqSelection.entryId;
+    if(oldEntry!==this._resolvedEntryId){this._clientProfile=null;this._prefsNotice='';if(oldEntry&&this._modal)this._close();}
     this._hass = ReqAdapter.wrap(hass, this._reqSelection);
     if(!this._rendered) this._render(); else this._update();
   }
+  _cardPrefs(){const p=this._diagnostics()?.attributes?.reqnet_card_preferences;return p?.version===1&&Number.isSafeInteger(p.revision)?p:null;}
+  _profileOverride(){
+    if(this._clientProfile)return this._clientProfile;
+    try{const p=localStorage.getItem('req040-profile-'+this._resolvedEntryId);if(['pc','android','auto'].includes(p))return p;}catch(e){}
+    return 'auto';
+  }
+  _profile(){const p=this._profileOverride();return p==='auto'?(/Android|iPhone|iPad/i.test(navigator.userAgent)?'android':'pc'):p;}
+  _modeProfileReady(){return this._diagnostics()?.attributes?.reqnet_known_mode_profile===true;}
+  _modeFactorWriteReady(){
+    const a=this._diagnostics()?.attributes||{}, error=a.reqnet_alarm_codes?.error_code?.code;
+    return this._isOn()&&!this._commOffline()&&this._modeProfileReady()&&
+      ['Tryb ręczny','Tryb inteligentny'].includes(this._mode())&&error===0&&
+      a.reqnet_peripherals?.parallel_mode===0;
+  }
+  _buttonVisible(key){
+    if(['cleaning','fireplace'].includes(key)&&!this._modeProfileReady())return false;
+    const v=this._cardPrefs()?.[this._profile()]?.[key];return typeof v==='boolean'?v:!['cleaning','fireplace'].includes(key);
+  }
+  _defaultDuration(mode){const raw=this._cardPrefs()?.durations?.[mode]??(mode==='airing'?this._config.airing_default_minutes:REQ_MODE_DEFAULTS[mode]?.duration??15);const [, ,min,max,step]=REQ_MODE_UI[mode];return this._snap(Number.isFinite(Number(raw))?Number(raw):15,min,max,step);}
   _actualEntity(id){return ReqAdapter.resolve(id,this._reqSelection);} 
   getCardSize(){return 8;}
   getGridOptions(){return {columns:12,rows:8,min_columns:3,min_rows:5};}
@@ -320,7 +368,7 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
 .top{gap:6px;align-items:center}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1;min-width:0}
 .modes .btn{font-size:12px;min-height:38px;line-height:1.15;padding:5px 2px;border-radius:9px;white-space:nowrap}
-.label-full{display:none}.label-short{display:inline}
+.label-full{display:inline}.label-short{display:none}
 .power{height:39px;width:39px;flex:0 0 39px;border-radius:50%;min-height:39px}
 .power svg{height:20px;width:20px}
 .status{padding:5px 7px;min-height:31px;font-size:11px;gap:6px}
@@ -355,7 +403,7 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
 .top{gap:6px;align-items:center}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1;min-width:0}
 .modes .btn{font-size:12px;min-height:38px;line-height:1.15;padding:5px 2px;border-radius:9px;white-space:nowrap}
-.label-full{display:none}.label-short{display:inline}
+.label-full{display:inline}.label-short{display:none}
 .power{height:39px;width:39px;flex:0 0 39px;border-radius:50%;min-height:39px}
 .power svg{height:20px;width:20px}
 .status{padding:5px 7px;min-height:31px;font-size:11px;gap:6px}
@@ -654,7 +702,89 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
   .main>.left>.readout:first-child{justify-self:start}
   .main>.right>.readout:first-child{justify-self:end}
 }
-</style><ha-card><div class="wrap"><div class="top"><div class="modes"><button class="btn" data-action="auto"><span class="label-full">Automatyczny</span><span class="label-short">Auto</span></button><button class="btn" data-action="manual"><span class="label-full">Ręczny</span><span class="label-short">Ręczny</span></button><button class="btn" data-action="airing"><span class="label-full">Przewietrzanie</span><span class="label-short">Przew.</span></button><button class="btn" data-action="holiday"><span class="label-full">Urlop</span><span class="label-short">Urlop</span></button></div><button class="btn power" data-action="power" aria-label="Włącz lub wyłącz rekuperator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.4 5.4a9 9 0 1 0 11.2 0"/></svg></button></div><div class="status info" role="status" aria-live="polite" aria-atomic="true"><span class="dot"></span><span class="status-msg" data-status>Oczekiwanie na dane…</span><button class="status-close" title="Zamknij komunikat" aria-label="Zamknij komunikat" data-action="clear-error" hidden>×</button></div><div class="main"><div class="side left">${this._readout('Czerpnia','sensor.rekuperator_temperatura_czerpnia','#83b6e0')}${this._readout('Wywiew','sensor.rekuperator_temperatura_wywiew','#efaa7d','sensor.rekuperator_predkosc_wywiewu')}</div><div class="visual"><div class="simulation-mark" data-sim-mark hidden>SYMULACJA — BYPASS / GRZAŁKA</div><div class="air-countdown" data-air-countdown hidden></div>${this._svg()}</div><div class="air-countdown-mobile" data-air-countdown-mobile hidden aria-live="off"></div><div class="side right">${this._readout('Wyrzutnia','sensor.rekuperator_temperatura_wyrzutnia','#c297c1')}${this._readout('Nawiew','sensor.rekuperator_temperatura_nawiew','#89d5a0','sensor.rekuperator_predkosc_nawiewu')}</div></div><div class="tiles"><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 3.2c-7.4.1-13.3 2.1-16.1 7-2.1 3.7-1.2 7.7 1.8 9.2 3.2 1.7 7.6.3 10-3 2.1-2.9 3.5-7.3 4.3-13.2Z"/><path d="M4 21c2.7-4.1 6.5-7.1 12-10"/></svg> CO₂</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_co2" data-value="sensor.rekuperator_co2" role="button" tabindex="0" title="Pokaż historię CO₂"></div><div class="metric-meter" data-meter="co2"><span></span></div></div><div class="tile-foot"><span>Bypass: <strong data-bypass>—</strong></span><button class="btn" data-action="bypass">Zmień</button></div></div><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-8 11h6l-1 9 9-12h-6l1-8Z"/></svg> Moc wentylatorów</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_sumaryczny_pobor_mocy" data-value="sensor.rekuperator_sumaryczny_pobor_mocy" role="button" tabindex="0" title="Pokaż historię mocy wentylatorów"></div><div class="metric-meter" data-meter="power"><span></span></div></div><div class="tile-foot"><span>Sprawność: <strong data-value="sensor.rekuperator_sprawnosc">—</strong></span></div></div><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C9 7.1 5 11.2 5 15.5a7 7 0 0 0 14 0C19 11.2 15 7.1 12 2Z"/><path d="M9 17a3.3 3.3 0 0 0 3 2"/></svg> Wilgotność</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_wilgotnosc" data-value="sensor.rekuperator_wilgotnosc" role="button" tabindex="0" title="Pokaż historię wilgotności"></div><div class="metric-meter" data-meter="humidity"><span></span></div></div><div class="tile-foot"><span>Komfort: <strong data-value="sensor.rekuperator_temperatura_komfortu">—</strong></span><button class="btn" data-action="comfort">Ustaw</button></div></div><div class="tile tile-filters"><div class="filter-top"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v4l-6.5 6.5V20l-3 1v-6.5L4 8V4Z"/><path d="M8 8h8"/></svg> Filtry</div><div class="filter-metrics"><div class="tile-value"><span data-value="sensor.rekuperator_dni_do_wymiany_filtrow" data-filter-days>—</span> dni</div></div><div class="metric-meter filter-meter no-data" data-meter="filters" role="progressbar" aria-label="Pozostałe dni do wymiany filtrów" aria-valuemin="0" aria-valuetext="Brak danych"><span></span></div></div></div><div class="tile-foot tile-chart-foot"><button type="button" class="chart-label chart-launch" data-action="charts" aria-label="Otwórz wykresy" title="Otwórz wykresy"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16l5-5 4 3 5-7"/><path d="M16 7h4v4"/></svg> Wykresy</button><button type="button" class="btn settings-gear" data-action="settings" title="Ustawienia karty i rekuperatora" aria-label="Ustawienia karty i rekuperatora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.24,4.33 L9.89,4.13 L9.97,2.00 L14.03,2.00 L14.11,4.13 L14.76,4.33 L15.47,4.63 L16.08,4.94 L17.63,3.49 L20.51,6.37 L19.06,7.93 L19.37,8.53 L19.67,9.24 L19.87,9.89 L22.00,9.97 L22.00,14.03 L19.87,14.11 L19.67,14.76 L19.37,15.47 L19.06,16.07 L20.51,17.63 L17.63,20.51 L16.08,19.06 L15.47,19.37 L14.76,19.67 L14.11,19.87 L14.03,22.00 L9.97,22.00 L9.89,19.87 L9.24,19.67 L8.53,19.37 L7.93,19.06 L6.37,20.51 L3.49,17.63 L4.94,16.07 L4.63,15.47 L4.33,14.76 L4.13,14.11 L2.00,14.03 L2.00,9.97 L4.13,9.89 L4.33,9.24 L4.63,8.53 L4.94,7.92 L3.49,6.37 L6.37,3.49 L7.92,4.94 L8.53,4.63Z"/><circle cx="12" cy="12" r="3.35"/></svg></button></div></div></div></div><div id="modal-root"></div></ha-card>`;
+
+[hidden].req040-hidden,.req040-mode-status[hidden]{display:none!important}
+.top.req040-no-power{grid-template-columns:minmax(0,1fr)}
+.modes.req040-custom{display:flex;flex-wrap:wrap;gap:4px}
+.modes.req040-custom .btn:not([hidden]){flex:1 1 74px;min-width:0}
+.req040-mode-status{display:flex;flex-wrap:wrap;gap:7px;align-items:center;font-size:12px;color:#b9d1db}
+.req040-mode-status .btn{min-height:36px;padding:5px 9px}
+.req040-pref-grid{display:grid;grid-template-columns:minmax(0,1fr) 64px 78px;gap:5px;align-items:center;font-size:12px}
+.req040-pref-grid .btn{padding:5px;min-height:36px;font-size:12px}
+.req040-mode-list{display:grid;gap:7px;margin:10px 0}
+.req040-mode-list .btn{min-height:36px;padding:6px 9px}
+.req040-group details{margin-top:8px}.req040-group summary{cursor:pointer;color:#a6cde5}.req040-group details .settings-item{font-size:11px}
+
+/* 0.4.0: dialog shell, compact settings and readable controls */
+.dialog{display:flex;flex-direction:column;overflow:hidden;max-height:86dvh;gap:8px}
+.req042-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-shrink:0}
+.req042-dialog-head h2{margin:0;min-width:0}
+.req042-x{flex:0 0 34px;width:34px;height:34px;border:1px solid #405762;border-radius:8px;background:#1a2930;color:#e5f2f8;font-size:23px;cursor:pointer;line-height:1}
+.req042-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px;flex:0 1 auto}
+.dialog .dialog-actions,.dialog .settings-tabs{flex-shrink:0;margin:6px 0 0}
+.dialog.req042-settings{width:min(920px,100%);max-height:90dvh}
+.dialog.alarm-detail{width:min(620px,100%)}
+.req042-settings .settings-section{display:grid;gap:8px}
+.req042-settings .settings-filter-accordion{margin-top:0}
+.req042-settings .settings-tabs{margin-bottom:6px}
+.req042-tabs,.req042-settings .history-controls{display:flex;flex-direction:row;flex-wrap:wrap;gap:5px;margin:6px 0}
+.req042-tabs .btn,.req042-settings .history-controls .btn{flex:1 1 0;min-width:0;min-height:36px;font-size:12px;padding:6px 4px;white-space:normal}
+.req042-settings [data-history-tab]{display:grid;gap:7px;min-width:0}
+.req042-history-options{justify-self:end;font-size:12px;min-height:34px;padding:5px 10px}
+.req042-group-summary{font-size:12px;color:#b9cdd5;margin:5px 0!important}
+.req042-group-expanded[hidden],.req042-readonly[hidden],.req042-settings [hidden]{display:none!important}
+.req042-settings .ha-alarm-event{padding:9px;margin:6px 0;overflow-wrap:anywhere}
+.req042-settings .ha-alarm-event summary{font-size:12px;color:#bdcdd5;cursor:pointer;margin-top:5px}
+.req042-settings .ha-alarm-event [data-action="ha-alarm-group-toggle"]{min-height:34px;font-size:12px;padding:5px 8px}
+.req042-pref-grid{grid-template-columns:minmax(0,1fr) 82px;gap:6px 10px;font-size:14px}
+.req042-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.req042-mode-card{padding:12px;border:1px solid #354b57;border-radius:10px;display:grid;gap:7px;align-content:start;min-width:0}
+.req042-mode-card h3{margin:0!important}
+.tile .req042-metric-foot{display:flex;flex-direction:row;align-items:stretch;min-height:58px;gap:0;align-self:stretch}
+.tile .req042-metric-control{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;flex:1;min-width:0;width:100%;min-height:50px;padding:5px 4px;font-size:clamp(11px,1.1vw,15px);white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.tile .req042-metric-control strong{font-size:clamp(14px,1.5vw,21px);line-height:1.2}
+.tile .req042-readonly{background:none;border:1px solid transparent;color:#cadce4}
+.tile .req042-metric-control[data-action="bypass"] strong,.tile [data-readonly="bypass"] strong{font-size:clamp(12px,1.2vw,17px)}
+@media (max-width:600px){.dialog.req042-settings{width:100%;padding:12px;max-height:90dvh}.req042-scroll{scrollbar-gutter:auto}.req042-mode-grid{grid-template-columns:1fr}.req042-settings .settings-section{padding:9px}.req042-settings .history-controls .btn,.req042-tabs .btn{font-size:11px;padding:6px 3px}.tile .req042-metric-control{font-size:11px}.tile .req042-metric-control strong{font-size:16px}.tile .req042-metric-control[data-action="bypass"] strong,.tile [data-readonly="bypass"] strong{font-size:12px}}
+
+/* 0.4.0: unified tile feet and compact settings. */
+.tile .tile-foot{border-top:0;padding-top:0;min-height:58px;align-self:stretch}
+/* Final: breathing room without restoring divider lines. */
+.tile{row-gap:8px}
+.tile.tile-filters .filter-top{display:block;padding:0;min-width:0}
+.tile.tile-filters .filter-metrics{display:block;margin:0}
+.tile.tile-filters .filter-metrics .tile-value{margin:0}
+.tile.tile-filters .filter-meter{margin-top:4px}
+.tile.tile-filters .tile-chart-foot{align-items:stretch!important;gap:6px!important;padding-top:0;min-height:58px}
+.tile.tile-filters .tile-chart-foot .chart-launch{flex:1;justify-content:center;align-items:center;flex-direction:row;background:#192a32;border:1px solid #344952;border-radius:10px;font-size:clamp(11px,1.1vw,15px);padding:5px 4px;min-width:0;min-height:50px}
+.tile.tile-filters .tile-chart-foot .settings-gear{height:auto;align-self:stretch;min-height:50px!important}
+.req043-history-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.req042-settings .req043-history-head .btn{width:auto;min-height:40px;padding:8px 12px}
+.req043-history-options{border:1px solid #354b57;border-radius:9px;padding:8px;display:grid;gap:5px}
+.req043-history-options .history-controls{margin:0}
+.req043-history-options label{font-size:12px;color:#b9cdd5}
+.req042-settings .req043-error{color:#ff8585!important}
+.req042-settings .req043-message{color:#f2bf70!important}
+.req043-card-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.req043-card-tabs .btn{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.req043-vis-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(48px,80px) minmax(60px,80px);gap:6px;align-items:center}
+.req043-vis-grid .btn{min-height:36px;padding:5px;line-height:1.2}
+.req043-flow{border:1px solid #354b57;border-radius:10px;padding:12px;margin:12px 0;color:#d5e5eb;font-size:13px}
+.req043-flow-row{display:flex;justify-content:space-between;gap:8px;margin:7px 0 4px}
+.req043-flow-bar{height:7px;border-radius:6px;background:#344d58;overflow:hidden}
+.req043-flow-bar span{display:block;height:100%;border-radius:6px;background:#76d3a2}
+.req043-flow-bar.extract span{background:#efaa7d}
+@media (max-width:600px){.tile.tile-filters .filter-metrics .tile-value{margin-top:2px}.req043-card-tabs .btn{font-size:12px;padding:6px 4px}.req043-vis-grid{font-size:12px}.tile.tile-filters .tile-chart-foot .chart-launch{font-size:11px;gap:3px}.tile.tile-filters .tile-chart-foot .settings-gear{flex-basis:36px!important;min-width:36px!important;width:36px!important}}
+@container (max-width:600px){.tile.tile-filters .filter-metrics .tile-value{margin-top:2px}}
+/* RC4: mobilne etykiety są pełne, skracane dopiero w naprawdę wąskiej karcie. */
+@container (max-width:360px){.modes .label-full{display:none}.modes .label-short{display:inline}}
+@media screen and (max-width:360px){.modes .label-full{display:none}.modes .label-short{display:inline}}
+@container (max-width:600px){.tile{row-gap:4px;grid-template-rows:53px 53px}}
+@media screen and (max-width:600px){.tile{row-gap:4px;grid-template-rows:53px 53px}}
+.req043-mode-factor{display:grid;gap:6px;margin:12px 0}
+.req043-mode-factor h3{margin:0;font-size:15px}
+.req043-mode-factor .field{margin:8px 0}
+</style><ha-card><div class="wrap"><div class="top"><div class="modes"><button class="btn" data-action="auto"><span class="label-full">Automatyczny</span><span class="label-short">Auto</span></button><button class="btn" data-action="manual"><span class="label-full">Ręczny</span><span class="label-short">Ręczny</span></button><button class="btn" data-action="airing"><span class="label-full">Przewietrzanie</span><span class="label-short">Przew.</span></button><button class="btn" data-action="holiday"><span class="label-full">Urlop</span><span class="label-short">Urlop</span></button><button class="btn req040-hidden" data-action="cleaning" hidden><span class="label-full">Oczyszczanie</span><span class="label-short">Ocz.</span></button><button class="btn req040-hidden" data-action="fireplace" hidden>Kominek</button></div><button class="btn power" data-action="power" aria-label="Włącz lub wyłącz rekuperator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10"/><path d="M6.4 5.4a9 9 0 1 0 11.2 0"/></svg></button></div><div class="status info" role="status" aria-live="polite" aria-atomic="true"><span class="dot"></span><span class="status-msg" data-status>Oczekiwanie na dane…</span><button class="status-close" title="Zamknij komunikat" aria-label="Zamknij komunikat" data-action="clear-error" hidden>×</button></div><div class="req040-mode-status" data-mode-summary hidden></div><div class="main"><div class="side left">${this._readout('Czerpnia','sensor.rekuperator_temperatura_czerpnia','#83b6e0')}${this._readout('Wywiew','sensor.rekuperator_temperatura_wywiew','#efaa7d','sensor.rekuperator_predkosc_wywiewu')}</div><div class="visual"><div class="simulation-mark" data-sim-mark hidden>SYMULACJA — BYPASS / GRZAŁKA</div><div class="air-countdown" data-air-countdown hidden></div>${this._svg()}</div><div class="air-countdown-mobile" data-air-countdown-mobile hidden aria-live="off"></div><div class="side right">${this._readout('Wyrzutnia','sensor.rekuperator_temperatura_wyrzutnia','#c297c1')}${this._readout('Nawiew','sensor.rekuperator_temperatura_nawiew','#89d5a0','sensor.rekuperator_predkosc_nawiewu')}</div></div><div class="tiles"><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 3.2c-7.4.1-13.3 2.1-16.1 7-2.1 3.7-1.2 7.7 1.8 9.2 3.2 1.7 7.6.3 10-3 2.1-2.9 3.5-7.3 4.3-13.2Z"/><path d="M4 21c2.7-4.1 6.5-7.1 12-10"/></svg> CO₂</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_co2" data-value="sensor.rekuperator_co2" role="button" tabindex="0" title="Pokaż historię CO₂"></div><div class="metric-meter" data-meter="co2"><span></span></div></div><div class="tile-foot req042-metric-foot" data-control-foot="bypass"><button type="button" class="btn req042-metric-control" data-action="bypass"><span>Bypass</span><strong data-bypass>—</strong></button><div class="req042-metric-control req042-readonly" data-readonly="bypass" hidden><span>Bypass</span><strong data-bypass>—</strong></div></div></div><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-8 11h6l-1 9 9-12h-6l1-8Z"/></svg> Moc wentylatorów</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_sumaryczny_pobor_mocy" data-value="sensor.rekuperator_sumaryczny_pobor_mocy" role="button" tabindex="0" title="Pokaż historię mocy wentylatorów"></div><div class="metric-meter" data-meter="power"><span></span></div></div><div class="tile-foot req042-metric-foot"><div class="req042-metric-control req042-readonly"><span>Sprawność</span><strong data-value="sensor.rekuperator_sprawnosc">—</strong></div></div></div><div class="tile"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2C9 7.1 5 11.2 5 15.5a7 7 0 0 0 14 0C19 11.2 15 7.1 12 2Z"/><path d="M9 17a3.3 3.3 0 0 0 3 2"/></svg> Wilgotność</div><div class="tile-value metric-tap" data-action="history" data-entity="sensor.rekuperator_wilgotnosc" data-value="sensor.rekuperator_wilgotnosc" role="button" tabindex="0" title="Pokaż historię wilgotności"></div><div class="metric-meter" data-meter="humidity"><span></span></div></div><div class="tile-foot req042-metric-foot" data-control-foot="comfort"><button type="button" class="btn req042-metric-control" data-action="comfort"><span>Temperatura komfortu</span><strong data-value="sensor.rekuperator_temperatura_komfortu">—</strong></button><div class="req042-metric-control req042-readonly" data-readonly="comfort" hidden><span>Temperatura komfortu</span><strong data-value="sensor.rekuperator_temperatura_komfortu">—</strong></div></div></div><div class="tile tile-filters"><div class="filter-top"><div><div class="tile-label"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v4l-6.5 6.5V20l-3 1v-6.5L4 8V4Z"/><path d="M8 8h8"/></svg> Filtry</div><div class="filter-metrics"><div class="tile-value"><span data-value="sensor.rekuperator_dni_do_wymiany_filtrow" data-filter-days>—</span> dni</div></div><div class="metric-meter filter-meter no-data" data-meter="filters" role="progressbar" aria-label="Pozostałe dni do wymiany filtrów" aria-valuemin="0" aria-valuetext="Brak danych"><span></span></div></div></div><div class="tile-foot tile-chart-foot"><button type="button" class="btn chart-label chart-launch" data-action="charts" aria-label="Otwórz wykresy" title="Otwórz wykresy"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M6 16l5-5 4 3 5-7"/><path d="M16 7h4v4"/></svg> Wykresy</button><button type="button" class="btn settings-gear" data-action="settings" title="Ustawienia karty i rekuperatora" aria-label="Ustawienia karty i rekuperatora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.24,4.33 L9.89,4.13 L9.97,2.00 L14.03,2.00 L14.11,4.13 L14.76,4.33 L15.47,4.63 L16.08,4.94 L17.63,3.49 L20.51,6.37 L19.06,7.93 L19.37,8.53 L19.67,9.24 L19.87,9.89 L22.00,9.97 L22.00,14.03 L19.87,14.11 L19.67,14.76 L19.37,15.47 L19.06,16.07 L20.51,17.63 L17.63,20.51 L16.08,19.06 L15.47,19.37 L14.76,19.67 L14.11,19.87 L14.03,22.00 L9.97,22.00 L9.89,19.87 L9.24,19.67 L8.53,19.37 L7.93,19.06 L6.37,20.51 L3.49,17.63 L4.94,16.07 L4.63,15.47 L4.33,14.76 L4.13,14.11 L2.00,14.03 L2.00,9.97 L4.13,9.89 L4.33,9.24 L4.63,8.53 L4.94,7.92 L3.49,6.37 L6.37,3.49 L7.92,4.94 L8.53,4.63Z"/><circle cx="12" cy="12" r="3.35"/></svg></button></div></div></div></div><div id="modal-root"></div></ha-card>`;
     this._update();}
   _diagnosticState(id) {
     // Oddzielna encja opcjonalna: bez niej nie twierdzimy, że znamy błędy producenta.
@@ -710,7 +840,8 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
   }
   _statusInfo() {
     const mode=this._mode();
-    const base=`${this._isOn()?'Urządzenie włączone':'Urządzenie wyłączone'} · ${mode}`;
+    const off=this._state('switch.rekuperator_zasilanie')==='off';
+    const base=off?'Rekuperator wyłączony':this._isOn()?`Urządzenie włączone · ${mode}`:'Stan zasilania nieznany';
     // Najwyższy priorytet: jawnie skonfigurowana encja błędów albo błąd usługi HA.
     const diagnostic=this._diagnosticState(this._config.error_entity);
     if(diagnostic) return {level:'error',text:`Alarm rekuperatora: ${diagnostic}`,clear:false};
@@ -720,16 +851,17 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
       return {level:'warn',text:`Brak aktualnej odpowiedzi MQTT z rekuperatora · Ostatni odczyt: ${this._formatTime(last)}. Sterowanie jest wstrzymane.`,clear:false};
     }
     const codes=this._alarmCodes();
-    const active=codes.filter(x=>x.code!==null&&x.code>0);
-    if(active.length)return {level:active.some(x=>x.key==='error_code')?'error':'warn',text:active.map(x=>`${x.title} ${x.code}: ${x.label}`).join(' · '),clear:false,active};
+    const active=codes.filter(x=>x.code!==null&&x.code>0&&(!off||x.key==='error_code'));
+    if(active.length)return {level:active.some(x=>x.key==='error_code')?'error':'warn',text:active.map(x=>`${x.title} ${x.code}: ${x.label}`).join(' · '),clear:false,active,off};
     if(this._diagnostics()?.attributes?.reqnet_alarm_codes && codes.some(x=>x.code===null))return {level:'warn',text:'Brak części danych alarmów i komunikatów',clear:false};
     // Preserve legacy explicitly mapped external message entities.
     const message=this._diagnosticState(this._config.message_entity);
     if(message){
       const level=/(alarm|awaria|błąd|error|fault|failure)/i.test(message)?'error':/(ostrzeż|warning|uwaga|filtr|filter|brak odczytu)/i.test(message)?'warn':'info';
-      return {level,text:message,clear:false};
+      if(!off||level==='error')return {level,text:message,clear:false};
     }
     if(this._config.error_entity && !this._valid(this._config.error_entity)) return {level:'warn',text:'Brak odczytu sensora alarmów — sprawdź konfigurację diagnostyki',clear:false};
+    if(off)return {level:'info',text:base,clear:false};
     const essential=['sensor.rekuperator_temperatura_czerpnia','sensor.rekuperator_temperatura_nawiew','sensor.rekuperator_aktualny_tryb'];
     if (essential.some(id=>!this._valid(id))) return {level:'warn',text:'Brak części odczytów z rekuperatora — sprawdź MQTT',clear:false};
     const days=Number(this._state('sensor.rekuperator_dni_do_wymiany_filtrow'));
@@ -755,18 +887,20 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
       el.textContent=this._fmt(id,unit||(temp?'°C':''),temp?1:0);
     }
     const mode=this._mode();
-    const active={'Tryb inteligentny':'auto','Tryb ręczny':'manual','Przewietrzanie':'airing','Urlop':'holiday'}[mode];
+    const active={'Tryb inteligentny':'auto','Tryb ręczny':'manual','Przewietrzanie':'airing','Urlop':'holiday','Oczyszczanie':'cleaning','Kominek':'fireplace'}[mode];
     for(const el of this.shadowRoot.querySelectorAll('.modes .btn')){
-      el.classList.toggle('active',el.dataset.action===active);
-      el.setAttribute('aria-pressed',String(el.dataset.action===active));
+      el.classList.toggle('active',this._isOn()&&el.dataset.action===active);
+      el.setAttribute('aria-pressed',String(this._isOn()&&el.dataset.action===active));
     }
     const on=this._isOn();
     this.shadowRoot.querySelector('.power').classList.toggle('on',on);
     const offline=this._commOffline();
     for(const btn of this.shadowRoot.querySelectorAll('.modes .btn, .power, .tile-foot [data-action="bypass"], .tile-foot [data-action="comfort"]')){
-      btn.disabled=offline;
-      btn.title=offline?'Brak aktualnego połączenia MQTT — sterowanie niedostępne':'';
+      const powerButton=btn.classList.contains('power');
+      btn.disabled=offline||(!on&&!powerButton);
+      btn.title=offline?'Brak aktualnego połączenia MQTT — sterowanie niedostępne':(!on&&!powerButton?'Włącz rekuperator, aby użyć sterowania':'');
     }
+    this._updateVisibility(active);
     this.shadowRoot.querySelector('.visual').classList.toggle('off',!on);
     this._updateAirVisual();
     const status=this._simulation.enabled && !this._commOffline() ? {level:'warn',text:'SYMULACJA WYGLĄDU — wartości i sterowanie urządzenia pozostają rzeczywiste',clear:false} : this._statusInfo();
@@ -775,14 +909,43 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     statusEl.querySelector('.dot').classList.toggle('on',status.level==='info'&&on);
     const statusMsg=statusEl.querySelector('[data-status]');
     if(status.active){
-      const html=status.active.map(x=>`<button type="button" class="alarm-link" data-action="alarm-detail" data-alarm-key="${x.key}">${this._esc(`${x.title} ${x.code}: ${x.label}`)}</button>`).join(' · ');
+      const html=(status.off?'Rekuperator wyłączony · ':'')+status.active.map(x=>`<button type="button" class="alarm-link" data-action="alarm-detail" data-alarm-key="${x.key}">${this._esc(`${x.title} ${x.code}: ${x.label}`)}</button>`).join(' · ');
       if(statusMsg.innerHTML!==html)statusMsg.innerHTML=html;
     }else if(statusMsg.textContent!==status.text||statusMsg.children.length)statusMsg.textContent=status.text;
     statusEl.querySelector('.status-close').hidden=!status.clear;
-    this.shadowRoot.querySelector('[data-bypass]').textContent=this._value('sensor.rekuperator_stan_bypassu');
+    this._updateModeSummary(mode,active,status,on,offline);
+    for(const el of this.shadowRoot.querySelectorAll('[data-bypass]'))el.textContent=this._value('sensor.rekuperator_stan_bypassu');
     this._updateIndicators();
     this._updateCountdown();
-    if(this._modal==='settings'){this._updateSettingsDiagnostics();this._updateFilterPanel();this._updateAlarmPanel();}
+    if(this._modal==='settings'){this._updateSettingsDiagnostics();this._updateFilterPanel();this._updateAlarmPanel();this._updateModeSettings();}
+  }
+  _updateVisibility(active){
+    const root=this.shadowRoot;
+    for(const key of Object.keys(REQ_BUTTON_UI)){
+      const b=root.querySelector(`.wrap [data-action="${key}"]`);if(!b)continue;
+      b.classList.add('req040-hidden');b.hidden=!this._buttonVisible(key);
+      const info=root.querySelector(`[data-readonly="${key}"]`);if(info)info.hidden=!b.hidden;
+    }
+    const modes=root.querySelector('.modes');
+    const count=[...modes.querySelectorAll('.btn')].filter(x=>!x.hidden).length;
+    modes.classList.toggle('req040-custom',count!==4);
+    root.querySelector('.top').classList.toggle('req040-no-power',!this._buttonVisible('power'));
+  }
+  _updateModeSummary(mode,active,status,on,offline){
+    const el=this.shadowRoot.querySelector('[data-mode-summary]');if(!el)return;
+    const temp=Object.hasOwn(REQ_MODE_UI,active),hidden=active&&!this._buttonVisible(active);
+    const protect=this._state(this._reqSelection?.byKey?.ochrona_przed_zamarzaniem)==='on';
+    const otherTemp=['Szybkie grzanie','Szybkie chłodzenie'].includes(mode);
+    const holidayFallback=active==='holiday'&&!this._buttonVisible('auto')&&!this._buttonVisible('manual');
+    const show=on&&!offline&&(active==='holiday'?(holidayFallback||protect):(temp||hidden||otherTemp||status.active||protect));
+    el.hidden=!show;if(!show)return;
+    let html=active==='holiday'?'':`<span>Tryb: <strong>${this._esc(mode)}</strong></span>`;
+    if(protect)html+='<span>· Ochrona przed zamarzaniem</span>';
+    if(temp&&active!=='holiday'&&this._modeProfileReady())html+=`<button class="btn" data-action="stop-mode" data-mode="${active}">Zakończ tryb</button>`;
+    else if(temp&&active!=='holiday')html+='<span>Indywidualne zakończenie: użyj aplikacji REQNET.</span>';
+    if(holidayFallback)html+='<button class="btn" data-action="auto">Automatyczny</button><button class="btn" data-action="manual">Ręczny</button>';
+    else if(hidden&&active!=='holiday')html+='<button class="btn" data-action="auto">Automatyczny</button><button class="btn" data-action="manual">Ręczny</button>';
+    if(el.innerHTML!==html)el.innerHTML=html;
   }
   _updateIndicators(){
     const read=(id)=>this._valid(id)?Number(this._state(id)):NaN;
@@ -899,31 +1062,55 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const outputs=[this.shadowRoot.querySelector('[data-air-countdown]'),
                    this.shadowRoot.querySelector('[data-air-countdown-mobile]')].filter(Boolean);
     if(!outputs.length)return;
-    const hide=()=>{for(const el of outputs){el.hidden=true;el.textContent='';}};
-    if(this._mode()!=='Przewietrzanie' || !this._isOn() || this._commOffline()){
-      hide();return;
-    }
-    const entityId=this._reqSelection?.byKey?.przewietrzanie_pozostalo_sekund;
-    const entity=entityId && this._hass?.states?.[entityId];
-    const remainingAtSample=Number(entity?.state);
-    const timestamp=Date.parse(entity?.attributes?.reqnet_sample_utc || '');
-    if(!entity || !Number.isFinite(remainingAtSample) || remainingAtSample<0 ||
-       !Number.isFinite(timestamp)){
-      hide();return;
-    }
-    // Interpolate only from the last device-reported minutes/seconds.
-    // If the last response is stale, do not invent a remaining duration.
-    const elapsed=(Date.now()-timestamp)/1000;
-    if(elapsed < -10 || elapsed > 150){hide();return;}
-    const remaining=Math.max(0,Math.ceil(remainingAtSample-Math.max(0,elapsed)));
-    if(!remaining){hide();return;}
-    const mm=String(Math.floor(remaining/60)).padStart(2,'0');
-    const ss=String(remaining%60).padStart(2,'0');
-    const full=`Przewietrzanie · pozostało ok. ${mm}:${ss}`;
+    const hide=()=>{for(const el of outputs){el.hidden=true;el.textContent='';el.removeAttribute('aria-label');}};
+    const mode=this._mode();
+    if(this._commOffline()||(!this._isOn()&&mode!=='Urlop')) {hide();return;}
+    let full='', mobileLabel='', mobileValue='';
+    if(mode==='Urlop'){
+      const timer=this._diagnostics()?.attributes?.reqnet_holiday_timer;
+      if(timer?.known===true&&typeof timer.ends_at==='string'){
+        const end=Date.parse(timer.ends_at);
+        if(!Number.isFinite(end)){hide();return;}
+        const remaining=Math.max(0,Math.ceil((end-Date.now())/1000));
+        if(timer.auto_stop_attempted){
+          const result=timer.auto_stop_result;
+          full=result==='not_sent'?'Urlop · upłynął czas, ale nie wysłano zakończenia — sprawdź centralę':
+            result==='unconfirmed'?'Urlop · zakończenie wysłane, brak potwierdzenia':
+            'Urlop · kończenie trybu…';
+          mobileLabel='Urlop';mobileValue=result==='not_sent'?'sprawdź':result==='unconfirmed'?'sprawdź':'…';
+        }else if(remaining===0){
+          full='Urlop · kończenie trybu…';mobileLabel='Urlop';mobileValue='…';
+        }else if(remaining>=86400){
+          const days=Math.ceil(remaining/86400), mod10=days%10, mod100=days%100;
+          const noun=days===1?'dzień':(mod10>=2&&mod10<=4&&(mod100<12||mod100>14)?'dni':'dni');
+          full=`Urlop · pozostało ${days} ${noun}`;mobileLabel='Urlop';mobileValue=`${days} ${noun}`;
+        }else{
+          const h=String(Math.floor(remaining/3600)).padStart(2,'0');
+          const m=String(Math.floor((remaining%3600)/60)).padStart(2,'0');
+          const sec=String(remaining%60).padStart(2,'0');
+          full=`Urlop · pozostało ${h}:${m}:${sec}`;mobileLabel='Urlop';mobileValue=`${h}:${m}:${sec}`;
+        }
+      }else{
+        full='Urlop · czas rozpoczęcia nieznany — automatyczne zakończenie niedostępne';
+        mobileLabel='Urlop';mobileValue='czas ?';
+      }
+    }else if(['Przewietrzanie','Oczyszczanie','Kominek'].includes(mode)){
+      const entityId=mode==='Przewietrzanie'?this._reqSelection?.byKey?.przewietrzanie_pozostalo_sekund:this._reqSelection?.byKey?.tryb_nadrzedny_pozostalo_sekund;
+      const entity=entityId&&this._hass?.states?.[entityId];
+      const remainingAtSample=Number(entity?.state);
+      const timestamp=Date.parse(entity?.attributes?.reqnet_sample_utc||'');
+      if(!entity||!Number.isFinite(remainingAtSample)||remainingAtSample<0||!Number.isFinite(timestamp)) {hide();return;}
+      const elapsed=(Date.now()-timestamp)/1000;
+      if(elapsed < -10 || elapsed > 150){hide();return;}
+      const remaining=Math.max(0,Math.ceil(remainingAtSample-Math.max(0,elapsed)));
+      if(!remaining){hide();return;}
+      const mm=String(Math.floor(remaining/60)).padStart(2,'0');
+      const ss=String(remaining%60).padStart(2,'0');
+      full=`${mode} · pozostało ok. ${mm}:${ss}`;mobileLabel=mode;mobileValue=`${mm}:${ss}`;
+    }else{hide();return;}
     const pc=outputs[0],mobile=outputs[1];
-    if(pc){pc.textContent=full;pc.hidden=false;}
-    if(mobile){mobile.innerHTML=`<span class="airing-short-label">Przewietrzanie</span><strong>${mm}:${ss}</strong>`;
-      mobile.setAttribute('aria-label', full);mobile.hidden=false;}
+    if(pc){pc.textContent=full;pc.hidden=false;pc.setAttribute('aria-label',full);}
+    if(mobile){mobile.innerHTML=`<span class="airing-short-label">${this._esc(mobileLabel)}</span><strong>${this._esc(mobileValue)}</strong>`;mobile.setAttribute('aria-label',full);mobile.hidden=false;}
   }
   async _call(domain,service,data={}){
     if(this._busy)return;
@@ -946,8 +1133,12 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     }
   }
   _error(msg){this._lastError=String(msg);const el=this.shadowRoot.querySelector('.dialog .error');if(el)el.textContent=msg;else console.error('Rekuperator:',msg);this._update();}
+  _dismissDialog(){
+    if(this._modal==='alarm-detail'){this._act('alarm-detail-close');return;}
+    this._act('close');
+  }
   _close(){this._haAlarmRequest++;if(this._haAlarmResult?.loading)this._haAlarmResult=null;this._historyRequest++;this._historyEntity=null;this._modal=null;this._draft={};this.shadowRoot.querySelector('#modal-root').innerHTML='';}
-  _show(title,body,confirmLabel='Zatwierdź',confirmAction='confirm'){this._modal=confirmAction;this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog" role="dialog" aria-modal="true" aria-label="${this._esc(title)}"><h2>${this._esc(title)}</h2>${body}<div class="error" role="alert"></div><div class="dialog-actions"><button class="btn" data-action="close">Anuluj</button><button class="btn primary" data-action="${confirmAction}">${this._esc(confirmLabel)}</button></div></section></div>`;}
+  _show(title,body,confirmLabel='Zatwierdź',confirmAction='confirm'){this._modal=confirmAction;this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog" role="dialog" aria-modal="true" aria-label="${this._esc(title)}"><header class="req042-dialog-head"><h2>${this._esc(title)}</h2><button type="button" class="req042-x" data-action="dismiss-dialog" aria-label="Zamknij">×</button></header><div class="req042-scroll">${body}<div class="error" role="alert"></div></div><div class="dialog-actions"><button class="btn" data-action="close">Anuluj</button><button class="btn primary" data-action="${confirmAction}">${this._esc(confirmLabel)}</button></div></section></div>`;this.shadowRoot.querySelector('.req042-x')?.focus({preventScroll:true});}
   _checkNumber(key,min,max,step=1){const n=Number(this._draft[key]);if(!Number.isFinite(n)||this._draft[key]===''||n<min||n>max||Math.abs((n-min)/step-Math.round((n-min)/step))>1e-6){this._error(`Nieprawidłowa wartość: ${key}. Dozwolone ${min}–${max}, krok ${step}.`);return null;}return n;}
   _filterSectionHtml(){
     const field=(key,label,min,max)=>`<div><label class="filter-edit-label" for="filter-${key}">${label} (dni)</label><div class="filter-edit-row"><button type="button" class="btn" data-action="filter-step" data-key="${key}" data-delta="-1" aria-label="Zmniejsz: ${label}">−</button><input id="filter-${key}" data-filter-input="${key}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1"/><button type="button" class="btn" data-action="filter-step" data-key="${key}" data-delta="1" aria-label="Zwiększ: ${label}">+</button></div></div>`;
@@ -1054,7 +1245,7 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     let specs=({1:[temps[1]],2:[temps[2]],3:[temps[0]],4:[temps[3]],9:[temps[2],temps[0]],10:[humidity,temps[0]],11:temps,12:[humidity],13:[['CO₂','co2','ppm']],25:[temps[0]],26:[['Dni do wymiany','dni_do_wymiany_filtrow','dni']],27:[['Dni do wymiany','dni_do_wymiany_filtrow','dni']],28:temps})[code]||([]);
     if(code>=18&&code<=24&&code!==19)specs=flows;
     const rows=specs.map(([label,key,unit])=>[label,this._fmt('sensor.rekuperator_'+key,unit,unit==='°C'?1:0)]);
-    if([11,25].includes(code)){const state=this._state('binary_sensor.rekuperator_grzalka_wstepna');rows.push(['Nagrzewnica wstępna',state==='on'?'Aktywna':state==='off'?'Nieaktywna':'—']);}
+    if([11,25].includes(code)){const state=this._state('binary_sensor.rekuperator_grzalka_wstepna');rows.push(['Nagrzewnica wstępna',state==='on'?'Aktywna':state==='off'?'Nieaktywna':'—']);const protection=this._state(this._reqSelection?.byKey?.ochrona_przed_zamarzaniem);if(code===11&&protection!==undefined)rows.push(['Stan ochrony [73]',protection==='on'?'Aktywna':protection==='off'?'Nieaktywna':'—']);}
     if([26,27].includes(code)){const f=this._filterSettings();rows.push(['Cykl wymiany',f.fresh?`${f.cycle} dni`:'—']);}
     if(code===28)rows.push(['Bypass',this._value('sensor.rekuperator_stan_bypassu')]);
     return rows;
@@ -1069,17 +1260,17 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const time=historic&&item.key?`<p class="settings-muted">Historia Home Assistant — czas obserwacji HA, nie zegar centrali.</p>${this._haAlarmTimes(item)}`:historic?`<p class="settings-muted">Czas zdarzenia wg zegara centrali: ${this._esc(String(item.device_time??'—').replace('T',' '))}. Kategoria historyczna nieustalona.</p>`:'<p class="settings-muted">Kod zgłoszony przez centralę w chwili otwarcia. Możliwe przyczyny nie są pewną diagnozą.</p>';
     const reads=context.length?`<h3>Odczyty w chwili otwarcia okna</h3><p class="settings-muted">Bieżące wartości, nie pomiar z chwili wystąpienia błędu.</p>${context.map(([label,value])=>`<div class="settings-item"><span>${this._esc(label)}</span><strong>${this._esc(value)}</strong></div>`).join('')}`:'';
     this._modal='alarm-detail';this._alarmReturnSettings=back;
-    this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog settings-dialog alarm-detail" role="dialog" aria-modal="true" aria-label="${this._esc(title)}"><h2>${this._esc(title)}</h2>${time}${fields.map(([label,key])=>`<h3>${label}</h3><p>${this._esc(detail[key])}</p>`).join('')}${reads}<details><summary>Informacje dla instalatora</summary><p>${this._esc(detail.installer_advice)}</p></details><div class="dialog-actions"><button type="button" class="btn primary" data-action="alarm-detail-close">${back?'Wróć':'Zamknij'}</button></div></section></div>`;
+    this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog settings-dialog alarm-detail" role="dialog" aria-modal="true" aria-label="${this._esc(title)}"><header class="req042-dialog-head"><h2>${this._esc(title)}</h2><button type="button" class="req042-x" data-action="dismiss-dialog" aria-label="Zamknij">×</button></header><div class="req042-scroll">${time}${fields.map(([label,key])=>`<h3>${label}</h3><p>${this._esc(detail[key])}</p>`).join('')}${reads}<details><summary>Informacje dla instalatora</summary><p>${this._esc(detail.installer_advice)}</p></details></div><div class="dialog-actions"><button type="button" class="btn primary" data-action="alarm-detail-close">${back?'Wróć':'Zamknij'}</button></div></section></div>`;
     this.shadowRoot.querySelector('[data-action="alarm-detail-close"]').focus();
   }
   _alarmSectionHtml(){
-    return `<button type="button" class="settings-accordion settings-filter-accordion" data-action="settings-alarms-toggle" aria-expanded="${this._alarmsExpanded}" aria-controls="settings-alarms"><span>Alarmy i komunikaty</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-alarms" class="settings-accordion-content" ${this._alarmsExpanded?'':'hidden'}><div class="settings-filters-body"><div data-alarm-current></div><div class="filter-config-divider"></div><strong>Historia centrali</strong><div data-alarm-history role="status"></div><button type="button" class="btn" data-action="refresh-message-history">Odśwież historię</button><div class="filter-config-divider"></div><strong>Historia Home Assistant</strong><p class="settings-muted">Zdarzenia zaobserwowane przez HA. Dostępność zależy od Recorder i jego retencji. Przerwa danych nie oznacza ustąpienia.</p><div class="history-controls" data-ha-alarm-ranges>${[1,7,30].map(d=>`<button type="button" class="btn ${this._haAlarmDays===d?'primary':''}" data-action="ha-alarm-range" data-days="${d}" aria-pressed="${this._haAlarmDays===d}">${d} ${d===1?'dzień':'dni'}</button>`).join('')}</div><div data-ha-alarm-history aria-live="polite"></div><button type="button" class="btn" data-action="ha-alarm-refresh">Odśwież historię HA</button></div></div>`;
+    return `<button type="button" class="settings-accordion settings-filter-accordion" data-action="settings-alarms-toggle" aria-expanded="${this._alarmsExpanded}" aria-controls="settings-alarms"><span>Alarmy i komunikaty</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-alarms" class="settings-accordion-content" ${this._alarmsExpanded?'':'hidden'}><div class="settings-filters-body"><div data-alarm-current></div><div class="req042-tabs"><button class="btn" data-action="alarm-history-tab" data-tab="device">Historia centrali</button><button class="btn" data-action="alarm-history-tab" data-tab="ha">Historia HA</button></div><section data-history-tab="device"><strong>Historia centrali</strong><div data-alarm-history role="status"></div><button type="button" class="btn" data-action="refresh-message-history">Odśwież historię</button></section><section data-history-tab="ha"><strong>Historia Home Assistant</strong><p class="settings-muted">Zdarzenia zaobserwowane przez HA. Dostępność zależy od Recorder i jego retencji. Przerwa danych nie oznacza ustąpienia.</p><div class="req043-history-head"><span class="settings-muted" data-ha-options-summary></span><button type="button" class="btn" data-action="ha-options-toggle" aria-expanded="${this._historyOptionsOpen}" aria-controls="ha-history-options">⚙ Ustawienia historii</button></div><div id="ha-history-options" class="req043-history-options" ${this._historyOptionsOpen?'':'hidden'}><label>Okres</label><div class="history-controls" data-ha-alarm-ranges>${[1,7,30].map(d=>`<button type="button" class="btn ${this._haAlarmDays===d?'primary':''}" data-action="ha-alarm-range" data-days="${d}" aria-pressed="${this._haAlarmDays===d}">${d} ${d===1?'dzień':'dni'}</button>`).join('')}</div><label>Kategoria</label><div class="history-controls" data-ha-filter-controls>${[['all','Wszystko'],['error_code','Błędy'],['message_code','Komunikaty']].map(([v,l])=>`<button type="button" class="btn" data-action="ha-alarm-filter" data-filter="${v}">${l}</button>`).join('')}</div><label>Widok</label><div class="history-controls"><button class="btn" data-action="ha-alarm-view" data-view="group">Grupowany</button><button class="btn" data-action="ha-alarm-view" data-view="detail">Szczegółowy</button></div><div data-ha-gap-label>Przerwa grupowania</div><div class="history-controls" data-ha-gap-controls>${[5,10,30,60].map(g=>`<button class="btn" data-action="ha-alarm-gap" data-gap="${g}">${g} s</button>`).join('')}</div></div><div data-ha-alarm-history aria-live="polite"></div><button type="button" class="btn" data-action="ha-alarm-refresh">Odśwież historię HA</button></section></div></div>`;
   }
   _updateAlarmPanel(){
     const panel=this.shadowRoot.querySelector('#settings-alarms');if(!panel)return;
     const diag=this._diagnostics(), attr=diag?.attributes||{}, status=attr.reqnet_message_history_status;
     const live=this._alarmCodes();
-    const currentHtml=live.map(x=>`<div class="settings-item"><span>${this._esc(x.title)}</span><strong class="${x.code>0?'settings-warn':''}">${x.code>0?`<button type="button" class="alarm-link" data-action="alarm-detail" data-alarm-key="${x.key}">${this._esc(`${x.code} — ${x.label}`)}</button>`:this._esc(x.code===null?x.label:'Brak (0)')}</strong></div>`).join('');
+    const currentHtml=live.map(x=>`<div class="settings-item"><span>${this._esc(x.title)}</span><strong class="${x.code>0?(x.key==='error_code'?'req043-error':'req043-message'):''}">${x.code>0?`<button type="button" class="alarm-link" data-action="alarm-detail" data-alarm-key="${x.key}">${this._esc(`${x.code} — ${x.label}`)}</button>`:this._esc(x.code===null?x.label:'Brak (0)')}</strong></div>`).join('');
     const currentEl=panel.querySelector('[data-alarm-current]');if(currentEl.innerHTML!==currentHtml)currentEl.innerHTML=currentHtml;
     const result=attr.reqnet_message_history, rows=Array.isArray(result?.rows)?result.rows.slice(0,15):[];
     const received=status==='received';
@@ -1092,6 +1283,8 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
       else body+=rows.map((row,i)=>`<div class="settings-item"><span>${this._esc(String(row?.device_time??'—').replace('T',' '))}</span><strong><button type="button" class="alarm-link" data-action="alarm-history-detail" data-row="${i}">${this._esc(row?.code??'—')} — ${this._esc(row?.label??'Nieznany kod')}</button></strong></div>`).join('');
     }
     const historyEl=panel.querySelector('[data-alarm-history]');if(historyEl.innerHTML!==body)historyEl.innerHTML=body;
+    for(const tab of panel.querySelectorAll('[data-history-tab]'))tab.hidden=tab.dataset.historyTab!==this._alarmHistoryTab;
+    for(const button of panel.querySelectorAll('[data-action="alarm-history-tab"]')){const active=button.dataset.tab===this._alarmHistoryTab;button.classList.toggle('primary',active);button.setAttribute('aria-pressed',String(active));}
     this._updateHaAlarmPanel(panel);
     panel.querySelector('[data-action="refresh-message-history"]').disabled=!this._reqSelection?.ready||!this._resolvedEntryId||diag?.state!=='Połączono'||status==='pending';
   }
@@ -1099,14 +1292,24 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
     const s=this._reqSelection;return JSON.stringify([s?.entryId,s?.byKey?.error_code,s?.byKey?.message_code]);
   }
   _haAlarmTime(t){return Number.isFinite(t)?new Date(t).toLocaleString('pl-PL'):'—';}
+  _haAlarmDuration(sec){
+    if(!Number.isFinite(sec)||sec<0)return '—';
+    sec=Math.floor(sec);
+    return `${Math.floor(sec/3600)} godz. ${Math.floor(sec%3600/60)} min ${sec%60} s`;
+  }
   _haAlarmTimes(e){
     const status={cleared:'Ustąpienie (kod 0)',changed:'Zmiana na inny kod',gap:'Przerwa danych — dalszy stan nieznany',open:'Aktywny na koniec odczytu',uncertain:'Dalszy stan nieustalony'}[e.status];
     let duration='Nieustalony';
     if(e.startKnown&&Number.isFinite(e.end)){
-      const sec=Math.max(0,Math.floor((e.end-e.start)/1000));duration=`${Math.floor(sec/3600)} godz. ${Math.floor(sec%3600/60)} min ${sec%60} s`;
+      const sec=Math.max(0,Math.floor((e.end-e.start)/1000));duration=this._haAlarmDuration(sec);
     }
     const rows=[[e.startKnown?'Wystąpienie (HA)':'Pierwsza obserwacja w zakresie',this._haAlarmTime(e.start)],['Zakończenie obserwacji',Number.isFinite(e.end)?this._haAlarmTime(e.end):Number.isFinite(e.gap)?`${this._haAlarmTime(e.gap)} (przerwa)`:'—'],['Czas trwania',duration],['Stan',status]];
     return rows.map(([l,v])=>`<div class="settings-item"><span>${this._esc(l)}</span><strong>${this._esc(v)}</strong></div>`).join('');
+  }
+  _groupDetails(group,link){
+    const pages=Math.ceil(group.length/25);this._groupPage=Math.min(Math.max(0,this._groupPage),pages-1);
+    const body=group.slice().reverse().slice(this._groupPage*25,this._groupPage*25+25).map(e=>`<div class="ha-alarm-child">${link(e)}${this._haAlarmTimes(e)}</div>`).join('');
+    return `<div class="settings-muted">Okresy grupy · strona ${this._groupPage+1}/${pages}</div>${body}${pages>1?`<div class="history-controls"><button class="btn" data-action="ha-alarm-group-page" data-delta="-1" ${this._groupPage===0?'disabled':''}>Poprzednie</button><button class="btn" data-action="ha-alarm-group-page" data-delta="1" ${this._groupPage>=pages-1?'disabled':''}>Następne</button></div>`:''}`;
   }
   _updateHaAlarmPanel(panel){
     const out=panel.querySelector('[data-ha-alarm-history]');if(!out)return;
@@ -1122,19 +1325,37 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
         else if(src.first>r.start)html+=`<p class="settings-muted">${name}: pierwsze dostępne dane ${this._esc(this._haAlarmTime(src.first))}.</p>`;
       }
       if(!r.rows.length&&r.sources.some(x=>x.samples))html+='<p class="settings-muted">Brak dodatnich kodów w dostępnych danych.</p>';
-      const count=r.rows.length,pages=Math.max(1,Math.ceil(count/25));this._haAlarmPage=Math.min(this._haAlarmPage,pages-1);
-      if(count)html+=`<p class="settings-muted">Zaobserwowane okresy: ${count} · Strona ${this._haAlarmPage+1}/${pages}</p>`;
-      html+=r.rows.slice(this._haAlarmPage*25,this._haAlarmPage*25+25).map((e,i)=>`<div class="ha-alarm-event"><button type="button" class="alarm-link ${e.key==='error_code'?'settings-warn':''}" data-action="ha-alarm-detail" data-row="${this._haAlarmPage*25+i}">${this._esc(`${e.key==='error_code'?'Błąd':'Komunikat'} ${e.code} — ${(REQ_ALARM_DETAILS[e.code]||REQ_UNKNOWN_ALARM).label}`)}</button>${this._haAlarmTimes(e)}</div>`).join('');
+      const filtered=r.rows.filter(e=>this._haAlarmFilter==='all'||e.key===this._haAlarmFilter);
+      const groups=this._haAlarmGrouped?reqGroupAlarmEpisodes(filtered,this._haAlarmGap):filtered.map(e=>[e]);
+      const count=groups.length,pages=Math.max(1,Math.ceil(count/25));this._haAlarmPage=Math.min(this._haAlarmPage,pages-1);
+      if(count)html+=`<p class="settings-muted">Zaobserwowane okresy: ${filtered.length}${this._haAlarmGrouped?` · Grupy: ${count} (przerwy do ${this._haAlarmGap} s)`:''} · Strona ${this._haAlarmPage+1}/${pages}</p>`;
+      else if(r.rows.length)html+='<p class="settings-muted">Brak wpisów w wybranej kategorii.</p>';
+      const indices=new Map(r.rows.map((e,i)=>[e,i]));
+      const link=e=>`<button type="button" class="alarm-link ${e.key==='error_code'?'req043-error':'req043-message'}" data-action="ha-alarm-detail" data-row="${indices.get(e)}">${this._esc(`${e.key==='error_code'?'Błąd':'Komunikat'} ${e.code} — ${(REQ_ALARM_DETAILS[e.code]||REQ_UNKNOWN_ALARM).label}`)}</button>`;
+      html+=groups.slice(this._haAlarmPage*25,this._haAlarmPage*25+25).map(group=>{
+        const first=group[0],last=group.at(-1);
+        if(group.length===1)return `<div class="ha-alarm-event">${link(first)}${this._haAlarmGrouped?`<details><summary>${this._esc(this._haAlarmTime(first.start))} · ${first.status==='cleared'?'kod 0':first.status==='open'?'aktywny':'stan niepewny'}</summary>${this._haAlarmTimes(first)}</details>`:this._haAlarmTimes(first)}</div>`;
+        const known=group.every(e=>e.startKnown&&Number.isFinite(e.end));
+        const active=known?Math.floor(group.reduce((sum,e)=>sum+e.end-e.start,0)/1000):null;
+        const span=first.startKnown&&Number.isFinite(last.end)?Math.floor((last.end-first.start)/1000):null;
+        return `<div class="ha-alarm-event req040-group"><strong class="${first.key==='error_code'?'req043-error':'req043-message'}">${this._esc(`${first.key==='error_code'?'Błąd':'Komunikat'} ${first.code} — ${(REQ_ALARM_DETAILS[first.code]||REQ_UNKNOWN_ALARM).label}`)}</strong><p class="req042-group-summary">${this._esc(this._haAlarmTime(first.start))} – ${this._esc(this._haAlarmTime(last.end))} · ${group.length} okresów · ${span===null?'czas nieustalony':this._haAlarmDuration(span)+' rozpiętości'}</p><div class="req042-group-expanded" ${this._groupOpen===indices.get(first)?'':'hidden'}><div class="settings-item"><span>Okresy / krótkie przerwy</span><strong>${group.length} / ${group.length-1}</strong></div><div class="settings-item"><span>Pierwsza obserwacja</span><strong>${this._esc(this._haAlarmTime(first.start))}</strong></div><div class="settings-item"><span>Ostatnie zakończenie</span><strong>${this._esc(this._haAlarmTime(last.end))}</strong></div><div class="settings-item"><span>Rozpiętość / suma aktywności</span><strong>${this._haAlarmDuration(span)} / ${this._haAlarmDuration(active)}</strong></div><p class="settings-muted">Grupa obserwacji, nie ciągła awaria. Ostatni okres: ${last.status==='cleared'?'zaobserwowano 0':last.status==='open'?'aktywny na koniec odczytu':'stan niepewny lub zmieniony'}.</p></div><button class="btn" data-action="ha-alarm-group-toggle" data-group="${indices.get(first)}" aria-expanded="${this._groupOpen===indices.get(first)}">${this._groupOpen===indices.get(first)?'Zwiń':'Pokaż'} ${group.length} okresów</button>${this._groupOpen===indices.get(first)?this._groupDetails(group,link):''}</div>`;
+      }).join('');
       if(pages>1)html+=`<div class="history-controls"><button type="button" class="btn" data-action="ha-alarm-page" data-delta="-1" ${this._haAlarmPage===0?'disabled':''}>Poprzednie</button><button type="button" class="btn" data-action="ha-alarm-page" data-delta="1" ${this._haAlarmPage+1>=pages?'disabled':''}>Następne</button></div>`;
     }
-    if(out.innerHTML!==html)out.innerHTML=html;
+    if(out._req040Html!==html){out.innerHTML=html;out._req040Html=html;}
+    for(const b of panel.querySelectorAll('[data-action="ha-alarm-filter"],[data-action="ha-alarm-view"],[data-action="ha-alarm-gap"]')){
+      const active=b.dataset.filter===this._haAlarmFilter||b.dataset.view===(this._haAlarmGrouped?'group':'detail')||Number(b.dataset.gap)===this._haAlarmGap;
+      b.classList.toggle('primary',active);b.setAttribute('aria-pressed',String(active));
+    }
+    panel.querySelector('[data-ha-gap-controls]').hidden=!this._haAlarmGrouped;panel.querySelector('[data-ha-gap-label]').hidden=!this._haAlarmGrouped;panel.querySelector('#ha-history-options').hidden=!this._historyOptionsOpen;
+    const opt=panel.querySelector('[data-action="ha-options-toggle"]');opt.textContent=`⚙ Ustawienia historii ${this._historyOptionsOpen?'▴':'▾'}`;panel.querySelector('[data-ha-options-summary]').textContent=`${this._haAlarmDays} ${this._haAlarmDays===1?'dzień':'dni'} · ${{all:'Wszystko',error_code:'Błędy',message_code:'Komunikaty'}[this._haAlarmFilter]} · ${this._haAlarmGrouped?'Grupowany · '+this._haAlarmGap+' s':'Szczegółowy'}`;opt.setAttribute('aria-expanded',String(this._historyOptionsOpen));
     panel.querySelector('[data-action="ha-alarm-refresh"]').disabled=!!r?.loading||!this._reqSelection?.entryId;
     for(const b of panel.querySelectorAll('[data-action="ha-alarm-range"]')){const active=Number(b.dataset.days)===this._haAlarmDays;b.classList.toggle('primary',active);b.setAttribute('aria-pressed',String(active));}
   }
   async _requestHaAlarmHistory(){
     const req=++this._haAlarmRequest, identity=this._haAlarmIdentity(), hass=this._hass, selection=this._reqSelection;
     const end=Date.now(),start=end-this._haAlarmDays*86400000;
-    this._haAlarmPage=0;this._haAlarmResult={loading:true};this._updateAlarmPanel();
+    this._haAlarmPage=0;this._groupOpen=null;this._groupPage=0;this._haAlarmResult={loading:true};this._updateAlarmPanel();
     const sources=await Promise.all(['error_code','message_code'].map(async key=>{
       try{
         const id=selection?.byKey?.[key],state=hass?.states?.[id];
@@ -1198,29 +1419,158 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
   }
   _updateSettingsDiagnostics(){
     const el=this.shadowRoot.querySelector('[data-settings-diagnostics]');
-    if(el)el.innerHTML=this._settingsDiagnosticsHtml();
+    if(el){const per=this._diagnostics()?.attributes?.reqnet_peripherals;const extra=per?`<p class="settings-muted">Nagrzewnica / chłodnica kanałowa — surowe pola [45]/[47]: ${this._esc(per.heater_config_raw??'—')} / ${this._esc(per.cooler_config_raw??'—')}. Nie potwierdzają fizycznej obecności. Bez sterowania wyposażeniem.</p>`:'';const html=this._settingsDiagnosticsHtml()+extra;if(el.innerHTML!==html)el.innerHTML=html;}
+  }
+  _visibilitySettings(){
+    const p=this._cardPrefs(),tab=this._cardSettingsTab;
+    const tabs=`<div class="req043-card-tabs" aria-label="Ustawienia karty">${[['general','Ogólne'],['visibility','Widoczność przycisków sterujących'],['profile','Profil tego klienta'],['simulation','Test wizualizacji']].map(([v,l])=>`<button class="btn ${tab===v?'primary':''}" aria-pressed="${tab===v}" data-action="card-settings-tab" data-tab="${v}">${l}</button>`).join('')}</div>`;
+    if(tab==='general')return `${tabs}<p>Wersja karty: <strong>0.4.0</strong></p>`;
+    if(tab==='profile')return `${tabs}<h3>Profil tego klienta</h3><div class="req042-tabs">${[['auto','Automatyczny'],['pc','PC'],['android','Android']].map(([v,l])=>`<button class="btn ${this._profileOverride()===v?'primary':''}" data-action="profile-select" data-profile="${v}" aria-pressed="${this._profileOverride()===v}">${l}</button>`).join('')}</div><p class="settings-muted">Aktywny profil: ${this._profile()==='pc'?'PC':'Android'}. Wybór lokalny, niezależny od edycji widoczności.</p>`;
+    if(tab==='simulation')return `${tabs}<p>Sprawdź wygląd bypassu i grzałki bez zmiany parametrów urządzenia.</p><button type="button" class="btn" data-action="simulation">${this._simulation.enabled?'Zakończ test wizualizacji':'Test wizualizacji'}</button>`;
+    if(!p)return tabs+'<p class="settings-muted">Konfiguracja widoczności wymaga backendu 0.4.0.</p>';
+    const cell=(profile,key)=>{const v=p[profile]?.[key]===true;return `<button class="btn ${v?'primary':''}" data-action="pref-toggle" data-profile="${profile}" data-key="${key}" data-revision="${p.revision}" data-current="${v}" aria-pressed="${v}" aria-label="${REQ_BUTTON_UI[key]} ${profile}" ${this._prefsBusy?'disabled':''}>${v?'Tak':'Nie'}</button>`;};
+    return `${tabs}<h3>Widoczność przycisków sterujących</h3><p class="settings-muted">Ustawienia wspólne dla tej centrali. Bypass i temperatura komfortu: wyłączenie sterowania pozostawia odczyt. Nowe tryby wymagają zgodnego profilu urządzenia.</p><div class="req043-vis-grid"><strong>Przycisk</strong><strong>PC</strong><strong>Android</strong>${Object.entries(REQ_BUTTON_UI).map(([k,l])=>`<span>${l}</span>${cell('pc',k)}${cell('android',k)}`).join('')}</div><p class="settings-muted">Grzanie i chłodzenie: poza aktywnym sterowaniem.</p><p data-pref-notice class="settings-muted" role="status">${this._esc(this._prefsNotice)}</p>`;
+  }
+  _fireplacePreviewHtml(){
+    return `<section class="req043-flow" data-fireplace-preview aria-live="polite"></section>`;
+  }
+  _updateFireplacePreview(){
+    const el=this.shadowRoot.querySelector('[data-fireplace-preview]');if(!el)return;
+    const a=this._diagnostics()?.attributes||{}, f=a.reqnet_mode_configuration||{}, meta=a.reqnet_device_metadata;
+    const max=meta?.max_airflow;
+    const efficiency=this._draft.mode==='fireplace'?Number(this._draft.factorforthefireplace):f.factorforthefireplace;
+    const pressure=this._draft.mode==='fireplace'?Number(this._draft.factorforthehypertension):f.factorforthehypertension;
+    if(!this._modeProfileReady()||meta?.source==='conflict'||typeof max!=='number'||!Number.isFinite(max)||max<=0||!Number.isInteger(efficiency)||efficiency<30||efficiency>100||!Number.isInteger(pressure)||pressure<10||pressure>50){el.textContent='Teoretyczne nastawy przepływów — brak potwierdzonych danych do obliczeń.';return;}
+    const supply=max*efficiency/100, extract=supply*(1-pressure/100);
+    const row=(label,value,percent,cls)=>`<div class="req043-flow-row"><span>${label}</span><strong>${Math.round(value)} m³/h</strong></div><div class="req043-flow-bar ${cls}" aria-hidden="true"><span style="width:${percent}%"></span></div>`;
+    el.innerHTML=`<strong>Teoretyczne nastawy przepływów</strong>${row('Nawiew',supply,efficiency,'')}${row('Wywiew',extract,efficiency*(1-pressure/100),'extract')}<div class="req043-flow-row"><span>Różnica przepływów</span><strong>${Math.round(supply-extract)} m³/h</strong></div><p class="settings-muted">Maksymalna wydajność centrali: ${max} m³/h. Wartości z bieżącego formularza. To obliczenia, nie pomiar przepływu ani ciśnienia. Zapis dotyczy jednej edytowanej nastawy.</p>`;
+  }
+  _modeSettings(){
+    const p=this._cardPrefs();if(!p)return '';
+    const factors=this._diagnostics()?.attributes?.reqnet_mode_configuration;
+    const keys={airing:'factorfortheventilation',cleaning:'factorforthecleaning',fireplace:'factorforthefireplace',holiday:'factorfortheholiday'};
+    const summary=(key)=>Number.isInteger(factors?.[key])?`${factors[key]}%`:'—';
+    return `<button type="button" class="settings-accordion" data-action="mode-settings-toggle" aria-expanded="${this._modeSettingsExpanded}"><span>Tryby pracy</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><section class="req040-mode-list req040-hidden" ${this._modeSettingsExpanded?'':'hidden'}><p class="settings-muted">Każdy tryb ma jedno okno konfiguracji: czas domyślny zapisuje się lokalnie w HA, współczynniki osobno w centrali. Zapis współczynników wymaga włączonej centrali w trybie ręcznym lub inteligentnym, bez błędu i bez trybu współpracującego.</p><div class="req042-mode-grid">${Object.entries(REQ_MODE_UI).map(([k,v])=>`<div class="req042-mode-card"><h3>${v[0]}</h3><p class="settings-muted">${k==='holiday'?'Domyślnie':'Czas domyślny'}: <strong>${this._defaultDuration(k)} ${k==='holiday'?(this._defaultDuration(k)===1?'dzień':'dni'):v[5]}</strong>${k==='fireplace'?`<br>Wydajność: <strong>${summary(keys[k])}</strong><br>Nadciśnienie: <strong>${summary('factorforthehypertension')}</strong>`:`<br>Wydajność: <strong>${summary(keys[k])}</strong>`}</p><button class="btn" data-action="mode-edit" data-mode="${k}">Konfiguruj</button></div>`).join('')}</div></section>`;
+  }
+  _showModeEditor(mode){
+    const p=this._cardPrefs(),factors=this._diagnostics()?.attributes?.reqnet_mode_configuration||{};
+    if(!p||!Object.hasOwn(REQ_MODE_UI,mode))return;
+    const [label,,min,max,step,unit]=REQ_MODE_UI[mode],defaults=REQ_MODE_DEFAULTS[mode];
+    this._draft={mode,revision:p.revision,duration:String(this._defaultDuration(mode))};
+    const presets=mode==='holiday'?'':`<div class="presets">${[5,10,15,30,60].filter(v=>v>=min&&v<=max).map(v=>`<button type="button" class="btn preset-btn" data-action="mode-preset-time" data-value="${v}">${v} min</button>`).join('')}</div>`;
+    let body=`<p class="settings-muted">Czas domyślny jest preferencją tej karty w Home Assistant — nie wysyła polecenia do centrali.</p>${this._touchNumber(mode==='holiday'?'Domyślny czas urlopu':'Domyślny czas','duration',this._draft.duration,min,max,step,unit)}${presets}<button type="button" class="btn primary" data-action="mode-save-duration">Zapisz czas w HA</button><div class="filter-config-divider"></div>`;
+    for(const key of Object.keys(defaults.factors)){
+      const [factorLabel,lo,hi]=REQ_FACTOR_UI[key],current=factors[key];
+      if(Number.isInteger(current)){
+        this._draft[key]=String(current);this._draft[`expected_${key}`]=current;
+        body+=`<section class="req043-mode-factor"><h3>${factorLabel}</h3><p class="settings-muted">Odczyt centrali: ${current}%. Zapisuje tylko ten jeden współczynnik.</p>${this._touchNumber(factorLabel,key,current,lo,hi,5,'%')}<button type="button" class="btn" data-action="mode-save-factor" data-key="${key}" ${this._modeFactorWriteReady()?'':'disabled'}>Zapisz współczynnik w centrali</button></section>`;
+      }else{
+        this._draft[key]='';this._draft[`expected_${key}`]=null;
+        body+=`<section class="req043-mode-factor"><h3>${factorLabel}</h3><p class="settings-muted">Brak prawidłowego odczytu współczynnika. Zapis niedostępny.</p></section>`;
+      }
+    }
+    if(mode==='fireplace')body+=this._fireplacePreviewHtml();
+    body+=`<div class="filter-config-divider"></div><p class="settings-muted">Wartości początkowe pochodzą z wcześniejszych odczytów i konfiguracji użytkownika. Nie są deklaracją ustawień fabrycznych.</p><button type="button" class="btn filter-reset-btn" data-action="mode-reset" ${this._modeFactorWriteReady()?'':'disabled'}>Przywróć wartości początkowe</button><p class="settings-muted" data-mode-editor-notice role="status">${this._esc(this._modeEditorNotice)}</p>`;
+    this._show(`Ustawienia trybu — ${label}`,body,'Gotowe','mode-editor-close');
+    this._updateFireplacePreview();
+  }
+  _setModeEditorNotice(message,error=false){
+    this._modeEditorNotice=String(message||'');
+    const el=this.shadowRoot.querySelector('[data-mode-editor-notice]');
+    if(el){el.textContent=this._modeEditorNotice;el.style.color=error?'#ff9b9b':'#9ecdb8';}
+  }
+  async _saveModeEditorDuration(){
+    if(this._busy)return;
+    const mode=this._draft.mode,p=this._cardPrefs();if(!p||!Object.hasOwn(REQ_MODE_UI,mode))return;
+    const [,,min,max,step]=REQ_MODE_UI[mode],value=this._checkNumber('duration',min,max,step);if(value===null)return;
+    const entryId=this._resolvedEntryId,revision=p.revision;
+    this._busy=true;for(const b of this.shadowRoot.querySelectorAll('.dialog button'))b.disabled=true;
+    this._setModeEditorNotice('Zapisywanie preferencji w Home Assistant…');
+    try{
+      await this._hass.callService('req_rekuperator','set_card_preference',{entry_id:entryId,profile:'durations',key:mode,value,revision});
+      const until=Date.now()+8000;let saved=null;
+      while(this._resolvedEntryId===entryId&&Date.now()<until){
+        const current=this._cardPrefs();
+        if(current?.revision>revision&&current?.durations?.[mode]===value){saved=current;break;}
+        if(current?.revision>revision&&current?.durations?.[mode]!==value)throw new Error('Konflikt ustawień — odczytano inną wartość.');
+        await new Promise(resolve=>setTimeout(resolve,150));
+      }
+      if(!saved)throw new Error('Brak potwierdzenia zapisu w HA. Otwórz ustawienia ponownie.');
+      this._draft.revision=saved.revision;this._setModeEditorNotice('Czas domyślny zapisany i potwierdzony przez HA.');
+    }catch(e){this._setModeEditorNotice('Nie zapisano czasu: '+(e?.message||String(e)),true);}
+    finally{this._busy=false;const ready=this._modeFactorWriteReady();for(const b of this.shadowRoot.querySelectorAll('.dialog button'))b.disabled=['mode-save-factor','mode-reset'].includes(b.dataset.action)?!ready:false;this._update();}
+  }
+  async _saveModeEditorFactor(key){
+    if(this._busy)return;
+    const mode=this._draft.mode;if(!Object.hasOwn(REQ_MODE_DEFAULTS[mode]?.factors||{},key))return;
+    if(!this._modeFactorWriteReady()){this._setModeEditorNotice('Zapis dostępny wyłącznie przy włączonej centrali w trybie ręcznym lub inteligentnym, bez błędu.',true);return;}
+    const [,min,max]=REQ_FACTOR_UI[key],value=this._checkNumber(key,min,max,5),expected=this._draft[`expected_${key}`];
+    if(value===null)return;if(!Number.isInteger(expected)){this._setModeEditorNotice('Brak aktualnej wartości bazowej — odśwież dane.',true);return;}
+    const entryId=this._resolvedEntryId;this._busy=true;for(const b of this.shadowRoot.querySelectorAll('.dialog button'))b.disabled=true;
+    this._setModeEditorNotice('Wysyłanie jednego współczynnika i oczekiwanie na świeży odczyt…');
+    try{
+      await this._hass.callService('req_rekuperator','set_mode_factor',{entry_id:entryId,key,value,expected});
+      this._draft[`expected_${key}`]=value;this._draft[key]=String(value);
+      this._setModeEditorNotice(`Zapis ${REQ_FACTOR_UI[key][0]} = ${value}% potwierdzony świeżym odczytem centrali.`);
+      if(mode==='fireplace')this._updateFireplacePreview();
+    }catch(e){this._setModeEditorNotice('Niepotwierdzony zapis. Nie ponawiaj automatycznie; sprawdź odczyt centrali przed kolejną próbą. '+(e?.message||String(e)),true);}
+    finally{this._busy=false;const ready=this._modeFactorWriteReady();for(const b of this.shadowRoot.querySelectorAll('.dialog button'))b.disabled=['mode-save-factor','mode-reset'].includes(b.dataset.action)?!ready:false;}
+  }
+  async _savePreference(profile,key,value,revision){
+    if(this._prefsBusy||!this._resolvedEntryId||!this._cardPrefs())return;
+    const entryId=this._resolvedEntryId;this._prefsBusy=true;this._prefsNotice='Zapisywanie preferencji…';
+    if(this._modal==='settings')this._updateModeSettings();
+    try{
+      await this._hass.callService('req_rekuperator','set_card_preference',{entry_id:entryId,profile,key,value,revision});
+      // Do not invent a successful write: wait for diagnostic state readback.
+      this._prefsNotice='Oczekiwanie na odczyt zapisanych ustawień…';
+      const until=Date.now()+8000;
+      while(this._resolvedEntryId===entryId&&Date.now()<until){
+        const p=this._cardPrefs();if(p?.revision>revision&&p?.[profile]?.[key]===value){this._prefsNotice='Zapis potwierdzony przez HA.';break;}
+        if(p?.revision>revision&&p?.[profile]?.[key]!==value){this._prefsNotice='Konflikt ustawień — odczytano inną wartość.';break;}
+        await new Promise(resolve=>setTimeout(resolve,150));
+      }
+      if(this._prefsNotice.startsWith('Oczekiwanie'))this._prefsNotice='Brak potwierdzenia zapisu. Otwórz ustawienia ponownie.';
+    }catch(e){this._prefsNotice='Nie zapisano: '+(e?.message||String(e));}
+    finally{this._prefsBusy=false;if(this._resolvedEntryId===entryId&&this._modal==='settings')this._updateModeSettings();this._update();}
+  }
+  _updateModeSettings(){
+    for(const [selector,render] of [['[data-mode-settings]',()=>this._modeSettings()],['[data-visibility-settings]',()=>this._visibilitySettings()]]){
+      const el=this.shadowRoot.querySelector(selector);if(!el)continue;const html=render();if(el._req040Html!==html){const scroll=el.closest('.req042-scroll'),top=scroll?.scrollTop||0;const focused=this.shadowRoot.activeElement;const key=focused&&el.contains(focused)?focused.dataset.key:null, profile=focused?.dataset?.profile;el.innerHTML=html;el._req040Html=html;if(key){const next=[...el.querySelectorAll('[data-key]')].find(x=>x.dataset.key===key&&x.dataset.profile===profile);if(next&&!next.disabled)next.focus({preventScroll:true});}if(scroll)scroll.scrollTop=top;}
+
+    }
   }
   _showSettings(){
     this._modal='settings';
     const tab=this._settingsTab==='karta'?'karta':'rekuperator';
     const label=this._simulation.enabled?'Zakończ test wizualizacji':'Test wizualizacji';
     const section=tab==='karta'
-      ? `<section class="settings-section" id="settings-karta" role="tabpanel" aria-labelledby="settings-tab-karta"><h3>Karta</h3><p>Wersja karty: <strong>0.3.0</strong></p><p>Sprawdź wygląd bypassu i grzałki bez zmiany parametrów urządzenia.</p><button type="button" class="btn" data-action="simulation">${this._esc(label)}</button></section>`
-      : `<section class="settings-section" id="settings-rekuperator" role="tabpanel" aria-labelledby="settings-tab-rekuperator"><button type="button" class="settings-accordion" data-action="settings-info-toggle" aria-expanded="${this._deviceInfoExpanded?'true':'false'}" aria-controls="settings-info"><span>Informacje o urządzeniu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-info" class="settings-accordion-content" ${this._deviceInfoExpanded?'':'hidden'}><div data-settings-diagnostics></div></div>${this._filterSectionHtml()}${this._alarmSectionHtml()}</section>`;
-    this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog settings-dialog" role="dialog" aria-modal="true" aria-label="Ustawienia karty i rekuperatora"><h2>Ustawienia</h2><div class="settings-tabs" role="tablist" aria-label="Ustawienia"><button type="button" class="settings-tab" id="settings-tab-rekuperator" role="tab" aria-selected="${tab==='rekuperator'}" aria-controls="settings-rekuperator" data-action="settings-tab" data-settings-tab="rekuperator">Rekuperator</button><button type="button" class="settings-tab" id="settings-tab-karta" role="tab" aria-selected="${tab==='karta'}" aria-controls="settings-karta" data-action="settings-tab" data-settings-tab="karta">Karta</button></div>${section}<div class="dialog-actions"><button type="button" class="btn primary" data-action="close">Zamknij</button></div></section></div>`;
+      ? `<section class="settings-section" id="settings-karta" role="tabpanel" aria-labelledby="settings-tab-karta"><div data-visibility-settings></div></section>`
+      : `<section class="settings-section" id="settings-rekuperator" role="tabpanel" aria-labelledby="settings-tab-rekuperator"><button type="button" class="settings-accordion" data-action="settings-info-toggle" aria-expanded="${this._deviceInfoExpanded?'true':'false'}" aria-controls="settings-info"><span>Informacje o urządzeniu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div id="settings-info" class="settings-accordion-content" ${this._deviceInfoExpanded?'':'hidden'}><div data-settings-diagnostics></div></div>${this._filterSectionHtml()}<div data-mode-settings></div>${this._alarmSectionHtml()}</section>`;
+    this.shadowRoot.querySelector('#modal-root').innerHTML=`<div class="overlay"><section class="dialog settings-dialog req042-settings" role="dialog" aria-modal="true" aria-label="Ustawienia karty i rekuperatora"><header class="req042-dialog-head"><h2>Ustawienia</h2><button class="req042-x" type="button" data-action="dismiss-dialog" aria-label="Zamknij">×</button></header><div class="settings-tabs" role="tablist" aria-label="Ustawienia"><button type="button" class="settings-tab" id="settings-tab-rekuperator" role="tab" aria-selected="${tab==='rekuperator'}" aria-controls="settings-rekuperator" data-action="settings-tab" data-settings-tab="rekuperator">Rekuperator</button><button type="button" class="settings-tab" id="settings-tab-karta" role="tab" aria-selected="${tab==='karta'}" aria-controls="settings-karta" data-action="settings-tab" data-settings-tab="karta">Karta</button></div><div class="req042-scroll">${section}</div><div class="dialog-actions"><button type="button" class="btn primary" data-action="close">Zamknij</button></div></section></div>`;
     this._updateSettingsDiagnostics();
     this._updateFilterPanel();
     this._updateAlarmPanel();
+    this._updateModeSettings();
+    this.shadowRoot.querySelector('.req042-x')?.focus({preventScroll:true});
   }
   _showSimulation(){
     const button=(key,value,label)=>`<button type="button" data-action="sim-set" data-sim-key="${key}" data-sim-value="${value}" class="${String(this._simulation[key])===value?'selected':''}" aria-pressed="${String(this._simulation[key])===value}">${label}</button>`;
     this._show('Test wizualizacji',`<p class="simulation-note">TYLKO PODGLĄD — nie wysyła żadnych poleceń do rekuperatora. Odczyty pozostają prawdziwe.</p><div class="field"><label>Bypass (podgląd)</label><div class="simulation-choice">${button('bypass','false','Zamknięty')}${button('bypass','true','Otwarty')}</div></div><div class="field"><label>Grzałka (podgląd)</label><div class="simulation-choice">${button('heater','false','Wyłączona')}${button('heater','true','Włączona')}</div></div>`,'Zamknij podgląd','close');
   }
   _act(action,button){
-    if(['ha-alarm-range','ha-alarm-refresh','ha-alarm-page','ha-alarm-detail'].includes(action)){
+    if(action==='alarm-history-tab'&&this._modal==='settings'&&this._alarmsExpanded){const tab=button?.dataset?.tab;if(['device','ha'].includes(tab)){this._alarmHistoryTab=tab;this._updateAlarmPanel();}return;}
+    if(action==='ha-options-toggle'&&this._modal==='settings'&&this._alarmsExpanded){this._historyOptionsOpen=!this._historyOptionsOpen;this._updateAlarmPanel();return;}
+    if(action==='dismiss-dialog'){this._dismissDialog();return;}
+    if(['ha-alarm-range','ha-alarm-refresh','ha-alarm-page','ha-alarm-detail','ha-alarm-filter','ha-alarm-view','ha-alarm-gap','ha-alarm-group-toggle','ha-alarm-group-page'].includes(action)){
       if(this._modal!=='settings'||this._settingsTab!=='rekuperator'||!this._alarmsExpanded)return;
       if(action==='ha-alarm-range'){const days=Number(button?.dataset?.days);if([1,7,30].includes(days)){this._haAlarmDays=days;this._requestHaAlarmHistory();}}
       else if(action==='ha-alarm-refresh'){this._requestHaAlarmHistory();}
+      else if(action==='ha-alarm-filter'){if(['all','error_code','message_code'].includes(button.dataset.filter)){this._haAlarmFilter=button.dataset.filter;this._haAlarmPage=0;this._groupOpen=null;this._groupPage=0;this._updateAlarmPanel();}}
+      else if(action==='ha-alarm-view'){this._haAlarmGrouped=button.dataset.view==='group';this._haAlarmPage=0;this._groupOpen=null;this._groupPage=0;this._updateAlarmPanel();}
+      else if(action==='ha-alarm-gap'){const g=Number(button.dataset.gap);if([5,10,30,60].includes(g)){this._haAlarmGap=g;this._haAlarmPage=0;this._groupOpen=null;this._groupPage=0;this._updateAlarmPanel();}}
+      else if(action==='ha-alarm-group-toggle'){const g=Number(button.dataset.group);this._groupOpen=this._groupOpen===g?null:g;this._groupPage=0;this._updateAlarmPanel();}
+      else if(action==='ha-alarm-group-page'){const d=Number(button.dataset.delta);if([-1,1].includes(d)){this._groupPage=Math.max(0,this._groupPage+d);this._updateAlarmPanel();}}
       else if(action==='ha-alarm-page'){const d=Number(button?.dataset?.delta);if([-1,1].includes(d)){this._haAlarmPage=Math.max(0,this._haAlarmPage+d);this._updateAlarmPanel();}}
       else{const i=Number(button?.dataset?.row),e=this._haAlarmResult?.rows?.[i];if(Number.isInteger(i)&&i>=0&&e)this._showAlarmDetails(e,true);}
       return;
@@ -1240,7 +1590,7 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
       if(this._alarmReturnSettings)this._showSettings();else this._close();return;
     }
     if(action==='settings'){
-      this._settingsTab='rekuperator';this._deviceInfoExpanded=false;this._alarmsExpanded=false;this._alarmReadError='';this._filtersExpanded=false;this._filterDraft=null;this._filterResetConfirm=false;this._filterNotice='';this._filterNoticeError=false;this._showSettings();return;
+      this._settingsTab='rekuperator';this._historyOptionsOpen=false;this._deviceInfoExpanded=false;this._alarmsExpanded=false;this._alarmReadError='';this._filtersExpanded=false;this._filterDraft=null;this._filterResetConfirm=false;this._filterNotice='';this._filterNoticeError=false;this._showSettings();return;
     }
     if(action==='settings-alarms-toggle'){
       if(this._modal!=='settings'||this._settingsTab!=='rekuperator')return;
@@ -1316,6 +1666,11 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
       this._draft.minutes=String(this._snap(n,Number(r.min),Number(r.max),Number(r.step)));
       this._syncControl('minutes');return;
     }
+    if(action==='mode-preset-time'){
+      const n=Number(button?.dataset?.value),wrap=[...this.shadowRoot.querySelectorAll('[data-control]')].find(w=>w.dataset.control==='duration');
+      const r=wrap?.querySelector('input[type="range"]');if(!r||!Number.isFinite(n))return;
+      this._draft.duration=String(this._snap(n,Number(r.min),Number(r.max),Number(r.step)));this._syncControl('duration');return;
+    }
     if(action==='choose-bypass'){
       const mode=button?.dataset?.value;
       if(!['0','1','2'].includes(mode))return;
@@ -1326,22 +1681,86 @@ ha-card{min-height:0!important;height:auto;border-radius:10px;padding:9px!import
       }
       return;
     }
-    if(action==='clear-error'){this._lastError=null;this._update();return;}if(action==='close'){this._close();return;}if(action==='charts'){
+    if(action==='clear-error'){this._lastError=null;this._update();return;}if(action==='close'){if(['duration-save','factor-save','mode-editor-close'].includes(this._modal)&&!this._busy){this._showSettings();return;}this._close();return;}if(action==='charts'){
       // Nawigacja w obrębie dashboardu; docelową ścieżkę określa chart_path.
       // Wykresy to subview tego samego dashboardu — aplikacja Android nie otwiera zewnętrznej przeglądarki.
       reqNavigateToSibling('wykresy', this._config.chart_path);
       return;
     }
-    const commandActions=new Set(['power','auto','holiday','manual','airing','comfort','bypass',
+    if(action==='mode-settings-toggle'&&this._modal==='settings'){this._modeSettingsExpanded=!this._modeSettingsExpanded;this._updateModeSettings();return;}
+    if(action==='card-settings-tab'&&this._modal==='settings'){const t=button?.dataset?.tab;if(['general','visibility','profile','simulation'].includes(t)){this._cardSettingsTab=t;this._updateModeSettings();}return;}
+    if(action==='profile-select'&&this._modal==='settings'){
+      const p=button?.dataset?.profile;if(!['auto','pc','android'].includes(p))return;this._clientProfile=p;
+      try{localStorage.setItem('req040-profile-'+this._resolvedEntryId,p);}catch(e){}
+      this._update();return;
+    }
+    if(action==='pref-toggle'&&this._modal==='settings'){
+      const p=this._cardPrefs(),profile=button?.dataset?.profile,key=button?.dataset?.key;
+      if(p&&['pc','android'].includes(profile)&&Object.hasOwn(REQ_BUTTON_UI,key))this._savePreference(profile,key,button.dataset.current!=='true',Number(button.dataset.revision));return;
+    }
+    if(action==='mode-edit'&&this._modal==='settings'){
+      const mode=button?.dataset?.mode;if(!Object.hasOwn(REQ_MODE_UI,mode))return;
+      this._modeEditorNotice='';this._showModeEditor(mode);return;
+    }
+    if(action==='mode-editor-close'){this._showSettings();return;}
+    if(action==='mode-save-duration'&&this._modal==='mode-editor-close'){this._saveModeEditorDuration();return;}
+    if(action==='mode-save-factor'&&this._modal==='mode-editor-close'){
+      const key=button?.dataset?.key;if(!Object.hasOwn(REQ_FACTOR_UI,key))return;this._saveModeEditorFactor(key);return;
+    }
+    if(action==='mode-reset'&&this._modal==='mode-editor-close'){
+      if(!this._modeFactorWriteReady()){this._setModeEditorNotice('Przywracanie wymaga włączonej centrali w trybie podstawowym, bez błędu.',true);return;}
+      const mode=this._draft.mode,defaults=REQ_MODE_DEFAULTS[mode];if(!defaults)return;
+      const summary=Object.entries(defaults.factors).map(([key,value])=>`<li>${this._esc(REQ_FACTOR_UI[key][0])}: ${value}%</li>`).join('');
+      this._show('Przywrócić wartości początkowe?',`<p>Przywrócony zostanie domyślny czas (${defaults.duration} ${mode==='holiday'?'dni':'min'}) zapisany w HA oraz nastawy centrali:</p><ul>${summary}</ul><p>Każdy współczynnik zostanie wysłany osobno i musi być potwierdzony świeżym odczytem. Przy pierwszym braku potwierdzenia dalsze zapisy zostaną przerwane — bez automatycznego ponawiania.</p>`,'Przywróć','mode-reset-confirm');return;
+    }
+    if(action==='mode-reset-confirm'&&this._modal==='mode-reset-confirm'){
+      this._call('req_rekuperator','restore_mode_defaults',{entry_id:this._resolvedEntryId,mode:this._draft.mode,revision:this._draft.revision});return;
+    }
+    if(action==='duration-edit'&&this._modal==='settings'){
+      const m=button?.dataset?.mode,p=this._cardPrefs();if(!p||!Object.hasOwn(REQ_MODE_UI,m))return;
+      const [label,,min,max,step,unit]=REQ_MODE_UI[m];this._draft={mode:m,revision:p.revision};
+      this._show('Domyślny czas — '+label,this._touchNumber(label,'duration',this._defaultDuration(m),min,max,step,unit),'Zapisz w HA','duration-save');return;
+    }
+    if(action==='duration-save'&&this._modal==='duration-save'){
+      const m=this._draft.mode;if(!Object.hasOwn(REQ_MODE_UI,m))return;const [,,min,max,step]=REQ_MODE_UI[m];const v=this._checkNumber('duration',min,max,step);if(v===null)return;
+      const rev=this._draft.revision;this._showSettings();this._savePreference('durations',m,v,rev);return;
+    }
+    if(action==='factor-edit'&&this._modal==='settings'){
+      const key=button?.dataset?.key, v=this._diagnostics()?.attributes?.reqnet_mode_configuration?.[key];
+      if(!this._modeProfileReady()||!Object.hasOwn(REQ_FACTOR_UI,key)||!Number.isInteger(v))return;
+      const [label,min,max]=REQ_FACTOR_UI[key];this._draft={factorKey:key,expected:v};
+      this._show('Współczynnik — '+label,`<p>Aktualnie ${v}%. Zapis zmieni jeden współczynnik centrali. ${key==='factorforthehypertension'||key==='factorforthefireplace'?'Zmiana wpływa na bilans powietrza; tylko dla zweryfikowanej instalacji.':''}</p>${this._touchNumber(label,'factor',v,min,max,5,'%')}${['factorforthehypertension','factorforthefireplace'].includes(key)?this._fireplacePreviewHtml():''}`,'Wyślij nastawę','factor-save');this._updateFireplacePreview();return;
+    }
+    const commandActions=new Set(['cleaning','fireplace','new-mode-confirm','stop-mode','stop-mode-confirm','factor-save','mode-save-factor','mode-reset','mode-reset-confirm','power','auto','holiday','manual','airing','comfort','bypass',
       'power-confirm','auto-confirm','holiday-confirm','manual-confirm','airing-confirm','comfort-confirm','bypass-confirm']);
     if(commandActions.has(action)&&this._commOffline()){
       this._error('Brak aktualnych danych MQTT — sterowanie nie jest dostępne.');return;
     }
     if(action==='power'){this._show(this._isOn()?'Wyłączyć rekuperator?' :'Włączyć rekuperator?','<p>Potwierdź zmianę zasilania urządzenia.</p>','Potwierdź','power-confirm');return;}
     if(action==='auto'){this._show('Tryb automatyczny','<p>Uruchomić tryb inteligentny rekuperatora?</p>','Uruchom','auto-confirm');return;}
-    if(action==='holiday'){this._show('Tryb urlopowy','<p>Włączyć tryb urlopowy?</p>','Włącz','holiday-confirm');return;}
+    if(action==='factor-save'&&this._modal==='factor-save'){
+      const key=this._draft.factorKey;if(!Object.hasOwn(REQ_FACTOR_UI,key))return;const [,min,max]=REQ_FACTOR_UI[key];const v=this._checkNumber('factor',min,max,5);if(v===null)return;
+      this._call('req_rekuperator','set_mode_factor',{entry_id:this._resolvedEntryId,key,value:v,expected:this._draft.expected});return;
+    }
+    if(action==='stop-mode'){
+      const m=button?.dataset?.mode;if(!Object.hasOwn(REQ_MODE_UI,m)||!this._modeProfileReady())return;
+      this._draft={mode:m};this._show('Zakończ '+REQ_MODE_UI[m][0],'<p>Centrala samodzielnie wybierze dalszy tryb pracy. Nie wyłączamy zasilania.</p>','Zakończ','stop-mode-confirm');return;
+    }
+    if(action==='stop-mode-confirm'&&this._modal==='stop-mode-confirm'){
+      this._call('req_rekuperator','stop_temporary_mode',{entry_id:this._resolvedEntryId,mode:this._draft.mode});return;
+    }
+    if(['cleaning','fireplace','holiday'].includes(action)&&this._modeProfileReady()){
+      const [label,,min,max,step,unit]=REQ_MODE_UI[action];this._draft={mode:action};
+      const presets=action==='holiday'?'':`<div class="presets">${[5,10,15,30,60].filter(v=>v>=min&&v<=max).map(v=>`<button type="button" class="btn preset-btn" data-action="mode-preset-time" data-value="${v}">${v} min</button>`).join('')}</div>`;
+      this._show(label,`${action==='fireplace'?'<p>Funkcja zmienia bilans wentylacji. Uruchom tylko jeśli instalacja jest do tego przystosowana.</p>':''}${this._touchNumber('Czas pracy','duration',this._defaultDuration(action),min,max,step,unit)}${presets}`,'Uruchom','new-mode-confirm');return;
+    }
+    if(action==='new-mode-confirm'&&this._modal==='new-mode-confirm'){
+      const m=this._draft.mode;if(!Object.hasOwn(REQ_MODE_UI,m))return;const [,,min,max,step]=REQ_MODE_UI[m];const v=this._checkNumber('duration',min,max,step);if(v===null)return;
+      this._call('req_rekuperator','temporary_mode',{entry_id:this._resolvedEntryId,mode:m,duration:v});return;
+    }
+    if(action==='holiday'){this._show('Tryb urlopowy' ,'<p>Włączyć tryb urlopowy?</p>','Włącz','holiday-confirm');return;}
     if(action==='manual'){const supply=Number(this._value('number.rekuperator_zadany_nawiew_reczny',150));const extract=Number(this._value('number.rekuperator_zadany_wyciag_reczny',150));this._draft={supply:String(Number.isFinite(supply)?supply:150),extract:String(Number.isFinite(extract)?extract:150)};this._show('Tryb ręczny',`<p>Nastawy zostaną wysłane dopiero po zatwierdzeniu. Nawiew i wywiew ustawiasz suwakiem lub przyciskami. Żadna zmiana nie zostanie wysłana, dopóki nie klikniesz „Wyślij nastawy”.</p>${this._touchNumber('Nawiew','supply',this._draft.supply,80,370,10,'m³/h')}${this._touchNumber('Wywiew','extract',this._draft.extract,80,370,10,'m³/h')}<button type="button" class="btn match-btn" data-action="match-flow">↔ Ustaw taką samą wydajność nawiewu i wywiewu</button>`,'Wyślij nastawy','manual-confirm');return;}
-    if(action==='airing'){const n=Number(this._config.airing_default_minutes ?? 15);this._draft={minutes:String(Number.isFinite(n)?n:15)};const min=5,max=95,step=1;this._draft.airMin=min;this._draft.airMax=max;this._draft.airStep=step;this._show('Przewietrzanie',`${this._touchNumber('Czas przewietrzania','minutes',this._draft.minutes,min,max,step,'min')}<div class="presets">${[5,10,15,30,60].filter(v=>v>=min&&v<=max&&Math.abs((v-min)/step-Math.round((v-min)/step))<1e-6).map(v=>`<button type="button" class="btn preset-btn" data-action="preset-time" data-value="${v}">${v} min</button>`).join('')}</div>`,'Uruchom','airing-confirm');return;}
+    if(action==='airing'){const n=this._cardPrefs()?this._defaultDuration('airing'):Number(this._config.airing_default_minutes??15);this._draft={minutes:String(Number.isFinite(n)?n:15)};const min=5,max=95,step=this._cardPrefs()?5:1;this._draft.airMin=min;this._draft.airMax=max;this._draft.airStep=step;this._show('Przewietrzanie',`${this._touchNumber('Czas przewietrzania','minutes',this._draft.minutes,min,max,step,'min')}<div class="presets">${[5,10,15,30,60].filter(v=>v>=min&&v<=max&&Math.abs((v-min)/step-Math.round((v-min)/step))<1e-6).map(v=>`<button type="button" class="btn preset-btn" data-action="preset-time" data-value="${v}">${v} min</button>`).join('')}</div>`,'Uruchom','airing-confirm');return;}
     if(action==='comfort'){const entity=this._hass.states['number.rekuperator_ustaw_temp_komfortu'];const n=Number(this._value('number.rekuperator_ustaw_temp_komfortu',22));this._draft={comfort:String(Number.isFinite(n)?n:22)};this._show('Temperatura komfortu',this._touchNumber('Temperatura komfortu','comfort',this._draft.comfort,Number(entity?.attributes?.min??10),Number(entity?.attributes?.max??35),Number(entity?.attributes?.step??1),'°C'),'Ustaw','comfort-confirm');return;}
     if(action==='bypass'){this._draft={bypass:'2'};this._show('Sterowanie bypassem','<p>Wybierz sposób pracy przepustnicy. Polecenie wyśle się dopiero po zatwierdzeniu.</p><div class="choice-grid"><button type="button" class="choice-btn selected" data-action="choose-bypass" data-value="2" aria-pressed="true">Automatyczny</button><button type="button" class="choice-btn" data-action="choose-bypass" data-value="1" aria-pressed="false">Otwarty ręcznie</button><button type="button" class="choice-btn" data-action="choose-bypass" data-value="0" aria-pressed="false">Zamknięty ręcznie</button></div>','Wyślij','bypass-confirm');return;}
     if(action==='power-confirm'){this._call('switch',this._isOn()?'turn_off':'turn_on',{entity_id:'switch.rekuperator_zasilanie'});return;}
@@ -1360,7 +1779,7 @@ window.customCards=window.customCards||[];window.customCards.push({type:'req-rek
 
 (()=>{
 /*
- * Rekuperator reQ 0.3.0 — wykresy Canvas (zintegrowane)
+ * Rekuperator reQ 0.4.0 — wykresy Canvas (zintegrowane)
  * Chart rendering is self-contained and does not use external charting libraries.
  * History source: Home Assistant Recorder REST API.
  * Live refresh of today's range; preserve zoom/pan while refreshing.
@@ -1368,7 +1787,7 @@ window.customCards=window.customCards||[];window.customCards.push({type:'req-rek
  * Exact Recorder state-transition overlays (no inferred/backdated bypass operation).
  */
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const RANGE_OPTIONS = ['1 dzień', '3 dni', '7 dni', '14 dni', '30 dni', '90 dni', '180 dni', '365 dni', 'Od–do'];
 const RANGE_DAYS = { '1 dzień': 1, '3 dni': 3, '7 dni': 7, '14 dni': 14, '30 dni': 30, '90 dni': 90, '180 dni': 180, '365 dni': 365 };
 const REQ_HOUR = 3600000;
@@ -1489,7 +1908,7 @@ class RekuperatorCharts extends HTMLElement {
       this._reqSelection = selection;
       this._visible.clear();this._chartData.clear();this._currentData = null;
       this._requestId++;
-      this._config.charts = this._sourceCharts.map(chart => ({...chart,series:chart.series.map(series =>
+      this._config.charts = this._sourceCharts.map(chart => ({...chart,series:chart.series.filter(series=>!series.optional||!!ReqAdapter.resolve(series.entity,selection)).map(series =>
         ({...series, entity: ReqAdapter.resolve(series.entity, selection) || 'sensor.reqnet_missing'}))}));
       this._loadChart();
     } else if (first && selection.ready) this._loadChart();
@@ -1618,7 +2037,8 @@ class RekuperatorCharts extends HTMLElement {
         opacity: Number.isFinite(Number(series.opacity)) ? Number(series.opacity) : 0.18,
         min: series.min == null ? null : Number(series.min),
         max: series.max == null ? null : Number(series.max),
-        connectGaps: Boolean(series.connectGaps)
+        connectGaps: Boolean(series.connectGaps),
+        optional: series.optional===true
       }))
     };
   }
@@ -2056,6 +2476,14 @@ class RekuperatorCharts extends HTMLElement {
       const powerEntity=this._reqSelection?.byKey?.zasilanie;
       const efficiencyEntity=this._reqSelection?.byKey?.sprawnosc;
       const powerSeries=chart.series.find(series=>series.entity===powerEntity && series.type==='area' && series.transform==='is-off');
+      if(powerSeries){
+        for(const series of chart.series){
+          if(this._operationArea(series)&&data.has(series.entity)){
+            const original=data.get(series.entity),masked=this._maskStoppedArea(original,data.get(powerEntity)||[]);
+            data.set(series.entity,masked);totalPoints+=masked.length-original.length;
+          }
+        }
+      }
       if(powerSeries && data.has(efficiencyEntity)){
         const original=data.get(efficiencyEntity);
         const masked=this._maskStoppedEfficiency(original,data.get(powerEntity)||[]);
@@ -2149,7 +2577,7 @@ class RekuperatorCharts extends HTMLElement {
 
     const isArea = series.type === 'area' && ['includes-open','is-on','is-off'].includes(series.transform);
     // For power retain explicit ON as well as OFF, for an honest tooltip.
-    includeInactive = includeInactive || series.transform === 'is-off';
+    includeInactive = includeInactive || series.transform === 'is-off' || series.optional;
     if (isArea) {
       const start = bounds.start.getTime();
       const end = Math.min(bounds.end.getTime(), dataEnd);
@@ -2179,7 +2607,7 @@ class RekuperatorCharts extends HTMLElement {
       if ((state >= 0.5 || (includeInactive && state===0)) && end > cursor) {
         intervals.push({ time: cursor, start: cursor, end, value: state, count: 1 });
       }
-      if(series.transform==='is-off' && state!==null && end>=cursor){
+      if((series.transform==='is-off'||series.optional) && state!==null && end>=cursor){
         intervals.push({time:end,start:end,end,value:state,count:1,terminal:true});
       }
       return intervals;
@@ -2207,6 +2635,27 @@ class RekuperatorCharts extends HTMLElement {
     return output;
   }
 
+  _operationArea(series){
+    const keys=this._reqSelection?.byKey||{};
+    return series.type==='area'&&((series.entity===keys.grzalka_wstepna&&series.transform==='is-on')||(series.entity===keys.stan_bypassu&&series.transform==='includes-open'));
+  }
+  _maskStoppedArea(points,powerIntervals){
+    const stops=powerIntervals.filter(p=>p.value===1),out=[];
+    let i=0;
+    for(const point of points){
+      if(point.terminal){if(!stops.some(p=>p.start<=point.time&&(p.end>point.time||p.terminal&&p.end===point.time)))out.push(point);continue;}
+      let cursor=point.start;
+      while(i<stops.length&&stops[i].end<=cursor)i++;
+      let j=i;
+      while(j<stops.length&&stops[j].start<point.end){
+        const stop=stops[j++];if(stop.end<=cursor)continue;
+        if(stop.start>cursor)out.push({...point,time:cursor,start:cursor,end:Math.min(stop.start,point.end)});
+        cursor=Math.max(cursor,stop.end);if(cursor>=point.end)break;
+      }
+      if(cursor<point.end)out.push({...point,time:cursor,start:cursor,end:point.end});
+    }
+    return out;
+  }
   _maskStoppedEfficiency(points, powerIntervals) {
     if(!points.length)return points;
     // Only explicit Recorder OFF intervals suppress old values. No rewriting
@@ -2616,6 +3065,8 @@ class RekuperatorCharts extends HTMLElement {
     const tolerance = Math.max(payload.bucketMs * 0.51, payload.hybrid ? REQ_HOUR * 0.51 : 0, msPerPixel * 2);
     if (time == null || bestDistance > tolerance) { this._hideTooltip(); return; }
     const lines = [];
+    const power=this._reqSelection?.byKey?.zasilanie;
+    const stopped=chart.series.some(s=>s.entity===power&&s.type==='area'&&s.transform==='is-off')&&(payload.data.get(power)||[]).some(p=>p.value===1&&p.start<=time&&(p.end>time||p.terminal&&p.end===time));
     for (const series of chart.series) {
       if (this._visible.has(series.entity)) continue;
       const points = payload.data.get(series.entity) || [];
@@ -2623,8 +3074,9 @@ class RekuperatorCharts extends HTMLElement {
         const sample = points.find(point => point.time === time && Number.isFinite(point.value));
         if (sample) lines.push({ series, point: sample });
       } else {
+        if(stopped&&this._operationArea(series))continue;
         const active = points.find(point => point.start <= time && (point.end > time || (point.terminal && point.end===time)));
-        lines.push({ series, point: active || { value: payload.hybrid || series.transform==='is-off' ? null : 0 }, state: true });
+        lines.push({ series, point: active || { value: payload.hybrid || series.transform==='is-off' || series.optional ? null : 0 }, state: true });
       }
     }
     if (!lines.some(item => !item.state)) { this._hideTooltip(); return; }

@@ -14,6 +14,7 @@ from typing import Any
 from homeassistant.components import mqtt
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.storage import Store
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
@@ -27,11 +28,13 @@ from .network import is_allowed_lan_ipv4
 from .protocol import (
     build_values, command_matches_work, decode_temperatures, decode_work, normalize_mac,
     decode_filter_config, identify_device, VERIFIED_MODELS, valid_filter_write,
-    decode_message_history,
+    decode_message_history, TEMPORARY_START, TEMPORARY_STOP, MODE_FACTORS,
+    known_mode_profile, valid_factor, valid_mode_duration, optional_int, MODE_DEFAULTS,
 )
 
 _LOGGER = logging.getLogger(__name__)
 HISTORY_RESPONSE_TIMEOUT = 10
+HOLIDAY_SECONDS_PER_DAY = 24 * 60 * 60
 
 
 class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -73,6 +76,19 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.last_work_at: float | None = None
         self.last_temp_at: float | None = None
         self._unsub: list = []
+        # Holiday timing is integration-owned metadata, not a value inferred
+        # from the controller's midnight-based day counter. Persist the exact
+        # observed start and duration so HA restarts do not reset the deadline.
+        self._holiday_store = Store(
+            hass, 1, f"req_rekuperator_{self.mac.replace(':', '').lower()}_holiday"
+        )
+        self._holiday_store_lock = asyncio.Lock()
+        self._holiday_timer: dict | None = None
+        self._holiday_expiry_task: asyncio.Task | None = None
+        self._holiday_persist_tasks: set[asyncio.Task] = set()
+        self._holiday_pending_days: int | None = None
+        self._holiday_stop_in_progress = False
+        self._last_observed_mode: int | None = None
         # Single in-flight command per device (including other users / clients).
         self._command_active = False
         self._command_waiter: asyncio.Future | None = None
@@ -90,7 +106,8 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return self.last_work_at is not None and monotonic() - self.last_work_at < STALE_SECONDS
 
     async def async_start(self) -> None:
-        """Subscribe before first poll so a fast device response is not missed."""
+        """Load persistent timers, then subscribe before the first read-only poll."""
+        await self._async_load_holiday_timer()
         for topic, handler in ((WORK_RESULT, self._handle_work),
                                (TEMPERATURES_RESULT, self._handle_temperatures)):
             unsub = await mqtt.async_subscribe(self.hass, f"{self.mac}/{topic}", handler, 0)
@@ -355,6 +372,201 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return self.temperatures
         return None
 
+    async def _async_load_holiday_timer(self) -> None:
+        """Restore only a well-formed timer created by this integration."""
+        try:
+            raw = await self._holiday_store.async_load()
+        except Exception:
+            _LOGGER.warning("Could not load persisted REQNET holiday timer", exc_info=True)
+            return
+        if raw is None:
+            return
+        try:
+            if not isinstance(raw, dict) or raw.get("version") != 1:
+                raise ValueError("unsupported holiday timer version")
+            started = datetime.fromisoformat(raw["started_at"])
+            if started.tzinfo is None:
+                raise ValueError("holiday start has no timezone")
+            days = raw["duration_days"]
+            if type(days) is not int or not 1 <= days <= 30:
+                raise ValueError("invalid holiday duration")
+            source = raw.get("source")
+            if source not in ("integration", "observed"):
+                raise ValueError("invalid holiday timer source")
+            attempted = raw.get("auto_stop_attempted", False)
+            if type(attempted) is not bool:
+                raise ValueError("invalid holiday stop status")
+            result = raw.get("auto_stop_result")
+            if result not in (None, "attempting", "not_sent", "unconfirmed"):
+                raise ValueError("invalid holiday stop result")
+            # If HA stopped during a one-shot command, the persisted marker
+            # prevents a retry. Surface the interrupted result as unconfirmed.
+            if attempted and result == "attempting":
+                result = "unconfirmed"
+            now = datetime.now(timezone.utc)
+            if started.astimezone(timezone.utc) > now + timedelta(minutes=5):
+                raise ValueError("holiday start is in the future")
+            self._holiday_timer = {
+                "version": 1,
+                "started_at": started.astimezone(timezone.utc).isoformat(),
+                "duration_days": days,
+                "duration_seconds": days * HOLIDAY_SECONDS_PER_DAY,
+                "source": source,
+                "auto_stop_attempted": attempted,
+                "auto_stop_result": result,
+            }
+        except (KeyError, TypeError, ValueError, OverflowError):
+            _LOGGER.warning("Discarding invalid persisted REQNET holiday timer")
+            self._holiday_timer = None
+            self._schedule_holiday_persist()
+
+    def _schedule_holiday_persist(self) -> None:
+        if self._stopped:
+            return
+        task = self.hass.async_create_task(self._async_persist_holiday_timer())
+        self._holiday_persist_tasks.add(task)
+        task.add_done_callback(self._holiday_persist_tasks.discard)
+
+    async def _async_persist_holiday_timer(self) -> None:
+        async with self._holiday_store_lock:
+            snapshot = dict(self._holiday_timer) if self._holiday_timer else None
+            if snapshot is None:
+                await self._holiday_store.async_remove()
+            else:
+                await self._holiday_store.async_save(snapshot)
+
+    @property
+    def holiday_timer(self) -> dict | None:
+        """Public diagnostic snapshot; None means the controller is not on holiday."""
+        if optional_int(self.work, 10) != 3:
+            return None
+        if self._holiday_timer is None:
+            return {"known": False, "status": "start_unknown"}
+        started = datetime.fromisoformat(self._holiday_timer["started_at"]).astimezone(timezone.utc)
+        ends = started + timedelta(seconds=self._holiday_timer["duration_seconds"])
+        remaining = max(0, int((ends - datetime.now(timezone.utc)).total_seconds() + 0.999))
+        return {
+            "known": True,
+            "started_at": started.isoformat(),
+            "ends_at": ends.isoformat(),
+            "duration_days": self._holiday_timer["duration_days"],
+            "remaining_seconds": remaining,
+            "source": self._holiday_timer["source"],
+            "auto_stop_attempted": self._holiday_timer["auto_stop_attempted"],
+            "auto_stop_result": self._holiday_timer.get("auto_stop_result"),
+        }
+
+    def _observe_holiday_mode(self, work: list) -> None:
+        """Capture an observed 8/9 -> 3 transition; never guess a missed start."""
+        mode = optional_int(work, 10)
+        previous = self._last_observed_mode
+        self._last_observed_mode = mode
+        if mode is None:
+            return
+        if mode != 3:
+            if self._holiday_timer is not None:
+                self._holiday_timer = None
+                self._schedule_holiday_persist()
+                task = self._holiday_expiry_task
+                if task is not None and not task.done() and not self._holiday_stop_in_progress:
+                    task.cancel()
+                self._holiday_expiry_task = None
+            return
+        if self._holiday_timer is None and previous in (8, 9):
+            if (optional_int(work, 0) != 1 or optional_int(work, 40) != 0 or
+                    optional_int(work, 13) != 0 or not known_mode_profile(work) or
+                    self.device_metadata.get("source") == "conflict"):
+                return
+            days = self._holiday_pending_days
+            source = "integration" if days is not None else "observed"
+            if days is None:
+                days = optional_int(work, 14, 1, 30)
+            if type(days) is not int or not 1 <= days <= 30:
+                # Values[14] is a calendar-day counter, not a precise start time.
+                # Zero/unknown at first observation cannot safely establish a deadline.
+                return
+            started = self.last_work_utc or datetime.now(timezone.utc)
+            self._holiday_timer = {
+                "version": 1,
+                "started_at": started.astimezone(timezone.utc).isoformat(),
+                "duration_days": days,
+                "duration_seconds": days * HOLIDAY_SECONDS_PER_DAY,
+                "source": source,
+                "auto_stop_attempted": False,
+                "auto_stop_result": None,
+            }
+            self._schedule_holiday_persist()
+        if self._holiday_timer is not None and not self._holiday_timer["auto_stop_attempted"]:
+            if self._holiday_expiry_task is None or self._holiday_expiry_task.done():
+                self._holiday_expiry_task = self.hass.async_create_task(self._async_holiday_expiry())
+
+    def _holiday_auto_stop_ready(self) -> bool:
+        # Ending Holiday is a mode-only command. It must remain available even
+        # when the fan power is OFF or an unrelated alarm is active; the command
+        # cannot switch the power on. The fresh mode/profile and single-command
+        # interlocks still apply.
+        return bool(
+            self.is_fresh and optional_int(self.work, 10) == 3 and
+            known_mode_profile(self.work) and self.device_metadata.get("source") != "conflict" and
+            not self._command_active
+        )
+
+    async def _async_holiday_expiry(self) -> None:
+        """Send one stop command at the 24-hour deadline; never retry an uncertain action."""
+        try:
+            while not self._stopped:
+                timer = self._holiday_timer
+                if timer is None or timer["auto_stop_attempted"]:
+                    return
+                started = datetime.fromisoformat(timer["started_at"]).astimezone(timezone.utc)
+                deadline = started + timedelta(seconds=timer["duration_seconds"])
+                remaining = (deadline - datetime.now(timezone.utc)).total_seconds()
+                if remaining <= 0:
+                    break
+                await asyncio.sleep(min(30.0, remaining))
+            timer = self._holiday_timer
+            if self._stopped or timer is None or timer["auto_stop_attempted"]:
+                return
+            timer["auto_stop_attempted"] = True
+            timer["auto_stop_result"] = "attempting"
+            # Persist the one-shot marker before publishing anything. A restart
+            # during the command must never cause a duplicate control command.
+            await self._async_persist_holiday_timer()
+            if not self._holiday_auto_stop_ready():
+                timer["auto_stop_result"] = "not_sent"
+                await self._async_persist_holiday_timer()
+                _LOGGER.warning(
+                    "REQNET holiday duration expired, but safe stop conditions were not met; "
+                    "no command was sent and no automatic retry will occur"
+                )
+                return
+            self._holiday_stop_in_progress = True
+            try:
+                await self.stop_temporary_mode("holiday")
+            except HomeAssistantError:
+                if self._holiday_timer is not None:
+                    self._holiday_timer["auto_stop_result"] = "unconfirmed"
+                    await self._async_persist_holiday_timer()
+                _LOGGER.warning(
+                    "REQNET automatic holiday stop was not confirmed; no automatic retry will occur",
+                    exc_info=True,
+                )
+            finally:
+                self._holiday_stop_in_progress = False
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            if self._holiday_timer is not None and self._holiday_timer.get("auto_stop_attempted"):
+                self._holiday_timer["auto_stop_result"] = "unconfirmed"
+                try:
+                    await self._async_persist_holiday_timer()
+                except Exception:
+                    _LOGGER.warning("Could not persist REQNET holiday stop result", exc_info=True)
+            _LOGGER.warning("Unexpected error in REQNET holiday timer", exc_info=True)
+        finally:
+            if self._holiday_expiry_task is asyncio.current_task():
+                self._holiday_expiry_task = None
+
     @callback
     def _handle_work(self, message: mqtt.ReceiveMessage) -> None:
         if getattr(message, "retain", False):
@@ -367,6 +579,7 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.work = parsed
         self.last_work_at = monotonic()
         self.last_work_utc = datetime.now(timezone.utc)
+        self._observe_holiday_mode(parsed)
         self.async_set_updated_data(build_values(self.work, self._fresh_temperatures()))
         # Only a new non-retained, valid response can satisfy a command.
         waiter = self._command_waiter
@@ -400,6 +613,83 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if self.is_fresh else build_values(None, None)
         )
 
+    async def start_temporary_mode(self, mode, duration):
+        if not valid_mode_duration(mode, duration):
+            raise HomeAssistantError("Nieprawidłowy czas trybu")
+        function, _ = TEMPORARY_START[mode]
+        if mode == "holiday":
+            self._holiday_pending_days = duration
+        try:
+            await self.command(function, {"days" if mode == "holiday" else "time": duration})
+        finally:
+            if mode == "holiday":
+                self._holiday_pending_days = None
+                if self._holiday_timer is not None:
+                    try:
+                        await self._async_persist_holiday_timer()
+                    except Exception:
+                        _LOGGER.warning("Could not persist REQNET holiday start", exc_info=True)
+
+    async def stop_temporary_mode(self, mode):
+        if mode not in TEMPORARY_START:
+            raise HomeAssistantError("Nieobsługiwany tryb")
+        function = TEMPORARY_START[mode][0].replace("TurnOn", "TurnOff", 1)
+        await self.command(function)
+        if mode == "holiday" and self._holiday_timer is None:
+            await self._async_persist_holiday_timer()
+
+    def _require_mode_factor_write_ready(self) -> None:
+        if (not self.is_fresh or not known_mode_profile(self.work) or
+                self.device_metadata.get("source") == "conflict" or
+                optional_int(self.work, 0) != 1 or optional_int(self.work, 40) != 0 or
+                optional_int(self.work, 13) != 0 or optional_int(self.work, 10) not in (8, 9)):
+            raise HomeAssistantError(
+                "Zapis współczynników wymaga włączonej centrali w trybie ręcznym lub inteligentnym, "
+                "bez błędu i bez trybu współpracującego"
+            )
+
+    async def set_mode_factor(self, key, value, expected):
+        if not valid_factor(key, value) or type(expected) is not int or not self.is_fresh:
+            raise HomeAssistantError("Nieprawidłowa lub nieaktualna nastawa")
+        self._require_mode_factor_write_ready()
+        if optional_int(self.work, MODE_FACTORS[key][0]) != expected:
+            raise HomeAssistantError("Nastawa centrali zmieniła się — odśwież dane")
+        if value == expected:
+            return
+        await self.command("ConfigurationForTemporaryWorkModes", {key: value})
+
+    def validate_mode_factor_defaults(self, mode: str) -> dict[str, int]:
+        """Validate every affected factor before the first write is sent."""
+        defaults = MODE_DEFAULTS.get(mode)
+        if defaults is None:
+            raise HomeAssistantError("Nieobsługiwany tryb przywracania ustawień")
+        self._require_mode_factor_write_ready()
+        baseline = {}
+        for key in defaults["factors"]:
+            index = MODE_FACTORS[key][0]
+            current = optional_int(self.work, index, 0, 100)
+            if current is None or not valid_factor(key, current):
+                raise HomeAssistantError(f"Brak prawidłowego odczytu współczynnika {key}; nie rozpoczęto przywracania")
+            baseline[key] = current
+        return baseline
+
+    async def restore_mode_factors(self, mode: str) -> dict[str, int]:
+        """Restore only documented initial factors, one confirmed MQTT write at a time."""
+        defaults = MODE_DEFAULTS.get(mode)
+        if defaults is None:
+            raise HomeAssistantError("Nieobsługiwany tryb przywracania ustawień")
+        self.validate_mode_factor_defaults(mode)
+        factors = defaults["factors"]
+        restored = {}
+        for key, target in factors.items():
+            current = optional_int(self.work, MODE_FACTORS[key][0], 0, 100)
+            if current != target:
+                await self.set_mode_factor(key, target, current)
+            if optional_int(self.work, MODE_FACTORS[key][0], 0, 100) != target:
+                raise HomeAssistantError(f"Nie potwierdzono przywrócenia {key}; przerwano bez ponawiania")
+            restored[key] = target
+        return restored
+
     async def command(self, function: str, payload: dict | str = "") -> None:
         """Publish once, then demand observed state from a NEW non-retained reply.
 
@@ -411,6 +701,8 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "TurnOn", "TurnOff", "AutomaticMode", "TurnOnHoliday",
             "ManualMode", "TurnOnAiring", "SetComfortTemperature",
             "SetByPassMode", "ReplaceFilters", "SetFiltersParameters",
+            "TurnOnCleaning", "TurnOnFireplace", "ConfigurationForTemporaryWorkModes",
+            *TEMPORARY_STOP,
         }
         if function not in allowed:
             raise HomeAssistantError("Nieobsługiwane polecenie REQNET")
@@ -422,6 +714,28 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
         if not self.is_fresh:
             raise HomeAssistantError("Brak aktualnego stanu REQNET — nie wysłano polecenia")
+        # New writes are restricted to the investigated device profile. Legacy
+        # calls retain their behavior. No heater/cooler commands are allowed.
+        new_start = function in ("TurnOnCleaning", "TurnOnFireplace") or (function == "TurnOnHoliday" and payload != "")
+        new_write = function == "ConfigurationForTemporaryWorkModes"
+        if new_start or new_write or function in TEMPORARY_STOP:
+            if not known_mode_profile(self.work) or self.device_metadata.get("source") == "conflict":
+                raise HomeAssistantError("Nowe sterowanie niezweryfikowane dla tego profilu urządzenia")
+        if new_start:
+            mode = {"TurnOnCleaning": "cleaning", "TurnOnFireplace": "fireplace", "TurnOnHoliday": "holiday"}[function]
+            key = "days" if mode == "holiday" else "time"
+            if (not isinstance(payload, dict) or set(payload) != {key} or not valid_mode_duration(mode, payload[key])
+                    or optional_int(self.work, 0) != 1 or optional_int(self.work, 40) != 0
+                    or optional_int(self.work, 13) != 0 or optional_int(self.work, 10) not in (8, 9)):
+                raise HomeAssistantError("Uruchomienie wymaga pracy podstawowej bez błędu i prawidłowego czasu")
+        if function in TEMPORARY_STOP and (payload != "" or optional_int(self.work, 10) != TEMPORARY_STOP[function]):
+            raise HomeAssistantError("Tryb nie jest już aktywny — nie wysłano polecenia")
+        if new_write:
+            if (not isinstance(payload, dict) or len(payload) != 1 or
+                    not all(valid_factor(k, v) for k, v in payload.items()) or
+                    optional_int(self.work, 10) not in (8, 9) or optional_int(self.work, 40) != 0
+                    or optional_int(self.work, 0) != 1 or optional_int(self.work, 13) != 0):
+                raise HomeAssistantError("Zapis wymaga prawidłowej nastawy i trybu podstawowego bez błędu")
         config_write = function == "SetFiltersParameters"
         if config_write:
             if (not isinstance(payload, dict) or set(payload) != {"daysbefore", "messagefrequency"} or
@@ -514,6 +828,9 @@ class ReqCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def stop(self) -> None:
         self._stopped = True
+        if self._holiday_expiry_task is not None and not self._holiday_expiry_task.done():
+            self._holiday_expiry_task.cancel()
+        self._holiday_expiry_task = None
         waiter = self._command_waiter
         if waiter is not None and not waiter.done():
             waiter.set_exception(HomeAssistantError(

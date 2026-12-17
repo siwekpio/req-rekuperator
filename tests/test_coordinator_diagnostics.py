@@ -50,6 +50,19 @@ er.async_entries_for_config_entry=lambda registry, entry_id: [e for e in registr
 er.EVENT_ENTITY_REGISTRY_UPDATED='entity_registry_updated'
 aio=stub('homeassistant.helpers.aiohttp_client')
 aio.async_get_clientsession=lambda hass: None
+storage=stub('homeassistant.helpers.storage')
+class Store:
+    _values = {}
+    def __init__(self, hass, version, key): self.key=key
+    async def async_load(self):
+        import copy
+        return copy.deepcopy(self._values.get(self.key))
+    async def async_save(self, data):
+        import copy
+        self._values[self.key]=copy.deepcopy(data)
+    async def async_remove(self):
+        self._values.pop(self.key,None)
+storage.Store=Store
 update=stub('homeassistant.helpers.update_coordinator')
 class DataUpdateCoordinator:
     def __class_getitem__(cls, item):return cls

@@ -62,3 +62,41 @@ Nie zmieniono parsera ramek ani kategorii historycznej. Słownik informacyjny za
 ## Historia HA (0.3.0) — prezentacja, bez zmian protokołu
 
 **Historia Home Assistant:** oddzielna od dziennika centrali. Odczyt stanów dwóch istniejących sensorów kodów przez REST History z Recorder, na żądanie, zakres 1/7/30 dni (domyślnie 7). Zakończenie po zaobserwowanym 0; zmiana dodatniego kodu oznacza zmianę kodu, nie pewne ustąpienie awarii. Unknown/unavailable lub nieprawidłowa wartość przerywa obserwację, bez potwierdzania ustąpienia. Pierwszy kod w zakresie lub po luce ma nieustalony początek; czas trwania tylko dla okresów o znanych granicach obserwacji. Godziny według HA, prezentacja w strefie przeglądarki. Dane są migawką odczytu, nie dziennikiem na żywo. Historia dostępna także przy niedostępnym MQTT; błędy źródeł jawne. Kliknięcie okresu otwiera zatwierdzone szczegóły bez bieżących pomiarów. Brak własnej bazy, zmian retencji, nowych encji i poleceń. Brak gwarancji kompletności: Recorder musi zapisywać oba sensory, retencja ogranicza historię; HA nie zna zdarzeń, których nie odebrał, a przerwy niezapisane przez Recorder nie zawsze można wykryć. Nie ma agregacji kodów w statystyki długoterminowe. Limit lokalny 20 000 stanów na encję/odczyt (przekroczenie zgłasza niedostępność, nie ucina historii), 25 okresów na stronę, 25 s timeout na źródło.
+
+
+## 0.4.0 RC1 — nowe funkcje (kandydat)
+
+Publiczna i stabilna baza 0.3.0 FINAL nadal obowiązuje do odbioru RC1. Nowe sterowanie opisano jako kandydat, nie potwierdzenie fizyczne. Wymagane osobne zatwierdzenie publikacji.
+
+| Indeks Values[] | Znaczenie i dowód |
+|---:|---|
+| 10 | 3 urlop, 4 przewietrzanie, 5 oczyszczanie, 6 kominek (D/K) |
+| 11/12 | minuty/sekundy funkcji nadrzędnej (D; F przewietrzanie, dla 5/6 do sprawdzenia) |
+| 14 | dni urlopu (D; F aktywny stan do sprawdzenia) |
+| 18/19/20/21 | współczynniki urlopu/przewietrzania/oczyszczania/kominka (D/F) |
+| 92 | nadciśnienie kominka, procent redukcji wywiewu względem nawiewu wg D; F odczyt 30 |
+| 73 | ochrona przed zamarzaniem (D/F, 0/1), niezależna od [72] i [41] |
+| 74 | ochrona przed wykraplaniem (D; aktywny stan niepotwierdzony, nie dodano encji) |
+| 29/31,45/47 | status/ustawienia nagrzewnicy i chłodnicy, nie dowód fizycznej obecności |
+
+Zakresy UI F: 5–95 min co 5; urlop 1–30 dni; wydajność 30–100% co 5 dla przewietrzania/oczyszczania/kominka, 20–100% co 5 dla urlopu; nadciśnienie 10–50% co 5. Nowe polecenia: `TurnOnCleaning` / `TurnOnFireplace` z JSON `time`, `TurnOnHoliday` z `days`, `TurnOffAiring`, `TurnOffCleaning`, `TurnOffFireplace`, `TurnOffHoliday` pusty payload, `ConfigurationForTemporaryWorkModes` z pojedynczym kluczem `factorfortheventilation`, `factorforthecleaning`, `factorforthefireplace`, `factorfortheholiday`, `factorforthehypertension`. Pisownia FirePlace w przykładzie MQTT sprzeczna z HTTP i DEX; wybrano `Fireplace`, bez alternatywnego ponowienia. Fizyczna zgodność nowych komend niepotwierdzona. Ograniczenia: profil kod6/9.25/113 bez konfliktu, start/zapis ON, bez błędu, tryb 8/9, [13]=0, zakończenie tylko aktualny tryb. Współczynniki: sprawdzić bazę i niezmienność pozostałych znanych pól. Stan potwierdzany świeżą ramką, bez ponawiania mutacji. Stare usługi/encje zachowane. Brak nowych poleceń dla peryferiów i szybkiego grzania/chłodzenia. Odczyt mocy grzałki nieustalony. Szczegóły w raporcie RC1 i kodzie kandydata.
+
+## 0.4.0 RC2 — korekta prezentacji, bez zmian protokołu
+Backend i mapowanie identyczne z RC1. [73] pozostaje niezależną encją, ale bez domyślnego tła na wykresach. Jawny OFF wycina odcinki tła grzałki i bypassu w granicach udokumentowanej historii zasilania; podpowiedzi pomijają te stany w OFF. Brak danych nie jest OFF. Nie zmieniamy encji ani Recorder. Główna karta przy OFF ukrywa bieżące komunikaty eksploatacyjne i licznik, zachowuje błędy; historia i diagnostyka pozostają surowe.
+
+## 0.4.0 RC3 — prezentacja bez zmian protokołu
+Podgląd kominka wylicza teoretyczny nawiew z raportowanej maksymalnej wydajności i współczynnika [21], a wywiew jako nawiew pomniejszony o [92]. Brak poprawnych danych lub konflikt identyfikacji oznacza brak obliczeń. To nie pomiar, nie prognoza rzeczywistego przepływu ani pomiar ciśnienia. Edytowany współczynnik pochodzi z lokalnego formularza, drugi z odczytu centrali. Zapis nadal pojedynczy, z dotychczasową walidacją i potwierdzaniem. Bez nowych komend, encji, zmian surowej telemetrii i grupowania historii. Kategorie historycznych wpisów centrali nadal nieustalone.
+
+## 0.4.0 — czas Urlopu i konfiguracja (wdrożenie końcowe)
+
+- Tryb Urlop: kod `[10]=3`; licznik dni centrali `[14]` jest obserwowany, ale w fizycznej próbie użytkownika 1 dzień uruchomiony w aplikacji o 11:00 zmienił się z 1 na 0 o północy, a Urlop pozostał aktywny także po upływie 24 godzin. Ręczne `TurnOffHoliday` przywróciło tryb ręczny. Wniosek dla integracji: `[14]` nie jest precyzyjnym licznikiem 24-godzinnym i nie może wyznaczać terminu zakończenia.
+- RC4 przechowuje własny czas rozpoczęcia (UTC) i wybraną liczbę dni w pamięci trwałej Home Assistant. Jeden dzień to dokładnie 86 400 sekund od chwili, w której integracja wykryje przejście `[10]` z 8/9 do 3 i ma świeżą ramkę z `[14]` 1–30. Dotyczy także startu z oficjalnej aplikacji, jeśli integracja obserwuje zmianę. Start z karty przekazuje wybrany czas bezpośrednio.
+- Po upływie czasu integracja wysyła pojedyncze `TurnOffHoliday` i oczekuje na świeżą ramkę pokazującą wyjście z trybu 3. Brak potwierdzenia nie powoduje ponowienia. Polecenie nie zmienia `[0]` (zasilania). Gdy inna komenda jest w toku lub dane/profil nie pozwalają potwierdzić stanu, automatyczne polecenie nie jest wysyłane.
+- Jeżeli integracja uruchamia się po raz pierwszy już podczas Urlopu bez zapisanego czasu, początek jest nieznany. Nie wolno wyliczać go z `[14]` ani zgadywać; karta pokazuje brak znanego początku, a automatyczne zakończenie nie jest planowane. Po restarcie HA zachowany rekord jest wznawiany po świeżym odczycie trybu 3.
+- UI: pełne dni, a poniżej 24 h `HH:MM:SS`; domyślny czas lokalnej preferencji Urlopu 7 dni. Zapisane preferencje użytkownika pozostają nienaruszone.
+- Czasy trybów są lokalnymi preferencjami karty HA. Współczynniki `[18–21]` i `[92]` pozostają nastawami centrali, zapisywanymi pojedynczo. Przywracanie wartości początkowych wykonuje oddzielne zapisy po jednym współczynniku, z potwierdzeniem każdego; po pierwszym braku potwierdzenia przerywa sekwencję.
+- Testy lokalne z atrapami HA/MQTT przeszły. Użytkownik potwierdził wykonanie testu fizycznego timera Urlopu na rzeczywistym urządzeniu i prawidłowe działanie funkcji. Jest to potwierdzenie użytkownika dla badanego egzemplarza, nie potwierdzenie producenta ani dowód działania na wszystkich modelach.
+
+## 0.4.0 — finalne poprawki prezentacji
+
+Odstępy kafelków i format czasu grup historii (godz./min/s); nie zmieniają protokołu, danych, algorytmu ani granic okresów. Backend identyczny z RC3. Nowe komendy zostały odebrane fizycznie przez użytkownika na badanym urządzeniu; nie oznacza to potwierdzenia producenta ani zgodności wszystkich modeli.

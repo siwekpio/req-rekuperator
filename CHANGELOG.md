@@ -1,4 +1,10 @@
-# Historia zmian / Changelog
+# Changelog
+
+## 0.4.0 — stabilne wydanie
+
+- Trwały licznik Urlopu z odtwarzaniem po restarcie Home Assistant i pojedynczą próbą zakończenia bez automatycznych ponowień.
+- Ustawienia trybów, profile PC/Android, historia Home Assistant oraz poprawki panelu, wykresów i diagnostyki.
+- Zaktualizowano polską i angielską dokumentację oraz rzeczywiste zrzuty ekranu.
 
 ## 0.3.0 — alarmy, komunikaty i historia / alarms, messages and history
 

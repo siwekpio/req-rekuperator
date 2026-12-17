@@ -4,7 +4,7 @@
 from time import monotonic
 from homeassistant.components.sensor import SensorEntity, SensorDeviceClass, SensorStateClass
 from .const import SENSOR_SPECS
-from .protocol import alarm_label
+from .protocol import alarm_label, card_preferences
 from .alarm_details import alarm_details
 from .entity import ReqEntity
 from homeassistant.core import callback
@@ -39,7 +39,7 @@ class ReqSensor(ReqEntity, SensorEntity):
             detail = alarm_details(code)
             if detail:
                 attributes.update({"reqnet_" + key: value for key, value in detail.items() if key != "label"})
-        if self.key == "przewietrzanie_pozostalo_sekund" and self.read() is not None:
+        if self.key in ("przewietrzanie_pozostalo_sekund", "tryb_nadrzedny_pozostalo_sekund") and self.read() is not None:
             last = self.coordinator.last_work_utc
             if last is not None:
                 # Exposed at the *MQTT response* timestamp, not at the moment
@@ -86,6 +86,11 @@ class ReqDiagnostics(ReqEntity, SensorEntity):
         self._published_entity_map = entity_map(coordinator.hass, self.entry)
         base.update({
             'reqnet_entity_map': self._published_entity_map,
+            'reqnet_card_preferences': card_preferences(getattr(self.entry, 'options', {}).get('card_preferences_040')),
+            'reqnet_mode_configuration': (coordinator.data or {}).get('mode_configuration') if coordinator.is_fresh else None,
+            'reqnet_holiday_timer': coordinator.holiday_timer if coordinator.is_fresh else None,
+            'reqnet_known_mode_profile': bool(coordinator.is_fresh and (coordinator.data or {}).get('known_mode_profile') and coordinator.device_metadata.get('source') != 'conflict'),
+            'reqnet_peripherals': (coordinator.data or {}).get('peripherals') if coordinator.is_fresh else None,
             'reqnet_alarm_codes': {
                 key: {"code": code, "label": alarm_label(code)}
                 for key in ("error_code", "message_code")

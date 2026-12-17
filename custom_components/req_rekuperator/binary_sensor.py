@@ -7,7 +7,8 @@ from .entity import ReqEntity
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = hass.data['req_rekuperator'][entry.entry_id]
-    async_add_entities([ReqHeater(coordinator, entry, 'grzalka_wstepna', 'Grzałka Wstępna')])
+    async_add_entities([ReqHeater(coordinator, entry, 'grzalka_wstepna', 'Grzałka Wstępna'),
+                        ReqHeater(coordinator, entry, 'ochrona_przed_zamarzaniem', 'Ochrona przed zamarzaniem')])
 
 
 class ReqHeater(ReqEntity, BinarySensorEntity):
