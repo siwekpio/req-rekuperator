@@ -64,28 +64,27 @@ with sync_playwright() as p:
         card.locator('[data-action="card-settings-tab"][data-tab="profile"]').click();card.locator('[data-action="profile-select"][data-profile="pc"]').click();card.locator('[data-action="card-settings-tab"][data-tab="visibility"]').click()
         card.locator('.settings-dialog [data-action="close"]').click();page.evaluate("setMode('Przewietrzanie')")
         assert not card.locator('.modes [data-action="airing"]').is_visible()
-        assert card.locator('[data-mode-summary] [data-action="stop-mode"]').is_visible()
+        assert not card.locator('[data-mode-summary] [data-action="stop-mode"]').count()
         assert 'Ochrona przed zamarzaniem' in card.locator('[data-mode-summary]').inner_text()
-        card.locator('[data-action="stop-mode"]').click();card.locator('[data-action="stop-mode-confirm"]').click()
-        page.wait_for_function('!TEST.ctl._busy');assert page.evaluate('TEST.calls.at(-1).service')=='stop_temporary_mode'
+        assert 'Tryb: Przewietrzanie' not in card.locator('[data-mode-summary]').inner_text()
         # New command uses explicit time; hiding/visibility never activates fast modes.
         page.evaluate("setMode('Tryb ręczny')")
         card.locator('.modes [data-action="cleaning"]').click();assert card.locator('[data-draft="duration"]').get_attribute('step')=='5'
         card.locator('[data-action="new-mode-confirm"]').click();page.wait_for_function('!TEST.ctl._busy')
         assert page.evaluate('TEST.calls.at(-1).data.mode')=='cleaning'
         page.evaluate('setProfileReady(false)');assert not card.locator('.modes [data-action="cleaning"]').is_visible();page.evaluate('setProfileReady(true)')
-        # Local duration preference distinct from single-coefficient physical write.
+        # Unified mode editor: single Save button writes duration in HA and changed factor(s) in controller.
         card.locator('[data-action="settings"]').click();card.locator('[data-settings-tab="rekuperator"]').click();card.locator('[data-action="mode-settings-toggle"]').click()
         card.locator('[data-action="mode-edit"][data-mode="holiday"]').click();assert card.locator('[data-control="duration"] input').input_value()=='7'
         card.locator('[data-action="adjust"][data-key="duration"][data-delta="1"]').click()
-        card.locator('[data-action="mode-save-duration"]').click();page.wait_for_function("!TEST.ctl._busy && TEST.ctl._modeEditorNotice.includes('zapisany')")
+        card.locator('[data-action="mode-save-all"]').click();page.wait_for_function("!TEST.ctl._busy && TEST.ctl._modeEditorNotice.includes('zapisany')")
         assert page.evaluate('TEST.calls.at(-1).data.profile')=='durations'
-        card.locator('[data-action="mode-editor-close"]').click()
+        card.locator('[data-action="close"]').last.click()
         card.locator('[data-action="mode-edit"][data-mode="airing"]').click();
         card.locator('[data-action="adjust"][data-key="factorfortheventilation"][data-delta="-1"]').click()
-        card.locator('[data-action="mode-save-factor"][data-key="factorfortheventilation"]').click();page.wait_for_function('!TEST.ctl._busy')
+        card.locator('[data-action="mode-save-all"]').click();page.wait_for_function('!TEST.ctl._busy')
         assert page.evaluate('TEST.calls.at(-1).data.value')==95 and page.evaluate('TEST.calls.at(-1).data.expected')==100
-        card.locator('[data-action="mode-editor-close"]').click();card.locator('.settings-dialog [data-action="close"]').click()
+        card.locator('[data-action="close"]').last.click();card.locator('.settings-dialog [data-action="close"]').click()
         # History from HA: eight intervals become one group, filter and expand without extra requests.
         page.evaluate('''()=>{
             const h=TEST.hass;window.histCalls=0;h.callApi=async(method,path)=>{histCalls++;const id=new URLSearchParams(path.split('?')[1]).get('filter_entity_id');const base=Date.now()-120000;const ev=(t,state)=>({last_changed:new Date(base+t*1000).toISOString(),state});

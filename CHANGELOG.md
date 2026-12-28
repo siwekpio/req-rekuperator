@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1 — poprawki interfejsu, etykiet i ustawień trybów
+
+- **Pasek trybów pracy (pełna szerokość):** poprawiony układ CSS Grid dla 1–4 widocznych przycisków (każdy przycisk równej szerokości, rozciągnięty na 100% szerokości paska) oraz czyste zawijanie na wąskich ekranach dla 5–6 przycisków.
+- **Dynamiczne etykiety przycisków (PC i Android WebView):** domyślnie pełne nazwy (`Automatyczny`, `Przewietrzanie`, `Oczyszczanie`), skracane warunkowo (`Auto`, `Przewietrz.`, `Oczyszcz.`) dopiero wtedy, gdy zmierzony tekst nie mieści się w przycisku. Pomiar przez `getBoundingClientRect()`, `Range.getBoundingClientRect()` oraz `Canvas` z pełnym opisem czcionki, z zabezpieczeniem `overflow: hidden` i ponawianiem po zmianie rozmiaru / załadowaniu czcionek.
+- **Usunięta zbędna linijka statusu trybu:** ukrycie przycisków `Automatyczny` lub `Ręczny` nie generuje zastępczego wiersza `Tryb: Tryb ręczny [Automatyczny] [Ręczny]`, a dla trybów czasowych (`Przewietrzanie`, `Oczyszczanie`, `Kominek`, `Urlop`) usunięto nadmiarowy wiersz `Tryb: <nazwa> [Zakończ tryb]` (aktywny tryb jest już widoczny w pasku statusu i liczniku). Wiersz pozostaje wyłącznie dla ochrony przed zamarzaniem i szybkiego grzania/chłodzenia.
+- **Uproszczone wspólne okno ustawień trybu:** jeden przycisk `Zapisz` (zapisuje zmieniony czas domyślny w HA oraz sekwencyjnie zmienione współczynniki w centrali), etykieta `Wydajność` (i `Nadciśnienie kominka` dla Kominka), usunięte presety czasów z okna ustawień (zachowane w oknie uruchamiania trybu), usunięte redundantne opisy. Przywracanie wartości początkowych pozostawia okno otwarte i pokazuje wynik na miejscu; anulowanie potwierdzenia wraca do edytora. Przy wyłączonym zapisie widoczna jest informacja o wymaganych warunkach pracy centrali.
+- **Wyrównanie kart trybów na PC:** przyciski `Konfiguruj` w oknie `Ustawienia → Rekuperator → Tryby pracy` są wyrównane do jednej dolnej krawędzi.
+- **Testy i wersjonowanie:** ujednolicenie wersji do `0.4.1`, aktualizacja testów przeglądarkowych i nowy test regresyjny `tests/browser_041_test.py`.
+
+English: Full-width mode bar layout (CSS Grid for 1–4 buttons, clean wrapping for 5–6); conditional measured button labels (`Auto`, `Przewietrz.`, `Oczyszcz.`) safe for Android WebView with explicit Canvas font fallback and `overflow: hidden`; removed redundant status row for hidden `Auto`/`Manual` buttons and timed modes (`Tryb: <name> [Zakończ tryb]`), keeping it only for frost protection and fast heating/cooling; unified simplified mode editor with a single `Save` action, `Wydajność` label, live write-readiness hint, and restore-defaults keeping the dialog open; aligned `Konfiguruj` buttons on PC; updated browser tests and new `tests/browser_041_test.py`.
+
 ## 0.4.0 — stabilne wydanie
 
 - Trwały licznik Urlopu z odtwarzaniem po restarcie Home Assistant i pojedynczą próbą zakończenia bez automatycznych ponowień.

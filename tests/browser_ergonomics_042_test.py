@@ -82,7 +82,7 @@ with sync_playwright() as p:
         assert card.locator('[data-control="duration"]').count()==1
         assert card.locator('[data-control="factorforthefireplace"]').count()==1
         assert card.locator('[data-control="factorforthehypertension"]').count()==1
-        card.locator('[data-action="mode-editor-close"]').click()
+        card.locator('[data-action="close"]').last.click()
         card.locator('[data-action="settings-alarms-toggle"]').click()
         assert card.locator('[data-history-tab="ha"]').is_visible() and not card.locator('[data-history-tab="device"]').is_visible()
         assert not card.locator('[data-ha-gap-controls]').is_visible();card.locator('[data-action="ha-options-toggle"]').click();assert card.locator('[data-ha-gap-controls]').is_visible()

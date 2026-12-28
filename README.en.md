@@ -1,23 +1,28 @@
+[Polski](README.md) · **English**
+
 # Rekuperator reQ
 
 <img src="custom_components/req_rekuperator/brand/icon.png" width="100" alt="Rekuperator reQ">
 
-An independent Home Assistant integration for monitoring and controlling REQNET ventilation units over local MQTT. It provides device readings, supported operating modes, settings, diagnostics, a custom dashboard and charts.
+Monitor and control your REQNET heat recovery unit directly from Home Assistant over local MQTT, with no manufacturer cloud. Temperatures, airflows, air quality, timed modes, filter settings, alarms and history charts in one place.
 
-**Independence:** This project is not created, sponsored, endorsed or officially supported by the REQNET device manufacturer. Manufacturer trade names are used solely to identify the protocol and compatibility.
+**Independence:** this project is not created, sponsored, endorsed or officially supported by the REQNET manufacturer. Manufacturer names are used solely to indicate protocol compatibility.
 
 [![Open Rekuperator reQ in your Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=siwekpio&repository=req-rekuperator&category=integration)
 
 ## Features
 
-- Temperature, airflow, humidity, CO₂ (when provided by the device), fan power and filter readings.
-- Control of supported operating modes, airing, bypass and comfort temperature.
-- Custom dashboard, Home Assistant history charts and device diagnostics.
-- Local MQTT communication; history data remains in Home Assistant.
+- **Full live monitoring:** intake, supply, extract and exhaust temperatures, airflow rates, humidity, CO₂ (when provided by the unit), fan power, calculated heat recovery efficiency and filter countdown.
+- **Local control:** power, automatic and manual modes, **timed modes** (Airing, Cleaning, Fireplace, Holiday with a persistent 24 h/day timer resumed across HA restarts), bypass and comfort temperature.
+- **PC and Android profiles:** independent control button visibility per client profile, full-width mode button bar, and conditional measured labels (full names by default, short forms only when text does not fit inside the button).
+- **Unified mode settings:** one simplified modal per mode for the HA default duration and controller factors with a single `Zapisz` action, inline write-readiness hint and non-closing restore-defaults flow.
+- **History charts and long-term statistics:** three Canvas charts (temperatures, air quality, airflow & power) up to 365 days, confirmed OFF overlays and full-screen view.
+- **Diagnostics, alarms and HA history:** active error/message codes with Polish diagnostic guidance (26 described codes), read-only device MQTT log and separate Recorder-based alarm history with filtering and grouping.
+- **Command safety:** local MQTT only, one command at a time with fresh non-retained state confirmation, no automatic retries for unconfirmed commands, and no installer/service or auxiliary heater/cooler controls.
 
 ## Screenshots
 
-Real dashboard and chart screenshots from a PC and Android device.
+Real dashboard and chart screenshots from desktop and Android. Click an image to enlarge it.
 
 | PC — dashboard | PC — charts |
 |---|---|
@@ -29,64 +34,62 @@ Real dashboard and chart screenshots from a PC and Android device.
 
 ## Requirements
 
-- Home Assistant Core **2026.11.2 or newer**.
-- REQNET Wi-Fi module and an MQTT broker reachable on the local network.
-- Confirmed reading compatibility: reQ V.400 HRV L (`DeviceType=6`, firmware 9.25, Wi-Fi API 113). A complete compatibility list has not been established; iZZi is outside the current scope.
+- Home Assistant Core **2026.11.2 or newer** (declared minimum, not a full test matrix).
+- REQNET Wi-Fi module and a local MQTT broker reachable from the unit.
+- Confirmed device testing: `reQ V.400 HRV L` (`DeviceType=6`, firmware `9.25`, Wi-Fi API `113`). Full model compatibility is not established; unknown codes are shown without guessed names. iZZi is out of scope.
 
 ## Step-by-step installation
 
 ### 1. Prepare MQTT in Home Assistant
 
-If MQTT is already running, use the existing broker. On HAOS, you can install the Mosquitto Broker app and then add the MQTT integration under **Settings → Devices & services**. Create a dedicated MQTT account for the ventilation unit (not an administrator account) and note the broker address, port, username and password. [MQTT documentation](https://www.home-assistant.io/integrations/mqtt/).
+Use your existing broker if you already run MQTT. On HAOS you can install and start Mosquitto Broker from the add-on store, then add the standard MQTT integration under **Settings → Devices & Services**. Create a dedicated MQTT account for the recuperator (not an administrator account) and note the broker IP, port (usually `1883` without TLS), username and password. [MQTT documentation](https://www.home-assistant.io/integrations/mqtt/).
 
-### 2. Connect the ventilation unit to the broker
+### 2. Connect the recuperator to the broker
 
-Skip this step if the unit already publishes to the correct broker. The REQNET Wi-Fi module is an MQTT client; the broker runs elsewhere, for example in Home Assistant.
-
-Open the Wi-Fi module's local IP address and prepare an API request in this format:
+Skip this step if the unit already publishes to the same broker. The REQNET module is an MQTT client — the broker runs e.g. in Home Assistant.
 
 ```text
 http://192.168.7.1/API/RunFunction?name=ChangeAdditionalBrokerConfiguration&MQTT_ADDITIONAL_BROKER_ADDRESS=192.168.1.100&MQTT_ADDITIONAL_BROKER_PORT=1883&MQTT_ADDITIONAL_BROKER_USER=req_mqtt&MQTT_ADDITIONAL_BROKER_PASSWORD=your_password
 ```
 
-Replace all example addresses and credentials with your own. Use a broker address reachable from the unit (not `localhost`) and a dedicated MQTT account. **Warning:** the API sends the password in the URL over unencrypted HTTP. Perform this operation only on a trusted local network; the URL may be retained in browser history or logs. Submit the request only once. Do not refresh the page to retry an uncertain request. After the response, check broker logs and verify the actual device connection.
-
-An optional Python configurator is available at `tools/configure_mqtt.py`. Run it locally with `python tools/configure_mqtt.py` (Windows: `py -3 tools/configure_mqtt.py`). Do not paste passwords into online URL encoders. [MQTT setup details](docs/PIERWSZA_KONFIGURACJA_MQTT.md) (Polish).
+Replace the example IP/port/user/password with your own (never use `localhost`). **Warning:** the manufacturer API sends credentials in an unencrypted HTTP URL. Use a trusted local network only and send the request **once** — do not refresh to retry an uncertain result. URL-encode special characters or use the optional local Python helper (`python tools/configure_mqtt.py`, Windows: `py -3 tools/configure_mqtt.py`). [MQTT setup details](docs/MQTT.en.md).
 
 ### 3. Install the integration
 
-Create a full Home Assistant backup before installation.
+Make a full Home Assistant backup first.
 
-**Marketplace — recommended:**
-1. Open **Settings → Marketplace**.
-2. Search for **Rekuperator reQ**, or add `https://github.com/siwekpio/req-rekuperator` as an integration repository.
-3. Select the available stable release, install it and restart Home Assistant.
+- **Marketplace (recommended):** open **Settings → Marketplace**, search for **Rekuperator reQ** (or add `https://github.com/siwekpio/req-rekuperator` as an integration), install the stable release and restart Home Assistant.
+- **Manual:** download the release archive from [Releases](https://github.com/siwekpio/req-rekuperator/releases), copy `custom_components/req_rekuperator` to `/config/custom_components/req_rekuperator` and restart Home Assistant. Do not mix files from different versions.
 
-**Manual installation:** download the package from [Releases](https://github.com/siwekpio/req-rekuperator/releases), then copy the entire `custom_components/req_rekuperator` directory to `/config/custom_components/req_rekuperator` and restart HA. Do not mix files from different versions.
+Then go to **Settings → Devices & Services → Add Integration**, search for **Rekuperator reQ**, and enter the module's private IPv4 address or MAC (MAC alone works if local HTTP is disabled).
 
-For either method, go to **Settings → Devices & services → Add integration**, search for **Rekuperator reQ** and enter the module's private IPv4 address or MAC. If the integration is already configured, keep the existing entry; do not add the device again.
+### 4. Add the dashboard resource
 
-### 4. Add the dashboard and charts
-
-Under **Settings → Dashboards → Resources**, add a **JavaScript module** resource:
+Under **Settings → Dashboards → Resources**, add or update a single **JavaScript Module** resource:
 
 ```text
-/req-rekuperator/rekuperator-js.js?v=0.4.0
+/req-rekuperator/rekuperator-js.js?v=0.4.1
 ```
 
-For YAML-managed resources, add the same URL to the existing configuration. Do not create a duplicate. Create a dashboard with Control and Charts views using the [example configuration](examples/dashboard.yaml). Cards: `custom:req-rekuperator-card` and `custom:req-rekuperator-charts`. For multiple devices, set the correct `entry_id` in both cards. Recorder must record the relevant entities for charts to contain data.
+Do not create duplicate resources. Use [examples/dashboard.yaml](examples/dashboard.yaml) to add the `custom:req-rekuperator-card` and `custom:req-rekuperator-charts` views. Set `entry_id` when running multiple units.
 
-## Updates and troubleshooting
+## Key functionality
 
-Create a full backup before updating. Update through Marketplace or replace the entire component directory for a manual installation, restart HA and update the existing JavaScript resource to `?v=0.4.0`. Do not remove the integration entry or Recorder data. See [update and rollback instructions](docs/INSTALLATION.en.md).
+- **Timed modes & unified editor (`0.4.0` / `0.4.1`):** Airing, Cleaning, Fireplace and Holiday support timed runs and stop actions; launch dialogs keep `5 / 10 / 15 / 30 / 60 min` presets. Holiday uses a persistent `24 h/day` timer stored in HA (resumed after restart, single `TurnOffHoliday` attempt on expiry, explicit unknown start if HA starts mid-holiday without a record). Each mode has a single simplified settings modal saving changed local HA duration and changed device factors sequentially with fresh confirmation and no automatic retries.
+- **Responsive mode bar:** CSS Grid fills 100% width for 1–4 buttons and wraps cleanly for 5–6 on narrow screens. Labels stay full by default and switch to `Auto`, `Przewietrz.`, `Oczyszcz.` only when measured text exceeds available button space (WebView-safe `Range` + explicit `Canvas` font fallback + `overflow: hidden`). Hiding `Auto`/`Manual` never spawns a fallback control row.
+- **Long-term charts & efficiency:** ranges up to `365 days` combine recent detailed history with HA hourly statistics. Efficiency is shown only during confirmed power ON with positive actual flows; confirmed OFF periods appear as a grey overlay.
+- **Filters & alarms:** MQTT filter cycle/warning readback and confirmed writes (legacy YAML keys ignored); active error/message code sensors with diagnostic attributes, read-only MQTT device log and separate Recorder alarm history.
 
-- **No readings:** check the broker, MQTT credentials and Home Assistant logs.
-- **No charts:** check Recorder, the time range and the selected device.
-- **Uncertain command result:** check the controller; do not retry automatically.
-- Not all models, firmware versions and commands have been verified. Do not include IP addresses, MAC addresses, serial numbers, passwords or tokens in issue reports.
+## Updating & troubleshooting
 
-## Support and license
+Back up HA, update via Marketplace or replace the whole `custom_components/req_rekuperator` directory, restart HA and update the existing resource URL to `?v=0.4.1`. Do not delete integration entries or Recorder data. [Update and rollback guide](docs/INSTALLATION.en.md).
 
-[Issues and suggestions](https://github.com/siwekpio/req-rekuperator/issues) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [REQNET protocol](docs/PROTOCÓŁ_REQNET.md) (Polish).
+If the card shows an older version after updating, check **Settings → Card → General** (`0.4.1`), verify there is no duplicate resource, hard-refresh on PC (`Ctrl+F5`) or restart the Android app. To help expand device compatibility, see [model reporting](docs/ZGLOSZENIE_MODELU.md). Never share IPs, MACs, serial numbers, passwords or tokens.
 
-Code and original documentation: [GNU GPL v3 (GPL-3.0-only)](LICENSE). Artwork and name are subject to separate terms in [BRANDING.en.md](BRANDING.en.md) and [LICENSING.md](LICENSING.md).
+## Support & License
+
+Optional voluntary support: [GitHub Sponsors](https://github.com/sponsors/siwekpio). All integration features remain free.
+
+[Issues](https://github.com/siwekpio/req-rekuperator/issues) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [REQNET protocol](docs/PROTOCÓŁ_REQNET.md)
+
+Code and documentation: [GNU GPL v3 (GPL-3.0-only)](LICENSE). Branding and icons: [separate terms](BRANDING.en.md). [License scope](LICENSING.md).

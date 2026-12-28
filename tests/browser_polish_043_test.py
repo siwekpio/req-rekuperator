@@ -38,7 +38,7 @@ with sync_playwright() as p:
         card.locator('[data-action="adjust"][data-key="factorforthehypertension"][data-delta="1"]').click();assert '259 m³/h' in preview.inner_text() and '181 m³/h' in preview.inner_text() and '78 m³/h' in preview.inner_text()
         page.evaluate('delete TEST.hass.states["sensor.my_req_diagnostyka"].attributes.reqnet_device_metadata.max_airflow')
         card.locator('[data-action="adjust"][data-key="factorforthehypertension"][data-delta="1"]').click();assert 'brak potwierdzonych danych' in preview.inner_text()
-        card.locator('[data-action="mode-editor-close"]').click();assert page.evaluate('TEST.calls.length')==n
+        card.locator('[data-action="close"]').last.click();assert page.evaluate('TEST.calls.length')==n
         card.locator('[data-action="settings-alarms-toggle"]').click();out=card.locator('[data-ha-alarm-history]');out.locator('.req040-group').first.wait_for()
         group=out.locator('.req040-group').first
         assert '0 godz. 0 min 17 s rozpiętości' in group.inner_text()

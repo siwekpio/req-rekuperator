@@ -95,7 +95,7 @@ with sync_playwright() as p:
         card.locator('[data-action="mode-settings-toggle"]').click()
         card.locator('[data-action="mode-edit"][data-mode="holiday"]').click()
         assert card.locator('[data-control="duration"] input').input_value() == '7'
-        card.locator('[data-action="mode-editor-close"]').click()
+        card.locator('[data-action="close"]').last.click()
         card.locator('[data-action="mode-edit"][data-mode="fireplace"]').click()
         assert card.locator('[data-control="duration"]').count() == 1
         assert card.locator('[data-control="factorforthefireplace"]').count() == 1
@@ -106,9 +106,11 @@ with sync_playwright() as p:
         card.locator('[data-action="mode-reset-confirm"]').click()
         page.wait_for_function("TEST.calls.some(x=>x.service==='restore_mode_defaults')")
 
-        # Cleaning and fireplace start dialogs expose the agreed quick duration presets.
-        card.locator('[data-action="settings"]').click()
+        # Restore keeps the editor open; close the editor and settings dialog before launch test.
+        page.wait_for_function("!TEST.ctl._busy")
+        assert card.locator('[data-action="mode-save-all"]').is_visible()
         card.locator('[data-action="close"]').last.click()
+        card.locator('.settings-dialog [data-action="close"]').click()
         page.evaluate("setMode('Tryb ręczny')")
         card.locator('.modes [data-action="cleaning"]').click()
         assert card.locator('[data-action="mode-preset-time"][data-value="5"]').is_visible()
@@ -128,11 +130,12 @@ with sync_playwright() as p:
         assert mobile_countdown.is_visible() if width<=600 else pc_countdown.is_visible()
         assert 'czas rozpoczęcia nieznany' in (mobile_countdown.get_attribute('aria-label') if width<=600 else pc_countdown.inner_text())
 
-        # Full labels are used on a wider phone; compact labels only below the narrow breakpoint.
-        if width <= 360:
-            assert card.locator('.modes [data-action="cleaning"] .label-short').evaluate('(e)=>getComputedStyle(e).display') != 'none'
-        elif width <= 600:
-            assert card.locator('.modes [data-action="cleaning"] .label-full').evaluate('(e)=>getComputedStyle(e).display') != 'none'
+        # Measured labels: compact only when text does not fit inside button, never overflowing.
+        for btn_action in ('auto', 'airing', 'cleaning'):
+            b = card.locator(f'.modes [data-action="{btn_action}"]')
+            if b.count() and b.is_visible():
+                ov = b.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+                assert ov, (width, btn_action)
         if width <= 600:
             gap = card.locator('.tile').first.evaluate('(e)=>getComputedStyle(e).rowGap')
             assert float(gap.replace('px','')) <= 4.1, gap
